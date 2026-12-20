@@ -200,7 +200,7 @@ html[data-theme=light] .lock{color:#8a5a00}
 <script>
 'use strict';
 /* ============ Einstellungen ============ */
-const API_URL = '';            // Web-App-Adresse von Google Apps Script (endet auf /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbxKc3_e21-PzZe52NbIPIRw8Y2n2KAuLXkoaKKEY4cn3KW88YVW4QYy0LbVrZNW-NRQeA/exec';            // Web-App-Adresse von Google Apps Script (endet auf /exec)
 const DEMO = !API_URL || new URLSearchParams(location.search).has('demo');
 
 /* ============ Hilfen ============ */
@@ -864,6 +864,8 @@ function vIch(m) {
     <p class="sm mut" style="margin:0 0 10px">${st === 'granted' ? '✅ Auf diesem Gerät eingeschaltet.' : st === 'denied' ? '⛔ Im Browser blockiert. In den Einstellungen des Handys für diese App erlauben.' : st === 'ios' ? 'Erst die App auf den Home-Bildschirm legen (siehe oben).' : st === 'demo' ? 'In der Vorschau nicht aktiv.' : 'Noch nicht eingeschaltet.'}</p>
     ${st === 'default' || st === 'demo' ? '<button class="pri" id="pon">🔔 Push einschalten</button>' : ''}
     <div style="margin-top:12px">${[['pinnwand', '📌 Neues auf der Pinnwand'], ['termine', '📅 Neue Termine und Erinnerungen'], ['aufgaben', '✅ Aufgaben für mich'], ['geburtstage', '🎂 Geburtstage'], ['stupser', '👋 Nachrichten von der Familie'], ['einkauf', '🛒 Jeder neue Eintrag auf der Einkaufsliste']].map(([k, t]) => `<label class="it" style="color:var(--ink);font-weight:500"><input type="checkbox" data-pu="${k}" ${e[k] ? 'checked' : ''}><span class="t">${t}</span></label>`).join('')}</div></div>
+   ${istAdmin() ? `<div class="card"><h3>🛠️ Push für alle einrichten <span class="lock">nur Admin</span></h3>${PUSH_APP ? '<p class="sm mut" style="margin:0 0 10px">✅ Eingerichtet. Nur ausfüllen, um es zu ändern.</p>' : '<p class="sm mut" style="margin:0 0 10px">Bei onesignal.com unter <b>Settings → Keys &amp; IDs</b> kopieren und hier einfügen. Der Schlüssel wird nur im Google-Skript gespeichert.</p>'}
+    <form class="form" id="osf"><label>App ID<input id="osa" autocapitalize="none" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><label>App API Key<input id="osk" type="password" autocomplete="off"></label><button class="pri">Speichern und Test-Push</button></form></div>` : ''}
    <div class="card"><h3>🎨 Aussehen</h3><div class="row"><button class="sm" data-th="dark">🌙 Dunkel</button><button class="sm" data-th="light">☀️ Hell</button><button class="sm" id="pbe2">✏️ Bild und Farbe</button></div></div>
    <div class="card"><h3>🔑 Passwort ändern</h3><form class="form" id="pwf"><label>Bisheriges Passwort<input type="password" id="pa" autocomplete="current-password" required></label><label>Neues Passwort (mind. 6 Zeichen)<input type="password" id="pn" autocomplete="new-password" minlength="6" required></label><button class="pri">Ändern</button></form></div>
    <div class="card"><h3>👋 Abmelden</h3><p class="sm mut" style="margin:0 0 10px">Auf diesem Gerät abmelden.</p><button class="rot" id="ab">Abmelden</button></div>
@@ -874,6 +876,7 @@ function vIch(m) {
   $('#pbe2').onclick = () => profilForm(ICH.benutzer);
   $('#pwf').onsubmit = async ev => { ev.preventDefault(); try { const r = await api('passwort', { alt: $('#pa').value, neu: $('#pn').value }); TOKEN = r.token; localStorage.setItem('fw_token', TOKEN); toast('Passwort geändert ✓'); $('#pwf').reset(); } catch (er) { toast(er.message); } };
   $('#ab').onclick = abmelden;
+  const osf = $('#osf'); if (osf) osf.onsubmit = async ev => { ev.preventDefault(); try { await api('pushSetzen', { app: $('#osa').value, key: $('#osk').value }); toast('Gespeichert. Schalte jetzt oben Push ein.'); await laden(true); render(); } catch (er) { toast(er.message); } };
 }
 
 /* ============ Vorschau (Beispieldaten, nur wenn noch kein Server eingetragen ist) ============ */
