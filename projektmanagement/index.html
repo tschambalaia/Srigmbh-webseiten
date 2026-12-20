@@ -1310,6 +1310,10 @@ V.uebersicht={
   return anw+`<div class="kpis">
   <div class="kpi"><span>Laufende Bestellungen</span><b>${lauf.length}</b><span>${fertig.length?fertig.length+' fertig, nicht abgerechnet':'alle Fertigen abgerechnet'}</span></div>
   <div class="kpi"><span>Offene Angebote</span><b>${eur(sum(offA,'betrag'))}</b><span>${offA.length} Angebote warten</span></div>
+  ${(()=>{const op=r2(offR.reduce((x,r)=>x+offenBetrag(r),0)),ueb=r2(ue.reduce((x,r)=>x+offenBetrag(r),0));
+   const bz=S.rechnungen.filter(r=>r.status==='bezahlt'&&r.bezahlt).map(r=>r.bezahlt).sort();const last=bz[bz.length-1],nl=bz.filter(d=>d===last).length;
+   return `<a class="kpi" href="#rechnungen" style="text-decoration:none;color:inherit"><span>Offene Posten (brutto)</span><b>${eur(op)}</b><span>${offR.length} Rechnungen${ue.length?`, davon ${ue.length} überfällig (${eur(ueb)})`:''}</span></a>
+   <a class="kpi" href="#rechnungen" style="text-decoration:none;color:inherit"><span>Zuletzt ausgebucht</span><b>${last?fdate(last):'–'}</b><span>${last?nl+(nl===1?' Rechnung':' Rechnungen')+' als bezahlt gebucht':'noch keine Zahlung gebucht'}</span></a>`})()}
   </div>
   <div class="grid2">
   <section><h2>Aktuelle Bestellungen</h2>${ord.length?ord.map(b=>{const c=calc(b);return `<div class="row" data-open="bestellungen:${esc(b.id)}"><div><strong>${esc(b.titel)}</strong><small>${esc(kname(b.kunde))} · ${artL(b.art)}${b.ende?' · Termin '+fdate(b.ende):''}</small>${bar(c.std,+b.budget)}</div><div class="n">${pill('bestellungen',b.status)}${c.wert?`<small>${eur(c.wert)}</small>`:''}</div></div>`}).join(''):empty('Keine laufenden Bestellungen.','bestellungen','Bestellung anlegen')}</section>
