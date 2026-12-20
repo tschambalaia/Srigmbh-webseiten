@@ -2,6 +2,7 @@
 
 - `projektmanagement/` → Netlify-Seite srigmbh-projekte
 - `stempeluhr/` → Netlify-Seite srigmbh-stempeluhr
+- `familie/` → Netlify-Seite die-windys (Familienseite, Daten nur in Google, nie hier)
 
 Jede Änderung auf `main` wird von Netlify automatisch veröffentlicht.
 
