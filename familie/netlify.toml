@@ -1,0 +1,5 @@
+# Familienseite: reine statische Seite, immer veröffentlichen
+[build]
+  publish = "."
+  command = ""
+  ignore = "exit 1"
