@@ -1490,11 +1490,17 @@ function tot(a){
 const artLabel=x=>(x.nr?x.nr+' · ':'')+String(x.name||'').slice(0,90)+(x.preis!==''&&x.preis!=null?' · '+eur(x.preis)+(x.einheit?' / '+x.einheit:''):'');
 
 const ANGEBOT_START={'2026':69};   // letzte Orgamax-Angebotsnummer 2026 war 20260068
+function nrMax(art){
+ const y=today().slice(0,4),AN=art==='AN',pre=art+'-'+y+'-',liste=AN?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
+ const lfd=n=>{n=String(n||'').trim();if(n.startsWith(pre))return parseInt(n.slice(pre.length),10)||0;if(AN&&/^\d{8}$/.test(n)&&n.startsWith(y))return +n.slice(4);return 0};
+ return Math.max(AN&&ANGEBOT_START[y]?ANGEBOT_START[y]-1:0,...liste.map(x=>lfd(x.nr)));
+}
+// voraussichtliche Nummer für die Vorschau (endgültig vergibt sie der Server beim Speichern)
+function vorschauNr(art){const y=today().slice(0,4),n=String(nrMax(art)+1).padStart(4,'0');return art==='AN'?y+n:art+'-'+y+'-'+n}
 async function neueNr(art){
  const y=today().slice(0,4),AN=art==='AN',pre=art+'-'+y+'-',liste=AN?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
  // Angebote: Jahr + vierstellige laufende Nummer ohne Trennzeichen (z. B. 20260069), wie bisher in Orgamax
- const lfd=n=>{n=String(n||'').trim();if(n.startsWith(pre))return parseInt(n.slice(pre.length),10)||0;if(AN&&/^\d{8}$/.test(n)&&n.startsWith(y))return +n.slice(4);return 0};
- const mx=Math.max(AN&&ANGEBOT_START[y]?ANGEBOT_START[y]-1:0,...liste.map(x=>lfd(x.nr)));
+ const mx=nrMax(art);
  try{
   const r=await api({a:'nummer',art,jahr:y,min:mx+1});
   if(r.ok)return AN?y+String(r.n).padStart(4,'0'):pre+String(r.n).padStart(4,'0');
@@ -1702,7 +1708,7 @@ function belegHTML(a,typ,x,logo){
  const col=l=>l.filter(Boolean).map(esc).join('<br>');
  const orig=a.storno?by('rechnungen',a.storno):null;
  const art=MA?MAHN[x.stufe||1].t:AB?'Auftragsbestätigung':LS?'Lieferschein':RE?(!a.fest?'Rechnungsentwurf':a.storno?'Stornorechnung':'Rechnung'):'Angebot';
- const nr=MA?a.nr:(a.nr||'');
+ const nr=MA?a.nr:(a.nr||(AN||LS||AB?vorschauNr(typ):''));
  const best=a.bestellung?by('bestellungen',a.bestellung):null;
  const ag=String(a.auftraggeber||best?.auftraggeber||'').trim();
  const lsNr=(a.ls||[]).map(id=>by('lieferscheine',id)?.nr).filter(Boolean);
