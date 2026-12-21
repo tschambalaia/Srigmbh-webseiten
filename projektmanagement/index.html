@@ -1490,21 +1490,23 @@ function tot(a){
 }
 const artLabel=x=>(x.nr?x.nr+' · ':'')+String(x.name||'').slice(0,90)+(x.preis!==''&&x.preis!=null?' · '+eur(x.preis)+(x.einheit?' / '+x.einheit:''):'');
 
-const ANGEBOT_START={'2026':69};   // letzte Orgamax-Angebotsnummer 2026 war 20260068
+// Nummernformat wie bisher in Orgamax: Jahr + laufende Nummer ohne Trennzeichen
+// Angebote 4-stellig (letzte 2026: 20260068), Lieferscheine 5-stellig (nächster 2026: 202600659)
+const NRFMT={AN:{st:{'2026':69},d:4},LS:{st:{'2026':659},d:5}};
+const nrFormat=(art,y,n)=>NRFMT[art]?y+String(n).padStart(NRFMT[art].d,'0'):art+'-'+y+'-'+String(n).padStart(4,'0');
 function nrMax(art){
- const y=today().slice(0,4),AN=art==='AN',pre=art+'-'+y+'-',liste=AN?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
- const lfd=n=>{n=String(n||'').trim();if(n.startsWith(pre))return parseInt(n.slice(pre.length),10)||0;if(AN&&/^\d{8}$/.test(n)&&n.startsWith(y))return +n.slice(4);return 0};
- return Math.max(AN&&ANGEBOT_START[y]?ANGEBOT_START[y]-1:0,...liste.map(x=>lfd(x.nr)));
+ const y=today().slice(0,4),F=NRFMT[art],pre=art+'-'+y+'-',liste=art==='AN'?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
+ const lfd=n=>{n=String(n||'').trim();if(n.startsWith(pre))return parseInt(n.slice(pre.length),10)||0;if(F&&n.length===4+F.d&&/^\d+$/.test(n)&&n.startsWith(y))return +n.slice(4);return 0};
+ return Math.max(F&&F.st[y]?F.st[y]-1:0,...liste.map(x=>lfd(x.nr)));
 }
 // voraussichtliche Nummer für die Vorschau (endgültig vergibt sie der Server beim Speichern)
-function vorschauNr(art){const y=today().slice(0,4),n=String(nrMax(art)+1).padStart(4,'0');return art==='AN'?y+n:art+'-'+y+'-'+n}
+function vorschauNr(art){return nrFormat(art,today().slice(0,4),nrMax(art)+1)}
 async function neueNr(art){
  const y=today().slice(0,4),AN=art==='AN',pre=art+'-'+y+'-',liste=AN?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
- // Angebote: Jahr + vierstellige laufende Nummer ohne Trennzeichen (z. B. 20260069), wie bisher in Orgamax
  const mx=nrMax(art);
  try{
   const r=await api({a:'nummer',art,jahr:y,min:mx+1});
-  if(r.ok)return AN?y+String(r.n).padStart(4,'0'):pre+String(r.n).padStart(4,'0');
+  if(r.ok&&r.n)return nrFormat(art,y,r.n);
   toast(r.fehler==='unbekannt'?'Bitte zuerst die neue Code.gs in Apps Script bereitstellen.':'Keine Nummer erhalten ('+r.fehler+').');
  }catch(e){toast('Keine Verbindung zum Server.')}
  return '';
@@ -1543,6 +1545,7 @@ function docEditor(id,from,typ){
  <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto??'')}"></label>
  <label>Skonto innerhalb Tage<input type="number" id="d_skt" step="1" min="0" value="${esc(a.skontoTage??'')}"></label>`:LS?`
  <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+ <label>Lieferscheinnr.<input id="d_nr" value="${esc(a.nr||'')}" placeholder="leer = ${esc(vorschauNr('LS'))}"></label>
  <label>Liefer- / Leistungsdatum<input type="date" id="d_ldat" value="${esc(a.ldatum)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
  <label class="w">Ausführungszeit (optional)<input id="d_ausf" value="${esc(a.ausf)}" placeholder="z. B. in der KW 45"></label>
@@ -1621,7 +1624,7 @@ function docEditor(id,from,typ){
   if(!LS&&+$('#d_sk').value>0&&!(+$('#d_skt').value>0)){toast('Bitte angeben, innerhalb wie vieler Tage Skonto gilt.');return}
   const bt=$('#dsave'),lab=bt.textContent;bt.disabled=true;bt.textContent='Speichert …';
   let nr=a.nr;
-  if(!RE&&!LS&&!AB){nr=$('#d_nr').value.trim();if(nr&&S.angebote.some(x=>x.id!==id&&String(x.nr||'').trim()===nr)){toast('Die Angebotsnummer '+nr+' ist schon vergeben.');bt.disabled=false;bt.textContent=lab;return}}
+  if(!RE&&!AB){nr=$('#d_nr').value.trim();if(nr&&S[C.c].some(x=>x.id!==id&&String(x.nr||'').trim()===nr)){toast('Die '+(LS?'Lieferschein':'Angebots')+'nummer '+nr+' ist schon vergeben.');bt.disabled=false;bt.textContent=lab;return}}
   if(!RE&&!nr)nr=await neueNr(LS?'LS':AB?'AB':'AN');
   if(!RE&&!nr){bt.disabled=false;bt.textContent=lab;return}
   const body={...a,kunde,titel,ust:ust(),einleitung:$('#d_einl').value,schluss:$('#d_schl').value,notiz:$('#d_notiz').value.trim(),pos:p,geaendert:Date.now()};
