@@ -485,6 +485,13 @@ html[data-theme=dark] .hnvp{background:#3a3a3c}
 .rpos summary::-webkit-details-marker{display:none}.rpos summary::after{content:"▾";font-size:11px}.rpos[open] summary::after{content:"▴"}
 .rpos ol{margin:6px 0 0;padding-left:18px}.rpos li{margin:3px 0}
 .rpt{display:block}.rpb{display:block;opacity:.75;font-variant-numeric:tabular-nums}
+.kchips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.kchips button{padding:0!important;min-height:0!important;height:40px;border-radius:10px;overflow:hidden;border:2px solid transparent!important;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.25);opacity:.85;cursor:pointer}
+.kchips button img{height:100%;width:auto;display:block}
+#shell .auftabs button[aria-pressed=true]{background:var(--a-blue,#0a84ff)!important;color:#fff!important}
+#shell .kchips button[aria-pressed=true]{border-color:var(--a-blue,#0a84ff)!important;box-shadow:0 0 0 3px var(--a-blue,#0a84ff)!important;opacity:1}
+#shell .kchips:has([aria-pressed=true]) button[aria-pressed=false]{opacity:.4}
+.kchips button[aria-pressed=true]{border-color:var(--a-blue,#0a84ff)!important;opacity:1;box-shadow:0 0 0 2px var(--a-blue,#0a84ff)}
 #hnCv{display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
@@ -1349,8 +1356,8 @@ V.bestellungen={
   const r=S.bestellungen.filter(b=>(!k||b.kunde===k)&&(!ag||agK(b.auftraggeber)===ag)&&(!st||(st==='aktiv'?b.status!=='abgerechnet':b.status===st))&&match(s,b.nr,b.titel,kname(b.kunde),b.auftraggeber,b.notiz)).sort(nrSort);
   if(!S.bestellungen.length)return empty('Noch keine Aufträge. Legen Sie einen an oder lesen Sie die Bestellung des Kunden aus einer PDF ein.','bestellungen','Ersten Auftrag anlegen');
   const cs=r.map(b=>({b,c:calc(b)}));
-  return table([{l:'Nr.',v:x=>esc(x.nr)},{l:'Bezeichnung',v:x=>`<strong>${esc(x.titel)}</strong>${x.dateien?.length?` <span class="mut" title="${x.dateien.length} PDF">📎${x.dateien.length}</span>`:''}${(()=>{const cz=calc(x);const ps=x.art==='pauschal'?cz.ps:[];return ps.length?` <span class="pill p-std" title="erledigt / bestellt">✓ ${ps.length===1?num(ps[0].erl)+'/'+num(ps[0].menge)+' '+esc(ps[0].einheit||''):Math.round(ps.reduce((a,p)=>a+(+p.menge?Math.min(1,p.erl/p.menge):0),0)/ps.length*100)+' % erledigt'}</span>`:cz.z.length?` <span class="pill p-std" title="Einsätze erfasst">${cz.std?'⏱ '+num(cz.std)+' Std.':'✓ '+cz.z.length+' Einsatz'+(cz.z.length>1?'tage':'')}</span>`:''})()}${x.budget?bar(calc(x).std,+x.budget):''}`},{l:'Kunde',v:x=>esc(kname(x.kunde))},{l:'Auftraggeber',v:x=>esc(x.auftraggeber||'')},{l:'Art',v:x=>artL(x.art)},{l:'Termin',v:x=>fdate(x.ende)},{l:'Status',v:x=>pill('bestellungen',x.status)},{l:'Wert',n:1,v:x=>eur(calc(x).wert)}],r,'bestellungen',
-   `<td colspan="7">${r.length} Bestellungen</td><td class="n">${eur(cs.reduce((s,x)=>s+x.c.wert,0))}</td>`)||'<p class="mut">Keine Treffer.</p>';
+  return table([{l:'Bestellnr.',v:x=>esc(x.nr)},{l:'Bezeichnung',v:x=>`<strong>${esc(x.titel)}</strong>${x.dateien?.length?` <span class="mut" title="${x.dateien.length} PDF">📎${x.dateien.length}</span>`:''}${(()=>{const cz=calc(x);const ps=x.art==='pauschal'?cz.ps:[];return ps.length?` <span class="pill p-std" title="erledigt / bestellt">✓ ${ps.length===1?num(ps[0].erl)+'/'+num(ps[0].menge)+' '+esc(ps[0].einheit||''):Math.round(ps.reduce((a,p)=>a+(+p.menge?Math.min(1,p.erl/p.menge):0),0)/ps.length*100)+' % erledigt'}</span>`:cz.z.length?` <span class="pill p-std" title="Einsätze erfasst">${cz.std?'⏱ '+num(cz.std)+' Std.':'✓ '+cz.z.length+' Einsatz'+(cz.z.length>1?'tage':'')}</span>`:''})()}${x.budget?bar(calc(x).std,+x.budget):''}`},{l:'Kunde',v:x=>esc(kname(x.kunde))},{l:'Auftraggeber',v:x=>esc(x.auftraggeber||'')},{l:'Art',v:x=>artL(x.art)},{l:'Ausführung',v:x=>x.start&&x.start!==x.ende?fdate(x.start)+(x.ende?' – '+fdate(x.ende):''):fdate(x.ende)},{l:'Status',v:x=>pill('bestellungen',x.status)},{l:'Wert',n:1,v:x=>eur(calc(x).wert)}],r,'bestellungen',
+   `<td colspan="7">${r.length} Aufträge</td><td class="n">${eur(cs.reduce((s,x)=>s+x.c.wert,0))}</td>`)||'<p class="mut">Keine Treffer.</p>';
  },
  csv:()=>toCSV(['Nr.','Bezeichnung','Kunde','Auftraggeber','Abrechnung','Status','Termin','Stundensatz','Pauschale','Geplante Std.','Stunden','Wert','Berechnet','Offen'],S.bestellungen.map(b=>{const c=calc(b);return [b.nr,b.titel,kname(b.kunde),b.auftraggeber||'',artL(b.art),b.status,fdate(b.ende),num(b.satz),num(b.pauschale),num(b.budget),num(c.std),num(c.wert),num(c.berechnet),num(c.offen)]}))
 };
@@ -2052,7 +2059,7 @@ V.lieferscheine={
   fillK('qk');const s=q('qs'),k=$('#qk').value,st=$('#qst').value;
   if(!S.lieferscheine.length)return empty('Noch keine Lieferscheine. Schreiben Sie einen hier oder direkt in einer Bestellung.','','');
   const r=S.lieferscheine.filter(x=>(!k||x.kunde===k)&&(!st||x.status===st)&&match(s,x.nr,x.titel,x.ref,kname(x.kunde),bname(x.bestellung))).sort((a,b)=>String(b.nr||'').localeCompare(String(a.nr||''),'de',{numeric:true}));
-  return table([{l:'Nr.',v:x=>esc(x.nr)},{l:'Datum',v:x=>fdate(x.ldatum)},{l:'Kunde',v:x=>esc(kname(x.kunde))},{l:'Betreff',v:x=>`<strong>${esc(x.titel)}</strong>${x.bestellung?`<small class="mut" style="display:block">${esc(bname(x.bestellung))}</small>`:''}`},{l:'Positionen',n:1,v:x=>(x.pos||[]).length},{l:'Status',v:x=>pill('lieferscheine',x.status)}],r,'lieferscheine',`<td colspan="6">${r.length} Lieferscheine, ${r.filter(x=>x.status!=='berechnet').length} noch nicht berechnet</td>`)||'<p class="mut">Keine Treffer.</p>';
+  return table([{l:'Nr.',v:x=>esc(x.nr)},{l:'Bestellnr.',v:x=>esc(x.ref||by('bestellungen',x.bestellung)?.nr||'')},{l:'Ausführung',v:x=>x.ausf?`${esc(x.ausf)}<small class="mut" style="display:block">LS vom ${fdate(x.ldatum)}</small>`:fdate(x.ldatum)},{l:'Kunde',v:x=>esc(kname(x.kunde))},{l:'Betreff',v:x=>`<strong>${esc(x.titel)}</strong>${x.bestellung?`<small class="mut" style="display:block">${esc(bname(x.bestellung))}</small>`:''}`},{l:'Positionen',n:1,v:x=>(x.pos||[]).length},{l:'Status',v:x=>lsSigPill(x)}],r,'lieferscheine',`<td colspan="7">${r.length} Lieferscheine, ${r.filter(x=>x.status!=='berechnet').length} noch nicht berechnet</td>`)||'<p class="mut">Keine Treffer.</p>';
  },
  csv:()=>toCSV(['Nr.','Datum','Kunde','Betreff','Bestellung','Ihre Bestellnr.','Status','Positionen'],S.lieferscheine.map(x=>[x.nr,fdate(x.ldatum),kname(x.kunde),x.titel||'',x.bestellung?bname(x.bestellung):'',x.ref||'',x.status,(x.pos||[]).map(p=>num(p.menge)+' '+(p.einh||'')+' '+(p.text||'')).join(' | ')]))
 };
@@ -2148,20 +2155,34 @@ V.rechnungen={
   fillK('qk');const s=q('qs'),k=$('#qk').value,st=$('#qst').value;
   if(!S.rechnungen.length)return empty('Noch keine Rechnungen. Schreiben Sie die erste Rechnung oder übernehmen Sie eine aus einem Angebot oder einer Bestellung.','','');
   const r=S.rechnungen.filter(x=>(!k||x.kunde===k)&&(!st||(st==='ue'?overdue(x):x.status===st))&&match(s,x.nr,x.titel,kname(x.kunde),bname(x.bestellung),x.notiz)).sort((a,b)=>((b.status==='entwurf')-(a.status==='entwurf'))||String(b.datum||'').localeCompare(String(a.datum||''))||String(b.nr||'').localeCompare(String(a.nr||''),'de',{numeric:true}));
-  return table([{l:'Nr.',v:x=>x.nr?esc(x.nr):'<span class="mut">Entwurf</span>'},{l:'Datum',v:x=>fdate(x.datum)},{l:'Kunde',v:x=>esc(kname(x.kunde))},{l:'Betreff',v:x=>`<strong>${esc(x.titel||(x.bestellung?bname(x.bestellung):''))}</strong>${x.fest?' <small class="mut" style="display:block">mit E-Rechnung</small>':''}${rePosHTML(x)}`},{l:'Fällig',v:x=>fdate(x.faellig)},{l:'Status',v:x=>pill('rechnungen',x.status,x)+(x.status==='offen'&&writable?` <button class="sm" data-paid="${esc(x.id)}">bezahlt</button>`:'')},{l:'Netto',n:1,v:x=>eur(x.betrag)},{l:'Brutto',n:1,v:x=>`<strong>${eur(reBrutto(x))}</strong>`}],r,'rechnungen',`<td colspan="6">${r.length} Rechnungen</td><td class="n">${eur(sum(r.filter(zaehlt),'betrag'))}</td><td class="n"><strong>${eur(r.filter(zaehlt).reduce((a,x)=>a+reBrutto(x),0))}</strong></td>`)||'<p class="mut">Keine Treffer.</p>';
+  return table([{l:'Nr.',v:x=>x.nr?esc(x.nr):'<span class="mut">Entwurf</span>'},{l:'Bestellnr.',v:x=>esc(x.ref||by('bestellungen',x.bestellung)?.nr||'')},{l:'Datum',v:x=>fdate(x.datum)},{l:'Ausführung',v:x=>x.ausf?esc(x.ausf):x.lvon?fdate(x.lvon)+(x.lbis&&x.lbis!==x.lvon?' – '+fdate(x.lbis):''):''},{l:'Kunde',v:x=>esc(kname(x.kunde))},{l:'Betreff',v:x=>`<strong>${esc(x.titel||(x.bestellung?bname(x.bestellung):''))}</strong>${x.fest?' <small class="mut" style="display:block">mit E-Rechnung</small>':''}${rePosHTML(x)}`},{l:'Fällig',v:x=>fdate(x.faellig)},{l:'Status',v:x=>pill('rechnungen',x.status,x)+(x.status==='offen'&&writable?` <button class="sm" data-paid="${esc(x.id)}">bezahlt</button>`:'')},{l:'Netto',n:1,v:x=>eur(reNetto(x))},{l:'Brutto',n:1,v:x=>`<strong>${eur(reBrutto(x))}</strong>`}],r,'rechnungen',`<td colspan="8">${r.length} Rechnungen</td><td class="n">${eur(r.filter(zaehlt).reduce((a,x)=>a+reNetto(x),0))}</td><td class="n"><strong>${eur(r.filter(zaehlt).reduce((a,x)=>a+reBrutto(x),0))}</strong></td>`)||'<p class="mut">Keine Treffer.</p>';
  },
  csv:()=>toCSV(['Nr.','Datum','Kunde','Betreff','Bestellung','Leistung','Fällig','Status','Netto','Brutto','Bezahlt am'],S.rechnungen.filter(x=>x.status!=='entwurf').map(x=>[x.nr,fdate(x.datum),kname(x.kunde),x.titel||'',x.bestellung?bname(x.bestellung):'',fdate(x.lvon),fdate(x.faellig),overdue(x)?'überfällig':x.status,num(x.betrag),num(x.pos?tot(x).brutto:''),fdate(x.bezahlt)]))
 };
 
 
 // Rechnungsliste: Bruttobetrag und Positionen mit Berechnung (ab zwei Positionen aufklappbar)
-const reBrutto=x=>x.pos?tot(x).brutto:offenBetrag(x);
+const reBrutto=x=>x.pos?tot(x).brutto:offenBetrag(x),reNetto=x=>x.pos?tot(x).netto:(+x.betrag||0);
 function rePosZeile(p){const m=+p.menge||0,pr=p.preis===''||p.preis==null?null:+p.preis;
  return `<span class="rpt">${esc(p.text||'Position')}</span><span class="rpb">${num(m)} ${esc(p.einh||'')}${pr!=null?' × '+eur(pr)+' = <b>'+eur(r2(m*pr))+'</b>':''}</span>`}
 function rePosHTML(x){
  const ps=(x.pos||[]).filter(p=>p&&(p.text||+p.menge||+p.preis));if(!ps.length)return '';
  if(ps.length===1)return `<div class="rpos1">${rePosZeile(ps[0])}</div>`;
  return `<details class="rpos" onclick="event.stopPropagation()"><summary>${ps.length} Positionen anzeigen</summary><ol>${ps.map(p=>`<li>${rePosZeile(p)}</li>`).join('')}</ol></details>`;
+}
+// Kunden-Schnellfilter mit Logo über der Such- und Filterleiste
+const KCHIPS=[{logo:'logos/borgwarner.png',t:'BorgWarner Turbo Systems',re:/borg\s*warner\s*turbo/i},{logo:'logos/kob.png',t:'KOB Medical',re:/kob\s*medical/i},{logo:'logos/bito.png',t:'BITO-Lagertechnik',re:/^bito/i}];
+function kundenChips(){
+ const qk=$('#qk'),fl=qk&&qk.closest('.filters');if(!fl||$('#kchips'))return;
+ const ch=KCHIPS.map(c=>({...c,k:S.kunden.find(k=>c.re.test(k.name||''))})).filter(c=>c.k);if(!ch.length)return;
+ const d=document.createElement('div');d.id='kchips';d.className='kchips';d.setAttribute('role','group');d.setAttribute('aria-label','Schnellfilter Kunde');
+ d.innerHTML=ch.map(c=>`<button type="button" data-kchip="${esc(c.k.id)}" title="Nur ${esc(c.k.name)}" aria-pressed="${qk.value===c.k.id}"><img src="${c.logo}" alt="${esc(c.t)}"></button>`).join('');
+ fl.before(d);
+ const mark=()=>d.querySelectorAll('[data-kchip]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.kchip===qk.value?'true':'false'));
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-kchip]');if(!b)return;const id=b.dataset.kchip,an=qk.value!==id;
+  if(an&&![...qk.options].some(o=>o.value===id)){const o=document.createElement('option');o.value=id;o.textContent=kname(id);qk.append(o)}
+  qk.value=an?id:'';mark();qk.dispatchEvent(new Event('change'))});
+ qk.addEventListener('change',mark);
 }
 /* ---------- Wiederkehrende Arbeiten ---------- */
 const WEINH={tage:'Tag(e)',wochen:'Woche(n)',monate:'Monat(e)',jahre:'Jahr(e)'};
@@ -2737,6 +2758,7 @@ function route(){
   if(await save('zeiten',nid(),body)){toast(num(body.std)+' Std. für '+mname(body.mitarbeiter)+' gebucht');$('#z_std').value='';$('#z_t').value='';$('#z_ma').focus()}
  };
  $('#body').innerHTML=V[h].body();
+ try{kundenChips()}catch(e){}
 }
 window.addEventListener('hashchange',route);
 
