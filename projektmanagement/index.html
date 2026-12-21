@@ -1491,8 +1491,8 @@ function tot(a){
 const artLabel=x=>(x.nr?x.nr+' · ':'')+String(x.name||'').slice(0,90)+(x.preis!==''&&x.preis!=null?' · '+eur(x.preis)+(x.einheit?' / '+x.einheit:''):'');
 
 // Nummernformat wie bisher in Orgamax: Jahr + laufende Nummer ohne Trennzeichen
-// Angebote 4-stellig (letzte 2026: 20260068), Lieferscheine 5-stellig (nächster 2026: 202600659)
-const NRFMT={AN:{st:{'2026':69},d:4},LS:{st:{'2026':659},d:5}};
+// Angebote 4-stellig (letzte 2026: 20260068), Lieferscheine 4-stellig (nächster 2026: 20260659)
+const NRFMT={AN:{st:{'2026':69},d:4},LS:{st:{'2026':659},d:4}};
 const nrFormat=(art,y,n)=>NRFMT[art]?y+String(n).padStart(NRFMT[art].d,'0'):art+'-'+y+'-'+String(n).padStart(4,'0');
 function nrMax(art){
  const y=today().slice(0,4),F=NRFMT[art],pre=art+'-'+y+'-',liste=art==='AN'?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
