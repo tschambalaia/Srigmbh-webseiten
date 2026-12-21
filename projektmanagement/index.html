@@ -572,7 +572,8 @@ const F={
  kunden:{one:'Kunde',fields:[
   {k:'name',l:'Firmenname',req:1},{k:'kdnr',l:'Kundennr.'},{k:'kontakt',l:'Ansprechpartner'},{k:'email',l:'E-Mail (auch Empfang für E-Rechnungen)'},{k:'tel',l:'Telefon'},
   {k:'ustid',l:'USt-IdNr. des Kunden'},{k:'leitweg',l:'Leitweg-ID / Käuferreferenz (nur falls verlangt)'},
-  {k:'adresse',l:'Adresse (Straße, darunter PLZ und Ort)',t:'area'},
+  {k:'adresse',l:'Rechnungsanschrift (Straße, darunter PLZ und Ort)',t:'area'},
+  {k:'lieferadresse',l:'Lieferanschrift / Leistungsort, falls abweichend (ganze Anschrift, z. B. Werk 2, Straße, PLZ Ort)',t:'area'},
   {k:'auftraggeber',l:'Auftraggeber / Sachbearbeiter (ein Name pro Zeile)',t:'area'},{k:'notiz',l:'Notiz',t:'area'}]},
  angebote:{one:'Angebot',fields:[
   {k:'nr',l:'Angebotsnr. (Orgamax)'},{k:'datum',l:'Datum',t:'date',def:today},
@@ -1413,7 +1414,7 @@ V.kunden={
   const r=[...S.kunden].sort((a,b)=>String(a.name).localeCompare(b.name));
   return table([{l:'Kunde',v:k=>`<strong>${esc(k.name)}</strong>${k.kontakt?`<small class="mut" style="display:block">${esc(k.kontakt)}</small>`:''}`},{l:'Kontakt',v:k=>[k.tel,k.email].filter(Boolean).map(esc).join('<br>')},{l:'Laufende Bestellungen',n:1,v:k=>S.bestellungen.filter(b=>b.kunde===k.id&&b.status!=='abgerechnet').length},{l:'Offene Angebote',n:1,v:k=>eur(sum(S.angebote.filter(a=>a.kunde===k.id&&a.status==='offen'),'betrag'))},{l:'Offene Rechnungen',n:1,v:k=>{const o=S.rechnungen.filter(x=>x.kunde===k.id&&x.status==='offen');return o.length?`<span class="${o.some(overdue)?'red':''}">${eur(sum(o,'betrag'))}</span>`:'–'}},{l:'Umsatz '+y,n:1,v:k=>eur(sum(S.rechnungen.filter(x=>x.kunde===k.id&&x.status!=='storniert'&&x.status!=='entwurf'&&String(x.datum).startsWith(y)),'betrag'))}],r,'kunden');
  },
- csv:()=>toCSV(['Firma','Ansprechpartner','E-Mail','Telefon','Adresse'],S.kunden.map(k=>[k.name,k.kontakt,k.email,k.tel,k.adresse]))
+ csv:()=>toCSV(['Firma','Ansprechpartner','E-Mail','Telefon','Rechnungsanschrift','Lieferanschrift'],S.kunden.map(k=>[k.name,k.kontakt,k.email,k.tel,k.adresse,k.lieferadresse||'']))
 };
 let mtab='';
 V.mitarbeiter={
@@ -1531,7 +1532,7 @@ function docEditor(id,from,typ){
  <label>Liefer- / Leistungsdatum<input type="date" id="d_ldat" value="${esc(a.ldatum)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
  <label class="w">Ausführungszeit (optional)<input id="d_ausf" value="${esc(a.ausf)}" placeholder="z. B. in der KW 45"></label>
- <label class="w">Abweichende Lieferanschrift (optional)<textarea id="d_ladr" rows="2">${esc(a.lieferadr)}</textarea></label>`:AB?`
+ <label class="w">Abweichende Lieferanschrift (optional, leer = Lieferanschrift aus dem Kundenstamm)<textarea id="d_ladr" rows="2">${esc(a.lieferadr)}</textarea></label>`:AB?`
  <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Datum<input type="date" id="d_datum" value="${esc(a.datum)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
@@ -1668,7 +1669,7 @@ function belegHTML(a,typ,x,logo){
  const best=a.bestellung?by('bestellungen',a.bestellung):null;
  const ag=String(a.auftraggeber||best?.auftraggeber||'').trim();
  const lsNr=(a.ls||[]).map(id=>by('lieferscheine',id)?.nr).filter(Boolean);
- const lief=String(a.lieferadr||(a.ls||[]).map(id=>by('lieferscheine',id)?.lieferadr).find(Boolean)||'').trim()||[k.name,k.adresse].filter(Boolean).join('\n');
+ const lief=String(a.lieferadr||(a.ls||[]).map(id=>by('lieferscheine',id)?.lieferadr).find(Boolean)||'').trim()||(String(k.lieferadresse||'').trim()?[k.name,k.lieferadresse.trim()].filter(Boolean).join('\n'):[k.name,k.adresse].filter(Boolean).join('\n'));
  const ausf=(RE||LS||AB)&&!MA?ausfText(a,typ):'';
  const datum=MA?today():LS?a.ldatum:RE?(a.fest?a.datum:''):a.datum;
  const L=(l,v)=>`<div class="b-l">${esc(l)}</div><div class="b-g">${v}</div>`;
