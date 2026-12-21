@@ -1489,12 +1489,15 @@ function tot(a){
 }
 const artLabel=x=>(x.nr?x.nr+' · ':'')+String(x.name||'').slice(0,90)+(x.preis!==''&&x.preis!=null?' · '+eur(x.preis)+(x.einheit?' / '+x.einheit:''):'');
 
+const ANGEBOT_START={'2026':69};   // letzte Orgamax-Angebotsnummer 2026 war 20260068
 async function neueNr(art){
- const y=today().slice(0,4),pre=art+'-'+y+'-',liste=art==='AN'?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
- const mx=Math.max(0,...liste.map(x=>String(x.nr||'')).filter(n=>n.startsWith(pre)).map(n=>parseInt(n.slice(pre.length),10)||0));
+ const y=today().slice(0,4),AN=art==='AN',pre=art+'-'+y+'-',liste=AN?S.angebote:art==='LS'?S.lieferscheine:art==='AB'?S.auftraege:S.rechnungen;
+ // Angebote: Jahr + vierstellige laufende Nummer ohne Trennzeichen (z. B. 20260069), wie bisher in Orgamax
+ const lfd=n=>{n=String(n||'').trim();if(n.startsWith(pre))return parseInt(n.slice(pre.length),10)||0;if(AN&&/^\d{8}$/.test(n)&&n.startsWith(y))return +n.slice(4);return 0};
+ const mx=Math.max(AN&&ANGEBOT_START[y]?ANGEBOT_START[y]-1:0,...liste.map(x=>lfd(x.nr)));
  try{
   const r=await api({a:'nummer',art,jahr:y,min:mx+1});
-  if(r.ok)return pre+String(r.n).padStart(4,'0');
+  if(r.ok)return AN?y+String(r.n).padStart(4,'0'):pre+String(r.n).padStart(4,'0');
   toast(r.fehler==='unbekannt'?'Bitte zuerst die neue Code.gs in Apps Script bereitstellen.':'Keine Nummer erhalten ('+r.fehler+').');
  }catch(e){toast('Keine Verbindung zum Server.')}
  return '';
