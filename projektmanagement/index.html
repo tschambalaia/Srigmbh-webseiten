@@ -1644,6 +1644,13 @@ const BELEG_CSS=`.beleg{font:8pt/1.3 Arial,Helvetica,sans-serif;color:#000}
 .beleg table.b-sum tr.g td{font-weight:bold}
 .beleg .b-zb{margin:2mm 0 3mm;font-size:8pt}
 .beleg table.b-unt{margin-top:4mm;page-break-inside:avoid;break-inside:avoid}.beleg table.b-unt td{padding:16mm 4mm 2px 3px;width:33%}.beleg table.b-unt div{border-top:.5pt solid #000;padding:1mm 0 0 1px;font-size:7.5pt}
+.beleg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.beleg .b-anr{margin-top:2mm}
+.beleg table.b-pos.an tbody tr:nth-child(even) td{background:#f2f4f9}
+.beleg table.b-pos.an td{padding:2.2mm 4px 2mm}
+.beleg table.b-sum.an td{padding:1.6mm 4px 0}.beleg table.b-sum.an tr.g td:not(:first-child){background:#000080;color:#fff;padding:2mm 4px;font-size:9pt}
+.beleg table.b-kond{margin:5mm 0 4mm;width:auto}.beleg table.b-kond td{padding:0 4mm 1.4mm 3px;font-size:8.5pt}.beleg table.b-kond td.b-l{white-space:nowrap}
+.beleg .b-auftrag{margin-top:8mm;border:.8pt solid #000080;border-radius:2mm;padding:3mm 4mm 3mm;page-break-inside:avoid;break-inside:avoid}.beleg .b-auftrag p{margin:1.5mm 0 0;font-size:8.5pt}.beleg .b-auftrag table.b-unt{margin-top:0}.beleg .b-auftrag table.b-unt td{padding-top:13mm}.beleg .b-hin{font-size:7.5pt!important;color:#808080}
 .beleg table.b-fuss{page-break-inside:avoid;break-inside:avoid}.beleg table.b-fuss td{font-size:7pt;line-height:1.3;padding:2.5mm 3mm 0 3px}.beleg table.b-fuss .b-l{font-size:7.5pt}`;
 const MAHN=[null,{t:'Zahlungserinnerung',a:'sicher haben Sie im Tagesgeschäft übersehen, dass die folgende Rechnung noch offen ist:'},{t:'1. Mahnung',a:'leider konnten wir zu der folgenden Rechnung trotz unserer Zahlungserinnerung noch keinen Zahlungseingang feststellen:'},{t:'2. Mahnung',a:'trotz Zahlungserinnerung und Mahnung ist die folgende Rechnung weiterhin offen:'}];
 const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -1656,6 +1663,24 @@ function ausfText(a,typ){
    return v.slice(0,7)===b.slice(0,7)?'im Monat '+MONATE[m1]+' '+y1:'in den Monaten '+MONATE[m1]+(y1!==y2?' '+y1:'')+' bis '+MONATE[m2]+' '+y2}
   return 'vom '+fdate(v)+' bis '+fdate(b)}
  return 'am '+fdate(v);
+}
+// Angebot: persönliche Anrede, Konditionen, Gruß mit Ansprechpartner und Feld zur Auftragserteilung
+function anredeAus(k){const t=String(k.kontakt||'').trim(),m=t.match(/^(Frau|Herr)\s+(?:Dr\.\s+)?(\S+(?:\s+\S+)?)/);
+ if(!m)return 'Sehr geehrte Damen und Herren,';const nm=m[2].replace(/\s*\(.*$/,'').trim().split(/\s+/).pop();return (m[1]==='Frau'?'Sehr geehrte Frau ':'Sehr geehrter Herr ')+(/Dr\./.test(t)?'Dr. ':'')+nm+','}
+function angebotKoerper(a,k,f,t,posT){
+ const ein=String(a.einleitung||'').trim()||'vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die folgenden Leistungen an:';
+ const sch=String(a.schluss||'').trim()||'Wir würden uns sehr über Ihren Auftrag freuen. Für Rückfragen stehen wir Ihnen jederzeit gern zur Verfügung.';
+ const kond=[a.gueltig&&['Gültigkeit','Dieses Angebot ist gültig bis zum '+fdate(a.gueltig)+'.'],
+  String(a.ausf||'').trim()&&['Ausführung',esc(String(a.ausf).trim())],
+  ['Preise',a.ust==='13b'?'Alle Preise netto. Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).':'Alle Preise verstehen sich netto zuzüglich der gesetzlichen Mehrwertsteuer.'],
+  ['Zahlung',(+a.ziel>0||+a.skonto>0?esc(zahlBed(a)):'14 Tage netto')+' nach Rechnungsstellung.']].filter(Boolean);
+ const gruss=/mit freundlichen gr/i.test(sch)?'':`<p class="b-tx" style="margin-top:4mm">Mit freundlichen Grüßen</p><p class="b-tx"><b>${esc(f.aspName||f.gf||'')}</b>${f.aspName||f.gf?'<br>':''}${esc(f.name)}</p>`;
+ return `${/^sehr geehrte/i.test(ein)?'':`<p class="b-tx b-anr">${esc(anredeAus(k))}</p>`}<p class="b-tx">${br(ein)}</p>
+ ${posT}
+ <table class="b-kond">${kond.map(([l,v])=>`<tr><td class="b-l">${l}</td><td>${v}</td></tr>`).join('')}</table>
+ <p class="b-tx">${br(sch)}</p>${gruss}
+ <div class="b-auftrag"><div class="b-l">Auftragserteilung</div><p>Hiermit beauftragen wir ${esc(f.name)} mit den Leistungen aus dem Angebot ${esc(a.nr||'')} vom ${fdate(a.datum)} zum Gesamtbetrag von ${eur(t.netto)} netto (${eur(t.brutto)} brutto).</p>
+ <table class="b-unt"><tr><td><div>Ort, Datum</div></td><td><div>Unterschrift</div></td><td><div>Firmenstempel / Name in Druckbuchstaben</div></td></tr></table><p class="b-hin">Bitte unterschrieben per E-Mail an ${esc(f.email||'')} zurücksenden.</p></div>`;
 }
 function zahlBed(a){const z=+a.ziel||0;return (+a.skonto>0?`${+a.skontoTage||0} Tage ${num(a.skonto)} % oder `:'')+(z>0?z+' Tage netto':'sofort ohne Abzug')}
 function belegHTML(a,typ,x,logo){
@@ -1675,7 +1700,7 @@ function belegHTML(a,typ,x,logo){
  const L=(l,v)=>`<div class="b-l">${esc(l)}</div><div class="b-g">${v}</div>`;
  const c1=a.ref||!MA&&!AN?L('Bestellung','Nr: '+esc(a.ref||'')):'';
  const c2=ag?L('Auftraggeber',esc(ag)):'';
- const c3=(MA?'':L('Lieferanschrift',br(lief)))+(lsNr.length?`<div style="margin-top:2.5mm">${L('Lieferschein:',lsNr.map(esc).join(', '))}</div>`:'')+(AB&&a.termin?`<div style="margin-top:2.5mm">${L('Liefertermin',esc(a.termin))}</div>`:'')+(a.angebot&&!AN&&by('angebote',a.angebot)?.nr?`<div style="margin-top:2.5mm">${L('Unser Angebot',esc(by('angebote',a.angebot).nr))}</div>`:'');
+ const c3=(MA?'':AN?(String(k.lieferadresse||'').trim()?L('Leistungsort',br(lief)):''):L('Lieferanschrift',br(lief)))+(lsNr.length?`<div style="margin-top:2.5mm">${L('Lieferschein:',lsNr.map(esc).join(', '))}</div>`:'')+(AB&&a.termin?`<div style="margin-top:2.5mm">${L('Liefertermin',esc(a.termin))}</div>`:'')+(a.angebot&&!AN&&by('angebote',a.angebot)?.nr?`<div style="margin-top:2.5mm">${L('Unser Angebot',esc(by('angebote',a.angebot).nr))}</div>`:'');
  const asp=f.aspName||f.aspTel||f.aspMail?`<div class="b-l" style="margin-top:1mm">Ansprechpartner</div><div class="b-g">${col([f.aspName])}${f.aspTel?'<br>Tel:&nbsp;&nbsp;&nbsp;&nbsp;'+esc(f.aspTel):''}${f.aspMail?'<br>Email:&nbsp;'+esc(f.aspMail):''}</div>`:'';
  const c4=`<div class="b-titel">${esc(art)}</div><div class="b-nr">${MA?'Zur Rechnung: '+esc(a.nr):'Nummer:&nbsp;&nbsp;'+esc(nr||'–')}<br>Datum:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${datum?fdate(datum):'–'}</div>
  ${k.kdnr?`<div class="b-l" style="margin-top:1mm">Kundennummer</div><div class="b-g">${esc(k.kdnr)}</div>`:''}
@@ -1683,12 +1708,13 @@ function belegHTML(a,typ,x,logo){
  ${AN&&a.gueltig?`<div class="b-l" style="margin-top:1mm">Gültig bis</div><div class="b-g">${fdate(a.gueltig)}</div>`:''}${asp}`;
  const info=`<table class="b-info"><tr><td style="width:25%">${c1}</td><td style="width:14%">${c2}</td><td style="width:34%" rowspan="2">${c3}</td><td style="width:27%" rowspan="2">${c4}</td></tr>
  <tr><td colspan="2">${ausf?L(AB?'Ausführung':'Ausführungszeit',(LS?'Folgende Lieferungen und Leistungen wurden für Sie ':AB?'Die folgenden Arbeiten führen wir für Sie ':'Folgende Arbeiten wurden für Sie ')+'<b style="color:#000">'+esc(ausf)+'</b>'+(AB?' aus':' ausgeführt')):''}</td></tr></table>`;
- const pnr=i=>String(i+1).padStart(3,'0'),anr=p=>esc(p.art?(by('artikel',p.art)?.nr||''):(p.artnr||''));
+ const pnr=i=>AN?String(i+1):String(i+1).padStart(3,'0'),anr=p=>esc(p.art?(by('artikel',p.art)?.nr||''):(p.artnr||''));
+ const artSp=!AN||(a.pos||[]).some(p=>anr(p));
  const ptext=p=>`${esc(p.text)}${p.beschr?`<div class="b-bs">${br(p.beschr)}</div>`:''}`;
  const posT=LS
   ?`<table class="b-pos"><thead><tr><th style="width:7%">Pos.</th><th class="n" style="width:8%">Anzahl</th><th style="width:8%">Einheit</th><th style="width:13%">Artikelnr.</th><th>Bezeichnung</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td></tr>`).join('')}</tbody></table>`
-  :`<table class="b-pos"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:7%">Anzahl</th><th style="width:7%">Einheit</th><th style="width:12%">Artikelnr.</th><th>Bezeichnung</th><th class="n" style="width:12%">Einzelpreis</th><th class="n" style="width:13%">Gesamtpreis</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td><td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td></tr>`).join('')}</tbody></table>
-  <div class="b-hr"></div><table class="b-sum"><tr><td style="width:55%"></td><td>Nettobetrag</td><td class="n">${eur(t.netto)}</td></tr><tr><td></td><td>${a.ust==='13b'?'Umsatzsteuer 0 %':'Mehrwertsteuer '+ustRate(a.ust)+'%'}</td><td class="n">${eur(t.ust)}</td></tr><tr class="g"><td></td><td>${RE&&a.storno?'Gutschriftsbetrag':'Gesamtsumme'}</td><td class="n">${eur(t.brutto)}</td></tr></table>`;
+  :`<table class="b-pos${AN?' an':''}"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:7%">Anzahl</th><th style="width:7%">Einheit</th>${artSp?'<th style="width:12%">Artikelnr.</th>':''}<th>Bezeichnung</th><th class="n" style="width:12%">Einzelpreis</th><th class="n" style="width:13%">Gesamtpreis</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td>${artSp?`<td>${anr(p)}</td>`:''}<td class="b-t">${ptext(p)}</td><td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td></tr>`).join('')}</tbody></table>
+  <div class="b-hr"></div><table class="b-sum${AN?' an':''}"><tr><td style="width:55%"></td><td>Nettobetrag</td><td class="n">${eur(t.netto)}</td></tr><tr><td></td><td>${a.ust==='13b'?'Umsatzsteuer 0 %':'Mehrwertsteuer '+ustRate(a.ust)+'%'}</td><td class="n">${eur(t.ust)}</td></tr><tr class="g"><td></td><td>${RE&&a.storno?'Gutschriftsbetrag':'Gesamtsumme'}</td><td class="n">${eur(t.brutto)}</td></tr></table>`;
  let body;
  if(MA){
   const geb=r2(+x.gebuehr||0),frist=fdate(plusTage(+x.frist||7));
@@ -1698,6 +1724,8 @@ function belegHTML(a,typ,x,logo){
   <p class="b-tx">Bitte überweisen Sie den offenen Betrag bis zum <b>${frist}</b>${f.iban?' auf das Konto IBAN '+esc(f.iban)+(f.bank?' ('+esc(f.bank)+')':''):''}. Verwendungszweck: ${esc(a.nr)}.</p>
   <p class="b-tx">Sollten Sie die Zahlung inzwischen veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.</p>
   <p class="b-tx">Mit freundlichen Grüßen<br>${esc(f.name)}</p>`;
+ }else if(AN){
+  body=angebotKoerper(a,k,f,t,posT);
  }else body=`${orig?`<p class="b-tx">Diese Stornorechnung hebt die Rechnung ${esc(orig.nr)} vom ${fdate(orig.datum)} vollständig auf.</p>`:''}
  ${a.einleitung?`<p class="b-tx">${br(a.einleitung)}</p>`:''}
  ${posT}
@@ -1721,7 +1749,7 @@ const addDays=(iso,n)=>{const d=new Date((iso||today())+'T12:00:00');d.setDate(d
 const belegName=(a,typ,x)=>{const k=by('kunden',a.kunde)||{};const art=typ==='MA'?MAHN[x?.stufe||1].t+' '+a.nr:(typ==='AB'?'Auftragsbestätigung':typ==='LS'?'Lieferschein':typ==='RE'?(a.storno?'Stornorechnung':'Rechnung'):'Angebot')+' '+(a.nr||'Entwurf');return (art+' '+(k.name||'')).replace(/\s+/g,' ').trim().replace(/[\\/:*?"<>|]/g,'_')};
 function druck(a,typ,x){
  let el=$('#print');if(!el){el=document.createElement('div');el.id='print';document.body.append(el)}
- if(!$('#belegcss')){const st=document.createElement('style');st.id='belegcss';st.textContent='@media print{@page{@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:7pt Arial,sans-serif;color:#000;vertical-align:top}}'+BELEG_CSS.replace(/\.beleg/g,'#print .beleg')+' #print .beleg .b-fwrap{position:fixed;left:0;right:0;bottom:0;background:#fff} #print .beleg .b-fwrap .b-hr2{margin-top:0} #print .beleg table.b-wrap>tbody>tr>td,#print .beleg table.b-wrap>tfoot>tr>td{padding:0} #print .beleg,#print .beleg table,#print .beleg td,#print .beleg th{overflow:visible!important} #print .beleg{padding:0 1.5mm} #print .beleg th{font:normal 7.5pt/1.3 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#000!important;background:none!important;padding:0 2px 1.5mm 3px!important} #print .beleg td{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:0!important}}';document.head.append(st)}
+ if(!$('#belegcss')){const st=document.createElement('style');st.id='belegcss';st.textContent='@media print{html,body,#print{background:#fff!important;background-image:none!important}}@media print{@page{@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:7pt Arial,sans-serif;color:#000;vertical-align:top}}'+BELEG_CSS.replace(/\.beleg/g,'#print .beleg')+' #print .beleg .b-fwrap{position:fixed;left:0;right:0;bottom:0;background:#fff} #print .beleg .b-fwrap .b-hr2{margin-top:0} #print .beleg table.b-wrap>tbody>tr>td,#print .beleg table.b-wrap>tfoot>tr>td{padding:0} #print .beleg,#print .beleg table,#print .beleg td,#print .beleg th{overflow:visible!important} #print .beleg{padding:0 1.5mm} #print .beleg th{font:normal 7.5pt/1.3 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#000!important;background:none!important;padding:0 2px 1.5mm 3px!important} #print .beleg td{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:0!important}}';document.head.append(st)}
  {const h=belegHTML(a,typ,x,'beleg-logo.jpg'),i=h.lastIndexOf('<div class="b-fwrap">');el.innerHTML=`<div class="beleg"><table class="b-wrap"><tbody><tr><td>${h.slice(0,i)}</td></tr></tbody><tfoot><tr><td style="height:24mm"></td></tr></tfoot></table>${h.slice(i)}</div>`}
  el.classList.toggle('entwurf',typ==='RE'&&!a.fest);
  const alt=document.title;
