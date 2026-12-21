@@ -1647,9 +1647,9 @@ const BELEG_CSS=`.beleg{font:8pt/1.3 Arial,Helvetica,sans-serif;color:#000}
 .beleg{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .beleg .b-anr{margin-top:2mm}
 .beleg table.b-pos.an tbody tr:nth-child(even) td{background:#f2f4f9}
-.beleg table.b-pos.an td{padding:2.2mm 4px 2mm}
+.beleg table.b-pos.an td{padding:1.7mm 4px 1.5mm}
 .beleg table.b-sum.an td{padding:1.6mm 4px 0}.beleg table.b-sum.an tr.g td:not(:first-child){background:#000080;color:#fff;padding:2mm 4px;font-size:9pt}
-.beleg table.b-kond{margin:5mm 0 4mm;width:auto}.beleg table.b-kond td{padding:0 4mm 1.4mm 3px;font-size:8.5pt}.beleg table.b-kond td.b-l{white-space:nowrap}
+.beleg table.b-kond{margin:4mm 0 3mm;width:auto}.beleg table.b-kond td{padding:0 4mm 1.4mm 3px;font-size:8.5pt}.beleg table.b-kond td.b-l{white-space:nowrap}
 .beleg .b-auftrag{margin-top:8mm;border:.8pt solid #000080;border-radius:2mm;padding:3mm 4mm 3mm;page-break-inside:avoid;break-inside:avoid}.beleg .b-auftrag p{margin:1.5mm 0 0;font-size:8.5pt}.beleg .b-auftrag table.b-unt{margin-top:0}.beleg .b-auftrag table.b-unt td{padding-top:13mm}.beleg .b-hin{font-size:7.5pt!important;color:#808080}
 .beleg table.b-fuss{page-break-inside:avoid;break-inside:avoid}.beleg table.b-fuss td{font-size:7pt;line-height:1.3;padding:2.5mm 3mm 0 3px}.beleg table.b-fuss .b-l{font-size:7.5pt}`;
 const MAHN=[null,{t:'Zahlungserinnerung',a:'sicher haben Sie im Tagesgeschäft übersehen, dass die folgende Rechnung noch offen ist:'},{t:'1. Mahnung',a:'leider konnten wir zu der folgenden Rechnung trotz unserer Zahlungserinnerung noch keinen Zahlungseingang feststellen:'},{t:'2. Mahnung',a:'trotz Zahlungserinnerung und Mahnung ist die folgende Rechnung weiterhin offen:'}];
@@ -1670,17 +1670,14 @@ function anredeAus(k){const t=String(k.kontakt||'').trim(),m=t.match(/^(Frau|Her
 function angebotKoerper(a,k,f,t,posT){
  const ein=String(a.einleitung||'').trim()||'vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die folgenden Leistungen an:';
  const sch=String(a.schluss||'').trim()||'Wir würden uns sehr über Ihren Auftrag freuen. Für Rückfragen stehen wir Ihnen jederzeit gern zur Verfügung.';
- const kond=[a.gueltig&&['Gültigkeit','Dieses Angebot ist gültig bis zum '+fdate(a.gueltig)+'.'],
-  String(a.ausf||'').trim()&&['Ausführung',esc(String(a.ausf).trim())],
+ const kond=[String(a.ausf||'').trim()&&['Ausführung',esc(String(a.ausf).trim())],
   ['Preise',a.ust==='13b'?'Alle Preise netto. Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).':'Alle Preise verstehen sich netto zuzüglich der gesetzlichen Mehrwertsteuer.'],
   ['Zahlung',(+a.ziel>0||+a.skonto>0?esc(zahlBed(a)):'14 Tage netto')+' nach Rechnungsstellung.']].filter(Boolean);
- const gruss=/mit freundlichen gr/i.test(sch)?'':`<p class="b-tx" style="margin-top:4mm">Mit freundlichen Grüßen</p><p class="b-tx"><b>${esc(f.aspName||f.gf||'')}</b>${f.aspName||f.gf?'<br>':''}${esc(f.name)}</p>`;
+ const gruss=/mit freundlichen gr/i.test(sch)?'':`<p class="b-tx" style="margin-top:3mm">Mit freundlichen Grüßen</p><p class="b-tx"><b>${esc(f.aspName||f.gf||'')}</b>${f.aspName||f.gf?'<br>':''}${esc(f.name)}</p>`;
  return `${/^sehr geehrte/i.test(ein)?'':`<p class="b-tx b-anr">${esc(anredeAus(k))}</p>`}<p class="b-tx">${br(ein)}</p>
  ${posT}
  <table class="b-kond">${kond.map(([l,v])=>`<tr><td class="b-l">${l}</td><td>${v}</td></tr>`).join('')}</table>
- <p class="b-tx">${br(sch)}</p>${gruss}
- <div class="b-auftrag"><div class="b-l">Auftragserteilung</div><p>Hiermit beauftragen wir ${esc(f.name)} mit den Leistungen aus dem Angebot ${esc(a.nr||'')} vom ${fdate(a.datum)} zum Gesamtbetrag von ${eur(t.netto)} netto (${eur(t.brutto)} brutto).</p>
- <table class="b-unt"><tr><td><div>Ort, Datum</div></td><td><div>Unterschrift</div></td><td><div>Firmenstempel / Name in Druckbuchstaben</div></td></tr></table><p class="b-hin">Bitte unterschrieben per E-Mail an ${esc(f.email||'')} zurücksenden.</p></div>`;
+ <p class="b-tx">${br(sch)}</p>${gruss}`;
 }
 function zahlBed(a){const z=+a.ziel||0;return (+a.skonto>0?`${+a.skontoTage||0} Tage ${num(a.skonto)} % oder `:'')+(z>0?z+' Tage netto':'sofort ohne Abzug')}
 function belegHTML(a,typ,x,logo){
@@ -1705,8 +1702,9 @@ function belegHTML(a,typ,x,logo){
  const c4=`<div class="b-titel">${esc(art)}</div><div class="b-nr">${MA?'Zur Rechnung: '+esc(a.nr):'Nummer:&nbsp;&nbsp;'+esc(nr||'–')}<br>Datum:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${datum?fdate(datum):'–'}</div>
  ${k.kdnr?`<div class="b-l" style="margin-top:1mm">Kundennummer</div><div class="b-g">${esc(k.kdnr)}</div>`:''}
  ${RE&&k.ustid?`<div class="b-l" style="margin-top:1mm">Ihre USt-IdNr.</div><div class="b-g">${esc(k.ustid)}</div>`:''}
- ${AN&&a.gueltig?`<div class="b-l" style="margin-top:1mm">Gültig bis</div><div class="b-g">${fdate(a.gueltig)}</div>`:''}${asp}`;
- const info=`<table class="b-info"><tr><td style="width:25%">${c1}</td><td style="width:14%">${c2}</td><td style="width:34%" rowspan="2">${c3}</td><td style="width:27%" rowspan="2">${c4}</td></tr>
+ ${asp}`;
+ const anLief=AN&&String(k.lieferadresse||'').trim()?`<div style="padding-left:3mm">${L('Lieferanschrift',br(lief))}</div>`:'';
+ const info=AN?`<table class="b-info" style="margin-top:7mm"><tr><td style="width:62%">${anLief}${c2?`<div style="padding-left:3mm;margin-top:2.5mm">${c2}</div>`:''}</td><td>${c4}</td></tr></table>`:`<table class="b-info"><tr><td style="width:25%">${c1}</td><td style="width:14%">${c2}</td><td style="width:34%" rowspan="2">${c3}</td><td style="width:27%" rowspan="2">${c4}</td></tr>
  <tr><td colspan="2">${ausf?L(AB?'Ausführung':'Ausführungszeit',(LS?'Folgende Lieferungen und Leistungen wurden für Sie ':AB?'Die folgenden Arbeiten führen wir für Sie ':'Folgende Arbeiten wurden für Sie ')+'<b style="color:#000">'+esc(ausf)+'</b>'+(AB?' aus':' ausgeführt')):''}</td></tr></table>`;
  const pnr=i=>AN?String(i+1):String(i+1).padStart(3,'0'),anr=p=>esc(p.art?(by('artikel',p.art)?.nr||''):(p.artnr||''));
  const artSp=!AN||(a.pos||[]).some(p=>anr(p));
@@ -1734,7 +1732,7 @@ function belegHTML(a,typ,x,logo){
  ${AN&&a.gueltig?`<p class="b-tx">Dieses Angebot ist gültig bis ${fdate(a.gueltig)}.</p>`:''}
  ${a.schluss?`<p class="b-tx">${br(a.schluss)}</p>`:''}
  ${LS?`<p class="b-tx" style="margin-top:6mm">Lieferung bzw. Leistung vollständig und ordnungsgemäß erhalten:</p><table class="b-unt"><tr><td><div>Datum</div></td><td><div>Unterschrift</div></td><td><div>Name in Druckbuchstaben</div></td></tr></table>`:''}`;
- const fuss=`<div class="b-hr2"></div><table class="b-fuss"><tr><td style="width:30%"><div class="b-l">Bankverbindung</div>${esc(f.bank||'')}<br><br>${f.iban?'IBAN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+esc(f.iban):''}${f.bic?'<br>SWIFT&nbsp;&nbsp;&nbsp;'+esc(f.bic):''}</td>
+ const fuss=`<div class="b-hr2"${AN?' style="margin-top:6mm"':''}></div><table class="b-fuss"><tr><td style="width:30%"><div class="b-l">Bankverbindung</div>${esc(f.bank||'')}<br><br>${f.iban?'IBAN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'+esc(f.iban):''}${f.bic?'<br>SWIFT&nbsp;&nbsp;&nbsp;'+esc(f.bic):''}</td>
  <td style="width:27%"><br>${col([f.gf&&'Geschäftsführer: '+f.gf])}<br><br>${col([f.register])}</td>
  <td style="width:28%">${f.steuernr?`<div class="b-l">Steuernummer</div>${col([f.finanzamt,f.steuernr])}`:''}${f.ustid?`<div class="b-l">USt-Id-Nr.</div>${esc(f.ustid)}`:''}</td><td class="n" style="vertical-align:bottom"><span class="b-seite"></span></td></tr></table>`;
  return `<table class="b-kopf"><tr><td style="width:62%"></td><td><img class="b-logo" src="${logo||'beleg-logo.jpg'}" alt=""></td></tr>
