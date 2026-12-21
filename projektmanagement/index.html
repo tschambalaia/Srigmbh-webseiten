@@ -1013,7 +1013,7 @@ function showOffer(id){
  ${a.notiz?`<p style="white-space:pre-wrap">${esc(a.notiz)}</p>`:''}
  ${S.auftraege.some(x=>x.angebot===id)?`<p><span class="mut">Auftragsbestätigung:</span> ${S.auftraege.filter(x=>x.angebot===id).map(x=>`<button class="lnk" data-abv="${esc(x.id)}">${esc(x.nr)}</button>`).join(', ')}</p>`:''}
  ${bs.length?`<p><span class="mut">Bestellung:</span> ${bs.map(b=>`<button class="lnk" data-ob="${esc(b.id)}">${esc(b.nr?b.nr+' · ':'')}${esc(b.titel)}</button>`).join(', ')}</p>`:''}
- <div class="acts" style="margin:14px 0 20px">${a.pos?'<button class="pri" id="apr">Drucken / als PDF speichern</button>':''}<button id="ae">Bearbeiten</button>${a.pos&&writable?'<button id="asend">Per E-Mail senden</button>':''}${a.pos?'<button id="acp">Als Vorlage kopieren</button>'+(writable?'<button id="aab">→ Auftragsbestätigung</button>':'')+'<button id="are">→ Rechnung erstellen</button>':''}${a.status==='angenommen'&&!bs.length?'<button class="pri" id="ato">→ Bestellung anlegen</button>':''}</div>
+ <div class="acts" style="margin:14px 0 20px">${a.pos?'<button class="pri" id="apr">Drucken / als PDF speichern</button>':''}<button id="ae">Bearbeiten</button>${a.pos&&writable?'<button id="asend">Per E-Mail senden</button>':''}${a.pos?'<button id="acp">Als Vorlage kopieren</button>'+(writable?'<button id="aab">→ Auftragsbestätigung</button>':'')+'<button id="are">→ Rechnung erstellen</button>':''}${a.status==='angenommen'&&!bs.length?'<button class="pri" id="ato">→ Bestellung anlegen</button>':''}${writable?'<button id="adel">Löschen</button>':''}</div>
  <h2>Dokumente</h2>
  <div id="docs">${docList(a)}</div>
  ${ast&&writable?`<div class="acts drop" id="dropz" style="margin:8px 0 20px"><label class="btn" style="cursor:pointer"><input type="file" id="up" multiple hidden>Datei hochladen</label><span class="mut dz">oder Dateien hierher ziehen</span><span class="mut" id="upst"></span></div>`:'<p class="mut" style="margin-bottom:20px">Hochladen ist in dieser Ansicht nicht verfügbar.</p>'}
@@ -1021,6 +1021,7 @@ function showOffer(id){
  $('#cx').onclick=closeModal;
  $('#ae').onclick=()=>a.pos?docEditor(id,null,'AN'):edit('angebote',id);if($('#apr'))$('#apr').onclick=()=>druck(a,'AN');if($('#acp'))$('#acp').onclick=()=>docEditor(null,a);if($('#asend'))$('#asend').onclick=()=>sendDialog(a,'AN',null,()=>showOffer(id));if($('#are'))$('#are').onclick=()=>neueRechnungAus(a,'angebot');if($('#aab'))$('#aab').onclick=()=>docEditor(null,{kunde:a.kunde,titel:a.titel,pos:(a.pos||[]).map(p=>({...p})),ust:a.ust,angebot:a.id,bestellung:S.bestellungen.find(b=>b.angebot===a.id)?.id||''},'AB');
  if($('#ato'))$('#ato').onclick=()=>edit('bestellungen',null,{angebot:a.id,kunde:a.kunde,titel:a.titel,art:a.art||'pauschal',pauschale:a.art==='stunden'?'':a.betrag,eingang:today(),status:'in Arbeit'});
+ if($('#adel'))$('#adel').onclick=async()=>{const b=$('#adel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';b.classList.add('blk');return}await del('angebote',id);closeModal();toast('Angebot gelöscht')};
  bindDocs('angebote',id);
  document.querySelectorAll('#modal [data-abv]').forEach(x=>x.onclick=()=>showAuftrag(x.dataset.abv));
  document.querySelectorAll('#modal [data-ob]').forEach(x=>x.onclick=()=>showOrder(x.dataset.ob));
@@ -1554,6 +1555,7 @@ function docEditor(id,from,typ){
  <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel??'')}"></label>
  <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto??'')}"></label>
  <label>Skonto innerhalb Tage<input type="number" id="d_skt" step="1" min="0" value="${esc(a.skontoTage??'')}"></label>`:`
+ <label>Angebotsnr.<input id="d_nr" value="${esc(a.nr||'')}" placeholder="leer = ${esc(vorschauNr('AN'))}"></label>
  <label>Datum<input type="date" id="d_datum" value="${esc(a.datum)}"></label>
  <label>Gültig bis<input type="date" id="d_gueltig" value="${esc(a.gueltig)}"></label>
  <label>Status<select id="d_status">${['offen','angenommen','abgelehnt'].map(o=>`<option${o===a.status?' selected':''}>${o}</option>`).join('')}</select></label>
@@ -1618,14 +1620,16 @@ function docEditor(id,from,typ){
   if(RE&&!$('#d_lvon').value){toast('Bitte das Leistungsdatum angeben.');return}
   if(!LS&&+$('#d_sk').value>0&&!(+$('#d_skt').value>0)){toast('Bitte angeben, innerhalb wie vieler Tage Skonto gilt.');return}
   const bt=$('#dsave'),lab=bt.textContent;bt.disabled=true;bt.textContent='Speichert …';
-  let nr=a.nr;if(!RE&&!nr)nr=await neueNr(LS?'LS':AB?'AB':'AN');
+  let nr=a.nr;
+  if(!RE&&!LS&&!AB){nr=$('#d_nr').value.trim();if(nr&&S.angebote.some(x=>x.id!==id&&String(x.nr||'').trim()===nr)){toast('Die Angebotsnummer '+nr+' ist schon vergeben.');bt.disabled=false;bt.textContent=lab;return}}
+  if(!RE&&!nr)nr=await neueNr(LS?'LS':AB?'AB':'AN');
   if(!RE&&!nr){bt.disabled=false;bt.textContent=lab;return}
   const body={...a,kunde,titel,ust:ust(),einleitung:$('#d_einl').value,schluss:$('#d_schl').value,notiz:$('#d_notiz').value.trim(),pos:p,geaendert:Date.now()};
   if(RE)Object.assign(body,{status:'entwurf',bestellung:$('#d_best').value,lvon:$('#d_lvon').value,lbis:$('#d_lbis').value,ref:$('#d_ref').value.trim(),ausf:$('#d_ausf').value.trim()});
-  if(!LS)Object.assign(body,{ziel:$('#d_ziel').value===''?(RE?14:''):+$('#d_ziel').value,skonto:$('#d_sk').value===''?'':+$('#d_sk').value,skontoTage:$('#d_skt').value===''?'':+$('#d_skt').value});
   else if(LS){Object.assign(body,{nr,status:a.status||'offen',bestellung:$('#d_best').value,ldatum:$('#d_ldat').value||today(),ref:$('#d_ref').value.trim(),ausf:$('#d_ausf').value.trim(),lieferadr:$('#d_ladr').value.trim()});delete body.ust}
   else if(AB)Object.assign(body,{nr,datum:$('#d_datum').value||today(),status:$('#d_status').value,bestellung:$('#d_best').value,ref:$('#d_ref').value.trim(),termin:$('#d_termin').value.trim()});
   else Object.assign(body,{nr,datum:$('#d_datum').value||today(),gueltig:$('#d_gueltig').value,status:$('#d_status').value,art:$('#d_abr').value});
+  if(!LS)Object.assign(body,{ziel:$('#d_ziel').value===''?(RE?14:''):+$('#d_ziel').value,skonto:$('#d_sk').value===''?'':+$('#d_sk').value,skontoTage:$('#d_skt').value===''?'':+$('#d_skt').value});
   body.betrag=LS?0:tot(body).netto;
   if(!id)body.erstellt=Date.now();
   const nidv=id||nid();
