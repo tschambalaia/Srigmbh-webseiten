@@ -470,6 +470,16 @@ html[data-stil=apple] .nurpc{background:color-mix(in srgb,var(--a-orange) 12%,va
 .hnvp{position:relative;height:min(68vh,900px);min-height:340px;border-radius:12px;overflow:hidden;background:#d9dde3;touch-action:none;-webkit-user-select:none;user-select:none}
 html[data-theme=dark] .hnvp{background:#3a3a3c}
 #modal .md.hnbreit{max-width:min(1180px,97vw);width:97vw}
+.scseiten{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+.scs{display:flex;flex-direction:column;gap:6px;align-items:center;width:130px}
+.scs img{width:130px;height:170px;object-fit:contain;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.scs span{font-size:12px;opacity:.75}
+.scvp{display:flex;justify-content:center;background:#1c1c1e;border-radius:12px;padding:8px;touch-action:none}
+#scCv{display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+#modal .hnseg button[data-fi][aria-pressed=true],#modal .hnseg button[data-pa][aria-pressed=true]{background:var(--a-blue,#0a84ff)!important;color:#fff!important}
+.auftabs{margin:0 0 14px;display:inline-flex}.auftabs button{min-height:36px;padding:6px 14px}
+.auftabs button[aria-pressed=true]{background:var(--a-blue,#0a84ff)!important;color:#fff!important}
+.lssig{font-size:14px;margin:6px 0 0;padding:8px 12px;border-radius:12px;background:var(--a-fill,rgba(127,127,127,.1))}
 #hnCv{display:block;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
@@ -477,7 +487,7 @@ html[data-theme=dark] .hnvp{background:#3a3a3c}
 <header><div class="hw">
 <div class="brand"><img src="logo.jpg" alt="SR Industrieservice"><span>Projekte<small>SR-Industrieservice GmbH</small></span></div>
 <nav id="nav">
-<a href="#uebersicht">Übersicht</a><a href="#bestellungen">Bestellungen</a><a href="#kalender">Kalender</a><a href="#angebote">Angebote</a><a href="#auftraege">Aufträge</a><a href="#lieferscheine">Lieferscheine</a><a href="#rechnungen">Rechnungen</a><a href="#artikel">Artikel</a><a href="#kunden">Kunden</a><a href="#mitarbeiter">Mitarbeiter</a><a href="#anwesend">Im Einsatz</a>
+<a href="#uebersicht">Übersicht</a><a href="#kalender">Kalender</a><a href="#angebote">Angebote</a><a href="#auftraege">Aufträge</a><a href="#lieferscheine">Lieferscheine</a><a href="#rechnungen">Rechnungen</a><a href="#artikel">Artikel</a><a href="#kunden">Kunden</a><a href="#mitarbeiter">Mitarbeiter</a><a href="#anwesend">Im Einsatz</a>
 </nav>
 <div class="usr" id="usr" hidden><button id="me" title="Konto"></button></div>
 </div></header>
@@ -558,8 +568,8 @@ const F={
   {k:'betrag',l:'Betrag netto (€)',t:'num'},{k:'art',l:'Abrechnung',t:'sel',opts:['pauschal','stunden'],lab:{pauschal:'Pauschal',stunden:'Nach Stunden'}},
   {k:'gueltig',l:'Gültig bis',t:'date'},{k:'status',l:'Status',t:'sel',opts:['offen','angenommen','abgelehnt']},
   {k:'notiz',l:'Notiz',t:'area'}]},
- bestellungen:{one:'Bestellung',fields:[
-  {k:'nr',l:'Bestellnr.'},{k:'eingang',l:'Eingang',t:'date',def:today},
+ bestellungen:{one:'Auftrag',fields:[
+  {k:'nr',l:'Bestellnr. des Kunden'},{k:'eingang',l:'Eingang',t:'date',def:today},
   {k:'kunde',l:'Kunde',t:'ref',ref:'kunden',req:1},{k:'angebot',l:'Zum Angebot',t:'ref',ref:'angebote'},
   {k:'auftraggeber',l:'Auftraggeber (Sachbearbeiter beim Kunden)',list:'agListe'},
   {k:'titel',l:'Bezeichnung',req:1,w:1},
@@ -578,7 +588,7 @@ const F={
   {k:'taetigkeit',l:'Tätigkeit'},{k:'abgerechnet',l:'Bereits abgerechnet',t:'chk'}]},
  rechnungen:{one:'Rechnung',fields:[
   {k:'nr',l:'Rechnungsnr. (Orgamax)'},{k:'datum',l:'Rechnungsdatum',t:'date',def:today},
-  {k:'kunde',l:'Kunde',t:'ref',ref:'kunden',req:1},{k:'bestellung',l:'Zur Bestellung',t:'ref',ref:'bestellungen'},
+  {k:'kunde',l:'Kunde',t:'ref',ref:'kunden',req:1},{k:'bestellung',l:'Zum Auftrag',t:'ref',ref:'bestellungen'},
   {k:'betrag',l:'Betrag netto (€)',t:'num',req:1},{k:'faellig',l:'Fällig am',t:'date',def:()=>{const d=new Date();d.setDate(d.getDate()+14);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}},
   {k:'status',l:'Status',t:'sel',opts:['offen','bezahlt','storniert']},{k:'bezahlt',l:'Bezahlt am',t:'date'},
   {k:'notiz',l:'Notiz',t:'area'}]},
@@ -1234,14 +1244,15 @@ function showOrder(id){
  ${writable?`<div class="acts" style="margin:8px 0 20px"><button type="button" id="wkn">Wiederkehrende Arbeit anlegen</button></div>`:''}`:''}
  ${b.mitErinnerung||(b.erinnerungen||[]).length?`<h2>Erinnerungen</h2>
  <div id="erin">${erinList(b)}</div>`:''}
- <div class="acts" style="margin:14px 0 20px"><button class="pri" id="oe">Bearbeiten</button>${writable?(S.auftraege.some(x=>x.bestellung===b.id)?'<button id="oab">Auftrag ansehen</button>':'<button id="oab">Auftrag anlegen</button>')+'<button id="ols">Lieferschein schreiben</button><button id="ore">Rechnung schreiben</button>':''}</div>
+ <div class="acts" style="margin:14px 0 20px"><button class="pri" id="oe">Bearbeiten</button>${writable?(S.auftraege.some(x=>x.bestellung===b.id)?'<button id="oab">Auftragsbestätigung ansehen</button>':'<button id="oab">Auftragsbestätigung schreiben</button>')+'<button class="pri" id="olsm">📦 Lieferschein per Mail senden</button><button id="ols">Lieferschein nur schreiben</button><button id="ore">Rechnung schreiben</button>':''}</div>
+ ${S.lieferscheine.some(l=>l.bestellung===id)?`<h2>Lieferscheine</h2>${S.lieferscheine.filter(l=>l.bestellung===id).sort((x,y)=>String(y.ldatum).localeCompare(x.ldatum)).map(l=>`<div class="row" data-lsv="${esc(l.id)}"><div><strong>${esc(l.nr||'Entwurf')}</strong><small>${fdate(l.ldatum)}${l.titel?' · '+esc(l.titel):''}</small></div><div class="n">${lsSigPill(l)}</div></div>`).join('')}`:''}
  ${S.rechnungen.some(r=>r.bestellung===id)?`<h2>Rechnungen</h2>${S.rechnungen.filter(r=>r.bestellung===id).map(r=>`<div class="row" data-inv="${esc(r.id)}"><div><strong>${esc(r.nr||'Entwurf')}</strong><small>${fdate(r.datum)}${r.titel?' · '+esc(r.titel):''}</small></div><div class="n">${pill('rechnungen',r.status,r)}<small>${eur(r.betrag)}</small></div></div>`).join('')}`:''}
  <h2>Dokumente</h2>
  <div id="docs">${docList(b)}</div>
  ${ast&&writable?`<div class="acts drop" id="dropz" style="margin:8px 0 20px"><label class="btn" style="cursor:pointer"><input type="file" id="up" multiple hidden>Datei hochladen</label><span class="mut dz">oder Dateien hierher ziehen</span><span class="mut" id="upst"></span></div>`:'<p class="mut" style="margin-bottom:20px">Hochladen ist in dieser Ansicht nicht verfügbar.</p>'}
  <div class="mfoot"><div></div><button id="cx">Schließen</button></div>`);
  $('#cx').onclick=closeModal;
- $('#oe').onclick=()=>edit('bestellungen',id);if($('#ore'))$('#ore').onclick=()=>neueRechnungAus(b,'bestellung');if($('#ols'))$('#ols').onclick=()=>neuerLieferschein(b);if($('#oab'))$('#oab').onclick=()=>{const x=S.auftraege.find(y=>y.bestellung===b.id);x?showAuftrag(x.id):abAusBestellung(b)};document.querySelectorAll('#modal [data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv));
+ $('#oe').onclick=()=>edit('bestellungen',id);if($('#ore'))$('#ore').onclick=()=>neueRechnungAus(b,'bestellung');if($('#ols'))$('#ols').onclick=()=>neuerLieferschein(b);if($('#olsm'))$('#olsm').onclick=()=>{LS_NACH_SENDEN=b.id;neuerLieferschein(b)};if($('#oab'))$('#oab').onclick=()=>{const x=S.auftraege.find(y=>y.bestellung===b.id);x?showAuftrag(x.id):abAusBestellung(b)};document.querySelectorAll('#modal [data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv));document.querySelectorAll('#modal [data-lsv]').forEach(x=>x.onclick=()=>showDelivery(x.dataset.lsv));
  bindDocs('bestellungen',id);bindErin(id);if($('#sth'))$('#sth').onclick=()=>stdMaske(id);document.querySelectorAll('#modal [data-tag]').forEach(x=>x.onclick=e=>{e.stopPropagation();stdMaske(id,x.dataset.tag)});if($('#wkn'))$('#wkn').onclick=()=>edit('wiederkehrend',null,{bestellung:id},{done:async()=>setTimeout(()=>showOrder(id),50)});
  if($('#oa'))$('#oa').onclick=()=>showOffer(a.id);
 if($('#oz'))$('#oz').onclick=()=>edit('zeiten',null,{bestellung:id});
@@ -1289,7 +1300,7 @@ V.anwesend={
  }
 };
 V.uebersicht={
- shell:()=>`<div class="top"><div><h1 id="greet">Übersicht</h1><div class="sub" id="dsub"></div></div><div class="acts"><button class="pri" data-new="bestellungen">Neue Bestellung</button></div></div>`,
+ shell:()=>`<div class="top"><div><h1 id="greet">Übersicht</h1><div class="sub" id="dsub"></div></div><div class="acts"><button class="pri" data-new="bestellungen">Neuer Auftrag</button></div></div>`,
  body(){
   const m=today().slice(0,7),y=m.slice(0,4);
   $('#dsub').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -1316,13 +1327,13 @@ V.uebersicht={
    <a class="kpi" href="#rechnungen" style="text-decoration:none;color:inherit"><span>Zuletzt ausgebucht</span><b>${last?fdate(last):'–'}</b><span>${last?nl+(nl===1?' Rechnung':' Rechnungen')+' als bezahlt gebucht':'noch keine Zahlung gebucht'}</span></a>`})()}
   </div>
   <div class="grid2">
-  <section><h2>Aktuelle Bestellungen</h2>${ord.length?ord.map(b=>{const c=calc(b);return `<div class="row" data-open="bestellungen:${esc(b.id)}"><div><strong>${esc(b.titel)}</strong><small>${esc(kname(b.kunde))} · ${artL(b.art)}${b.ende?' · Termin '+fdate(b.ende):''}</small>${bar(c.std,+b.budget)}</div><div class="n">${pill('bestellungen',b.status)}${c.wert?`<small>${eur(c.wert)}</small>`:''}</div></div>`}).join(''):empty('Keine laufenden Bestellungen.','bestellungen','Bestellung anlegen')}</section>
+  <section><h2>Aktuelle Aufträge</h2>${ord.length?ord.map(b=>{const c=calc(b);return `<div class="row" data-open="bestellungen:${esc(b.id)}"><div><strong>${esc(b.titel)}</strong><small>${esc(kname(b.kunde))} · ${artL(b.art)}${b.ende?' · Termin '+fdate(b.ende):''}</small>${bar(c.std,+b.budget)}</div><div class="n">${pill('bestellungen',b.status)}${c.wert?`<small>${eur(c.wert)}</small>`:''}</div></div>`}).join(''):empty('Keine laufenden Bestellungen.','bestellungen','Bestellung anlegen')}</section>
   <section><h2>Offene Angebote</h2>${offA.length?offA.slice(0,6).map(a=>`<div class="row" data-open="angebote:${esc(a.id)}"><div><strong>${esc(a.titel)}</strong><small>${esc(a.nr||'')} · ${esc(kname(a.kunde))} · ${fdate(a.datum)}</small></div><div class="n">${eur(a.betrag)}</div></div>`).join(''):'<p class="mut">Keine offenen Angebote.</p>'}</section>
   </div>`;
  }
 };
 V.bestellungen={
- shell:()=>`<div class="top"><div><h1>Bestellungen</h1><div class="sub">Aufträge Ihrer Kunden, pauschal oder nach Stunden</div></div><div class="acts"><button data-imp="bestellungen">CSV-Import</button><button data-exp="bestellungen">Export</button><button data-pdfneu title="Bestellung des Kunden als PDF wählen – Felder werden ausgefüllt">📄 Aus PDF anlegen</button><input type="file" id="pdfneu" accept="application/pdf,.pdf" hidden><button class="pri" data-new="bestellungen">Neue Bestellung</button></div></div>
+ shell:()=>`<div class="top"><div><h1>Aufträge</h1><div class="sub">Aufträge Ihrer Kunden, pauschal oder nach Stunden, mit Lieferschein und Rechnung</div></div><div class="acts"><button data-imp="bestellungen">CSV-Import</button><button data-exp="bestellungen">Export</button><button data-pdfneu title="Bestellung des Kunden als PDF wählen – Felder werden ausgefüllt">📄 Aus PDF anlegen</button><input type="file" id="pdfneu" accept="application/pdf,.pdf" hidden><button class="pri" data-new="bestellungen">Neuer Auftrag</button></div></div>
  <div class="filters"><input id="qs" type="search" placeholder="Suchen …" aria-label="Suchen"><select id="qk" aria-label="Kunde"></select><select id="qag" aria-label="Auftraggeber"></select><select id="qst" aria-label="Status"><option value="aktiv">Laufend + fertig</option><option value="">Alle</option><option>geplant</option><option>in Arbeit</option><option>fertig</option><option>abgerechnet</option></select></div>`,
  body(){
   fillK('qk');
@@ -1331,7 +1342,7 @@ V.bestellungen={
   fillSel('qag',[...agM].sort((a,b)=>a[1].localeCompare(b[1],'de')),'Alle Auftraggeber');
   const s=q('qs'),k=$('#qk').value,st=$('#qst').value,ag=$('#qag').value;
   const r=S.bestellungen.filter(b=>(!k||b.kunde===k)&&(!ag||agK(b.auftraggeber)===ag)&&(!st||(st==='aktiv'?b.status!=='abgerechnet':b.status===st))&&match(s,b.nr,b.titel,kname(b.kunde),b.auftraggeber,b.notiz)).sort(nrSort);
-  if(!S.bestellungen.length)return empty('Noch keine Bestellungen. Übertragen Sie die aktuellen Bestellungen aus OneNote hier hinein.','bestellungen','Erste Bestellung anlegen');
+  if(!S.bestellungen.length)return empty('Noch keine Aufträge. Legen Sie einen an oder lesen Sie die Bestellung des Kunden aus einer PDF ein.','bestellungen','Ersten Auftrag anlegen');
   const cs=r.map(b=>({b,c:calc(b)}));
   return table([{l:'Nr.',v:x=>esc(x.nr)},{l:'Bezeichnung',v:x=>`<strong>${esc(x.titel)}</strong>${x.dateien?.length?` <span class="mut" title="${x.dateien.length} PDF">📎${x.dateien.length}</span>`:''}${(()=>{const cz=calc(x);const ps=x.art==='pauschal'?cz.ps:[];return ps.length?` <span class="pill p-std" title="erledigt / bestellt">✓ ${ps.length===1?num(ps[0].erl)+'/'+num(ps[0].menge)+' '+esc(ps[0].einheit||''):Math.round(ps.reduce((a,p)=>a+(+p.menge?Math.min(1,p.erl/p.menge):0),0)/ps.length*100)+' % erledigt'}</span>`:cz.z.length?` <span class="pill p-std" title="Einsätze erfasst">${cz.std?'⏱ '+num(cz.std)+' Std.':'✓ '+cz.z.length+' Einsatz'+(cz.z.length>1?'tage':'')}</span>`:''})()}${x.budget?bar(calc(x).std,+x.budget):''}`},{l:'Kunde',v:x=>esc(kname(x.kunde))},{l:'Auftraggeber',v:x=>esc(x.auftraggeber||'')},{l:'Art',v:x=>artL(x.art)},{l:'Termin',v:x=>fdate(x.ende)},{l:'Status',v:x=>pill('bestellungen',x.status)},{l:'Wert',n:1,v:x=>eur(calc(x).wert)}],r,'bestellungen',
    `<td colspan="7">${r.length} Bestellungen</td><td class="n">${eur(cs.reduce((s,x)=>s+x.c.wert,0))}</td>`)||'<p class="mut">Keine Treffer.</p>';
@@ -1475,6 +1486,8 @@ async function neueNr(art){
  return '';
 }
 
+let LS_NACH_SENDEN='';   // Auftrag-ID: Lieferschein nach dem Speichern gleich per Mail senden
+const lsSigPill=l=>l.unterschrieben?'<span class="pill p-ok">✍️ unterschrieben</span>':(l.versand||[]).length?'<span class="pill p-std">gesendet, Unterschrift fehlt</span>':pill('lieferscheine',l.status);
 const DOC={
  AN:{c:'angebote',one:'Angebot'},
  RE:{c:'rechnungen',one:'Rechnung'},
@@ -1494,7 +1507,7 @@ function docEditor(id,from,typ){
  let pos=(a.pos||[]).map(p=>({...p}));
  const arts=S.artikel.filter(x=>x.aktiv!==false).sort((x,y)=>String(x.nr||x.name).localeCompare(String(y.nr||y.name),'de',{numeric:true}));
  const kopf=RE?`
- <label>Zur Bestellung<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+ <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Leistung am / ab *<input type="date" id="d_lvon" value="${esc(a.lvon)}" required></label>
  <label>Leistung bis (bei Zeitraum)<input type="date" id="d_lbis" value="${esc(a.lbis)}"></label>
  <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel)}"></label>
@@ -1502,12 +1515,12 @@ function docEditor(id,from,typ){
  <label class="w">Ausführungszeit (optional, sonst aus dem Leistungsdatum)<input id="d_ausf" value="${esc(a.ausf)}" placeholder="z. B. in der KW 43 - 48  oder  im Monat Oktober und November 2026"></label>
  <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto)}"></label>
  <label>Skonto innerhalb Tage<input type="number" id="d_skt" step="1" min="0" value="${esc(a.skontoTage)}"></label>`:LS?`
- <label>Zur Bestellung<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+ <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Liefer- / Leistungsdatum<input type="date" id="d_ldat" value="${esc(a.ldatum)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
  <label class="w">Ausführungszeit (optional)<input id="d_ausf" value="${esc(a.ausf)}" placeholder="z. B. in der KW 45"></label>
  <label class="w">Abweichende Lieferanschrift (optional)<textarea id="d_ladr" rows="2">${esc(a.lieferadr)}</textarea></label>`:AB?`
- <label>Zur Bestellung<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+ <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Datum<input type="date" id="d_datum" value="${esc(a.datum)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
  <label>Liefertermin (z. B. Datum oder KW)<input id="d_termin" value="${esc(a.termin)}"></label>
@@ -1582,7 +1595,7 @@ function docEditor(id,from,typ){
   body.betrag=LS?0:tot(body).netto;
   if(!id)body.erstellt=Date.now();
   const nidv=id||nid();
-  if(await save(C.c,nidv,body)){if(!RE)a.nr=nr;closeModal();toast(RE?'Rechnungsentwurf gespeichert':C.one+' '+nr+' gespeichert');if(AB&&!id&&body.angebot){const an=by('angebote',body.angebot);if(an&&an.status==='offen'){const ab={...an,status:'angenommen',geaendert:Date.now()};delete ab.id;await save('angebote',an.id,ab)}}RE?showInvoice(nidv):LS?showDelivery(nidv):AB?showAuftrag(nidv):showOffer(nidv)}
+  if(await save(C.c,nidv,body)){if(!RE)a.nr=nr;closeModal();toast(RE?'Rechnungsentwurf gespeichert':C.one+' '+nr+' gespeichert');if(AB&&!id&&body.angebot){const an=by('angebote',body.angebot);if(an&&an.status==='offen'){const ab={...an,status:'angenommen',geaendert:Date.now()};delete ab.id;await save('angebote',an.id,ab)}}RE?showInvoice(nidv):LS?(!id&&LS_NACH_SENDEN&&body.bestellung===LS_NACH_SENDEN?(LS_NACH_SENDEN='',sendDialog(by('lieferscheine',nidv),'LS',null,()=>showDelivery(nidv))):showDelivery(nidv)):AB?showAuftrag(nidv):showOffer(nidv)}
   else{if(!RE)a.nr=nr;bt.disabled=false;bt.textContent=lab}
  };
 }
@@ -1715,9 +1728,9 @@ function sendDialog(a,typ,x,zurueck){
  const k=by('kunden',a.kunde)||{},f=FI(),t=tot(a);
  const art=typ==='MA'?MAHN[x?.stufe||1].t:typ==='AB'?'Auftragsbestätigung':typ==='LS'?'Lieferschein':typ==='RE'?(a.storno?'Stornorechnung':'Rechnung'):'Angebot';
  const betreff=typ==='MA'?art+' zu Rechnung '+a.nr:art+' '+a.nr+(a.titel?' – '+a.titel:'');
- const text=`Sehr geehrte Damen und Herren,\n\n${typ==='MA'?'anbei erhalten Sie unsere '+art+' zur Rechnung '+a.nr+'.':typ==='RE'?'anbei erhalten Sie unsere '+art+' '+a.nr+' über '+eur(t.brutto)+'.'+(a.storno?'':' Die E-Rechnung (XRechnung) liegt als XML-Datei bei.'):typ==='LS'?'anbei erhalten Sie unseren Lieferschein '+a.nr+'.':typ==='AB'?'vielen Dank für Ihren Auftrag. Anbei erhalten Sie unsere Auftragsbestätigung '+a.nr+'.':'anbei erhalten Sie unser Angebot '+a.nr+'.'}\n\nMit freundlichen Grüßen\n${f.name||''}${f.tel?'\nTel. '+f.tel:''}`;
+ const text=`Sehr geehrte Damen und Herren,\n\n${typ==='MA'?'anbei erhalten Sie unsere '+art+' zur Rechnung '+a.nr+'.':typ==='RE'?'anbei erhalten Sie unsere '+art+' '+a.nr+' über '+eur(t.brutto)+'.'+(a.storno||!a.fest?'':' Es handelt sich um eine ZUGFeRD-E-Rechnung (PDF mit eingebetteten Rechnungsdaten nach EN 16931).'+(reLsSigniert(a).length?' Der unterschriebene Lieferschein ist in derselben PDF-Datei hinten angehängt.':'')):typ==='LS'?'anbei erhalten Sie unseren Lieferschein '+a.nr+'. Bitte senden Sie ihn uns unterschrieben zurück, gern als Scan oder Foto per E-Mail.':typ==='AB'?'vielen Dank für Ihren Auftrag. Anbei erhalten Sie unsere Auftragsbestätigung '+a.nr+'.':'anbei erhalten Sie unser Angebot '+a.nr+'.'}\n\nMit freundlichen Grüßen\n${f.name||''}${f.tel?'\nTel. '+f.tel:''}`;
  modal(`<h3>Per E-Mail senden</h3>
- <p class="mut" style="margin-top:-8px">Die E-Mail geht von Ihrem Google-Konto aus. Antworten kommen an ${esc(f.email||'Ihre Adresse')}. Anhang: ${esc(belegName(a,typ,x))}.pdf${typ==='RE'&&a.fest?' und die E-Rechnung (XML)':''}.</p>
+ <p class="mut" style="margin-top:-8px">Die E-Mail geht von Ihrem Google-Konto aus. Antworten kommen an ${esc(f.email||'Ihre Adresse')}. Anhang: ${esc(belegName(a,typ,x))}.pdf${typ==='RE'&&a.fest?' als ZUGFeRD-E-Rechnung'+(reLsSigniert(a).length?', mit dem unterschriebenen Lieferschein in derselben Datei':'')+((by('kunden',a.kunde)||{}).leitweg?', dazu die XRechnung (XML) wegen der Leitweg-ID':''):''}.</p>
  <form id="sf"><div class="fg"><label class="w">An *<input id="s_an" type="email" required value="${esc(k.email||'')}"></label>
  <label class="w">Betreff<input id="s_be" value="${esc(betreff)}"></label>
  <label class="w">Text<textarea id="s_tx" rows="8">${esc(text)}</textarea></label></div>
@@ -1726,7 +1739,10 @@ function sendDialog(a,typ,x,zurueck){
  $('#sf').onsubmit=async e=>{
   e.preventDefault();const bt=$('#s_go');bt.disabled=true;bt.textContent='Wird gesendet …';
   try{
-   const r=await api({a:'senden',c:COLL[typ],id:a.id,art:typ==='MA'?'mahnung':'beleg',stufe:x?.stufe||'',an:$('#s_an').value.trim(),betreff:$('#s_be').value.trim(),text:$('#s_tx').value,dateiname:belegName(a,typ,x),html:await belegPDFhtml(a,typ,x)});
+   const q={a:'senden',c:COLL[typ],id:a.id,art:typ==='MA'?'mahnung':'beleg',stufe:x?.stufe||'',an:$('#s_an').value.trim(),betreff:$('#s_be').value.trim(),text:$('#s_tx').value,dateiname:belegName(a,typ,x)};
+   if(typ==='RE'&&a.fest){try{const z=await zugferdPDF(a,t=>bt.textContent=t);bt.textContent='Wird gesendet …';q.pdf=await b64(new Blob([z.bytes],{type:'application/pdf'}))}catch(err){toast('ZUGFeRD-PDF nicht möglich: '+(err.message||'Fehler'));bt.disabled=false;bt.textContent='Jetzt senden';return}}
+   else q.html=await belegPDFhtml(a,typ,x);
+   const r=await api(q);
    if(!r.ok){toast(r.fehler==='unbekannt'?'Bitte zuerst die neue Code.gs bereitstellen.':'Senden fehlgeschlagen: '+r.fehler);bt.disabled=false;bt.textContent='Jetzt senden';return}
    const L=S[COLL[typ]],i=L.findIndex(y=>y.id===a.id);if(i>=0)L[i]=r.d;
    toast('E-Mail an '+$('#s_an').value.trim()+' gesendet');zurueck?zurueck():closeModal();
@@ -2013,7 +2029,7 @@ function showAuftrag(id){
  on('#bdel',async()=>{const b=$('#bdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';b.classList.add('blk');return}await del('auftraege',id);closeModal();toast('Auftragsbestätigung gelöscht')});
 }
 V.auftraege={
- shell:()=>`<div class="top"><div><h1>Aufträge</h1><div class="sub">Auftragsbestätigungen an Ihre Kunden, danach Lieferschein und Rechnung mit einem Klick</div></div><div class="acts"><button data-firma>Firmendaten</button><button data-exp="auftraege">Export</button><button class="pri" data-schreibab>Auftragsbestätigung schreiben</button></div></div>
+ shell:()=>`<div class="top"><div><h1>Aufträge</h1><div class="sub">Auftragsbestätigungen an Ihre Kunden</div></div><div class="acts"><button data-firma>Firmendaten</button><button data-exp="auftraege">Export</button><button class="pri" data-schreibab>Auftragsbestätigung schreiben</button></div></div>
  <div class="filters"><input id="qs" type="search" placeholder="Suchen …" aria-label="Suchen"><select id="qk" aria-label="Kunde"></select><select id="qst" aria-label="Status"><option value="">Alle Status</option><option value="offen">Offen</option><option value="in Arbeit">In Arbeit</option><option value="erledigt">Erledigt</option></select></div>`,
  body(){
   fillK('qk');const s=q('qs'),k=$('#qk').value,st=$('#qst').value;
@@ -2037,6 +2053,13 @@ V.lieferscheine={
 };
 
 
+/* ---------- Aufträge = Bestellungen der Kunden (Reiter: Aufträge | Auftragsbestätigungen) ---------- */
+var AUFTAB=(()=>{try{return localStorage.getItem('pm_auftab')||'auf'}catch(e){return 'auf'}})();
+{const AB0=V.auftraege,B0=V.bestellungen,W=()=>AUFTAB==='ab'?AB0:B0;
+ const tabs=()=>`<div class="hnseg auftabs" role="tablist"><button type="button" data-auftab="auf" aria-pressed="${AUFTAB!=='ab'}">Aufträge</button><button type="button" data-auftab="ab" aria-pressed="${AUFTAB==='ab'}">Auftragsbestätigungen</button></div>`;
+ V.auftraege={shell:()=>{const h=W().shell(),i=h.indexOf('<div class="filters">');return i<0?h+tabs():h.slice(0,i)+tabs()+h.slice(i)},body:()=>W().body(),csv:()=>W().csv()};
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-auftab]');if(!t)return;AUFTAB=t.dataset.auftab;try{localStorage.setItem('pm_auftab',AUFTAB)}catch(_){}route()});
+}
 /* ---------- Rechnungen ---------- */
 const zaehlt=r=>r.status!=='storniert'&&r.status!=='entwurf';
 async function festschreiben(id){
@@ -2064,11 +2087,12 @@ function showInvoice(id){
  ${posSummary(a)}
  ${a.notiz?`<p style="white-space:pre-wrap" class="mut">${esc(a.notiz)}</p>`:''}
  <div class="acts" style="margin:14px 0 8px">
- ${a.fest?`<button class="pri" id="ipr">Drucken / als PDF speichern</button>${xr>=0?'<button id="ixml">E-Rechnung (XML) herunterladen</button>':''}${writable&&!a.storno?'<button id="isend">Per E-Mail senden</button>':''}${a.status==='offen'&&writable?'<button id="ipaid">Als bezahlt markieren</button>':''}${a.status==='offen'&&writable&&a.faellig&&a.faellig<today()?'<button id="imahn">Mahnen</button>':''}${!a.storno&&a.status!=='storniert'&&writable?'<button id="isto">Stornieren</button>':''}<button id="icp">Als Vorlage kopieren</button>`
+ ${a.fest?`<button class="pri" id="ipr">Drucken / als PDF speichern</button>${!a.storno?'<button id="izf">ZUGFeRD-PDF herunterladen</button>':''}${xr>=0?'<button id="ixml">XRechnung (XML)</button>':''}${writable&&!a.storno?'<button id="isend">Per E-Mail senden</button>':''}${a.status==='offen'&&writable?'<button id="ipaid">Als bezahlt markieren</button>':''}${a.status==='offen'&&writable&&a.faellig&&a.faellig<today()?'<button id="imahn">Mahnen</button>':''}${!a.storno&&a.status!=='storniert'&&writable?'<button id="isto">Stornieren</button>':''}<button id="icp">Als Vorlage kopieren</button>`
  :`<button id="ipr">Vorschau drucken</button>${writable?'<button id="ied">Bearbeiten</button><button class="pri" id="ifs">Festschreiben und Nummer vergeben</button><button id="idel">Entwurf löschen</button>':''}`}
  </div>
  <p class="mut" id="ihint" style="font-size:14px">${a.fest?'Festgeschrieben am '+fdate(String(a.festAm||'').slice(0,10))+(a.festVon?' von '+esc(a.festVon):'')+'. Inhalt und Nummer sind gesperrt, die E-Rechnung liegt in Ihrem Drive-Ordner „Dokumente“.':'Beim Festschreiben bekommt die Rechnung die nächste Nummer und das heutige Datum. Danach kann sie nicht mehr geändert, sondern nur noch storniert werden.'}</p>
  ${versandInfo(a)}${(a.mahnungen||[]).length?`<p class="mut" style="font-size:14px">Gemahnt: ${a.mahnungen.map(m=>esc(MAHN[m.stufe]?.t||'')+' am '+fdate(m.am)).join(', ')}</p>`:''}
+ ${a.fest&&!a.storno?(()=>{const sg=reLsSigniert(a);return `<p class="lssig">${sg.length?'✍️ Beim Versand wird der unterschriebene Lieferschein '+[...new Set(sg.map(x=>x.ls.nr))].map(esc).join(', ')+' hinten an die ZUGFeRD-Rechnung gehängt (eine PDF-Datei).':'Noch kein unterschriebener Lieferschein vorhanden. Die Rechnung geht dann allein als ZUGFeRD-PDF raus.'}</p>`})():''}
  ${(a.ls||[]).length?`<p class="mut" style="font-size:14px">Aus Lieferschein: ${a.ls.map(l=>{const x=by('lieferscheine',l);return x?`<button class="lnk" data-lsv="${esc(l)}">${esc(x.nr)}</button>`:''}).join(', ')}</p>`:''}
  <h2>Dokumente</h2>
  <div id="docs">${docList(a)}</div>
@@ -2083,7 +2107,7 @@ function showInvoice(id){
  on('#isend',()=>sendDialog(a,'RE',null,()=>showInvoice(id)));
  on('#imahn',()=>mahnDialog(id));
  on('#icp',()=>docEditor(null,{...a,pos:(a.pos||[]).map(p=>({...p,menge:Math.abs(+p.menge||0)})),storno:'',status:'entwurf',bezahlt:'',lvon:today(),lbis:'',ls:[],versand:[],mahnungen:[]},'RE'));
- on('#ixml',()=>viewDoc('rechnungen',id,xr));
+ on('#ixml',()=>viewDoc('rechnungen',id,xr));on('#izf',()=>zugferdLaden(a,$('#izf')));
  on('#idel',async()=>{const b=$('#idel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';b.classList.add('blk');return}await del('rechnungen',id);closeModal();toast('Entwurf gelöscht')});
  on('#ifs',async()=>{const b=$('#ifs');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Ja, jetzt festschreiben';$('#ihint').innerHTML='<strong>Danach ist die Rechnung gesperrt.</strong> Bitte vorher Kunde, Adresse, Positionen und Beträge prüfen.';return}
   b.disabled=true;b.textContent='Wird festgeschrieben …';const d=await festschreiben(id);if(d){toast('Rechnung '+d.nr+' festgeschrieben');showInvoice(id)}else{b.disabled=false;b.textContent='Ja, jetzt festschreiben'}});
@@ -2244,30 +2268,12 @@ function themaSetzen(t){document.documentElement.dataset.theme=t;try{localStorag
 const handyMQ=matchMedia('(hover:none) and (pointer:coarse)');
 const istHandy=()=>handyMQ.matches&&Math.min(screen.width||0,screen.height||0)<700;   // Tablets wie das iPad Pro zählen als großes Gerät
 const handyKlasse=()=>document.body.classList.toggle('handy',istHandy());handyKlasse();handyMQ.addEventListener?.('change',handyKlasse);
-const NURPC_TXT='Rechnungen und Lieferscheine können Sie auf dem Handy nur ansehen. Bearbeiten bitte am PC oder Laptop.';
-function nurPC(fn,pruef){return function(...a){if(istHandy()&&(!pruef||pruef(...a))){toast(NURPC_TXT);return}return fn.apply(this,a)}}
-const RL=c=>c==='rechnungen'||c==='lieferscheine',RLT=t=>t==='RE'||t==='LS';
-docEditor=nurPC(docEditor,(id,from,typ)=>RLT(typ));
-sendDialog=nurPC(sendDialog,(a,typ)=>RLT(typ));
-importDlg=nurPC(importDlg,c=>RL(c));
-save=nurPC(save,c=>RL(c));
-del=nurPC(del,c=>RL(c));
-lsZuRechnung=nurPC(lsZuRechnung);neuerLieferschein=nurPC(neuerLieferschein);neueRechnungAus=nurPC(neueRechnungAus);
-zahlDialog=nurPC(zahlDialog);mahnDialog=nurPC(mahnDialog);datevDialog=nurPC(datevDialog);
-['rechnungen','lieferscheine'].forEach(c=>{const s=V[c].shell;V[c].shell=()=>{const h=s();const i=h.indexOf('<div class="filters">');return i<0?h:h.slice(0,i)+'<p class="nurpc">📱 '+NURPC_TXT+'</p>'+h.slice(i)}});
-function nurAnsehen(c,id){
- const r=by(c,id);if(!r)return;
- const zeile=f=>{let v=r[f.k];if(v==null||v==='')return '';if(f.t==='date')v=fdate(String(v).slice(0,10));else if(f.t==='ref')v=f.ref==='kunden'?kname(v):(by(f.ref,v)?.titel||by(f.ref,v)?.nr||v);else if(f.t==='sel'&&f.lab)v=f.lab[v]||v;else if(f.t==='num'&&/betrag|summe|netto|brutto|preis/i.test(f.k+f.l))v=eur(+v);return `<div class="row"><div><small class="mut">${esc(f.l)}</small><div style="white-space:pre-wrap">${esc(String(v))}</div></div></div>`};
- modal(`<h3>${esc(F[c].one)} ${esc(r.nr||'')}</h3><p class="nurpc" style="display:block">📱 ${NURPC_TXT}</p>${(F[c].fields||[]).map(zeile).join('')}
- ${r.dateien?.length?`<h2>Dokumente</h2><div id="docs">${docList(r)}</div>`:''}<div class="mfoot"><div></div><button id="cx">Schließen</button></div>`);
- $('#cx').onclick=closeModal;if(r.dateien?.length)bindDocs(c,id);
-}
-{const e0=edit;edit=function(c,id,...a){if(istHandy()&&RL(c)){if(id&&by(c,id))return nurAnsehen(c,id);toast(NURPC_TXT);return}return e0.call(this,c,id,...a)}}
+const RL=c=>c==='rechnungen'||c==='lieferscheine',RLT=t=>t==='RE'||t==='LS';   // Handy-Sperre für Rechnungen/Lieferscheine am 21.12. entfernt
 /* ---------- Handschriftliche Notizen (Apple Pencil / Finger / Maus) ---------- */
 const HN_C={showOrder:'bestellungen',showAuftrag:'auftraege',showDelivery:'lieferscheine',showInvoice:'rechnungen'};
 const HN_BILD={};
 function hnZurueck(c,id){({bestellungen:showOrder,auftraege:showAuftrag,lieferscheine:showDelivery,rechnungen:showInvoice})[c](id)}
-function hnDarf(c){return writable&&!(istHandy()&&RL(c))}
+function hnDarf(c){return writable}
 async function hnBild(fid){
  if(HN_BILD[fid])return HN_BILD[fid];
  const r=await api({a:'datei',id:fid});if(!r.ok)throw new Error(r.fehler||'laden');
@@ -2289,7 +2295,7 @@ function hnAbschnitt(c,id){
   hnBild(n.id).then(src=>{const s=bt.querySelector('.hnld');if(s){const im=new Image();im.src=src;im.alt='Handschriftliche Notiz';s.replaceWith(im)}}).catch(()=>{const s=bt.querySelector('.hnld');if(s)s.textContent='Bild nicht ladbar'});
  });
 }
-function hnW(c,f0){return function(id,...a){const r=f0.call(this,id,...a);try{hnAbschnitt(c,id)}catch(e){}return r}}
+function hnW(c,f0){return function(id,...a){const r=f0.call(this,id,...a);try{hnAbschnitt(c,id)}catch(e){}try{dokLeiste(c,id)}catch(e){}return r}}
 showOrder=hnW('bestellungen',showOrder);showAuftrag=hnW('auftraege',showAuftrag);showDelivery=hnW('lieferscheine',showDelivery);showInvoice=hnW('rechnungen',showInvoice);
 function hnAnsehen(c,id,i){
  const r=by(c,id),n=r?.handnotizen?.[i];if(!n)return;
@@ -2315,6 +2321,7 @@ async function hnZeichnen(c,id){
   <div class="hnseg" role="group" aria-label="Werkzeug"><button type="button" data-w="stift" aria-pressed="true">✏️ Stift</button><button type="button" data-w="radier" aria-pressed="false">🧽 Radierer</button></div>
   <div class="hnfarben" role="group" aria-label="Farbe">${['#1c1c1e','#0a5bd6','#d11a2a','#178a3a'].map((f,i)=>`<button type="button" data-f="${f}" aria-pressed="${i?'false':'true'}" style="--f:${f}" title="Farbe"></button>`).join('')}</div>
   <div class="hnseg" role="group" aria-label="Stärke"><button type="button" data-s="1.7" aria-pressed="false">fein</button><button type="button" data-s="2.6" aria-pressed="true">mittel</button><button type="button" data-s="4.2" aria-pressed="false">dick</button></div>
+  <div class="hnseg" role="group" aria-label="Papier">${[['karo','▦ Karo'],['linie','☰ Liniert'],['blanko','▢ Blanko']].map(([k,l])=>`<button type="button" data-pa="${k}" aria-pressed="${k===(localStorage.getItem('pm_papier')||'karo')}">${l}</button>`).join('')}</div>
   <div class="hnseg" role="group" aria-label="Zoom"><button type="button" id="hnZm" title="Verkleinern">−</button><button type="button" id="hnZf" title="Ganze Breite">100 %</button><button type="button" id="hnZp" title="Vergrößern">+</button></div>
   <span class="hnsp"></span>
   <button type="button" id="hnUndo" title="Rückgängig">↶</button><button type="button" id="hnRedo" title="Wiederholen">↷</button><button type="button" id="hnLeer">Leeren</button>
@@ -2325,7 +2332,7 @@ async function hnZeichnen(c,id){
  $('#modal .md').classList.add('hnbreit');
  const vp=$('#hnVp'),cv=$('#hnCv'),ctx=cv.getContext('2d');
  const PW=1000,PH=1414,LIN=34,RAND=70;
- const st={w:'stift',f:'#1c1c1e',s:2.6,pen:false,akt:null,striche:[],hist:[],redo:[]};
+ const st={pa:localStorage.getItem('pm_papier')||'karo',w:'stift',f:'#1c1c1e',s:2.6,pen:false,akt:null,striche:[],hist:[],redo:[]};
  let VW=0,VH=0,dpr=1,fitS=1,V={s:1,x:0,y:0},bild=0;
  const opt=(k,fertig)=>({size:k.s*(k.pen?1.25:1.1),thinning:k.pen?0.62:0.45,smoothing:0.62,streamline:k.pen?0.38:0.5,simulatePressure:!k.pen,easing:t=>Math.sin(t*Math.PI/2),start:{cap:true,taper:k.pen?0:8},end:{cap:true,taper:k.pen?0:12},last:fertig});
  const bauen=(k,fertig)=>{k.p=hnPfad(PF.getStroke(k.pts,opt(k,fertig)))};
@@ -2343,8 +2350,9 @@ async function hnZeichnen(c,id){
   seite(ctx);
  }
  function seite(g){
-  g.strokeStyle='#dfe6f0';g.lineWidth=1.1;g.beginPath();for(let y=RAND+LIN;y<PH-20;y+=LIN){g.moveTo(0,y);g.lineTo(PW,y)}g.stroke();
-  g.strokeStyle='#f3c6c6';g.beginPath();g.moveTo(RAND,0);g.lineTo(RAND,PH);g.stroke();
+  if(st.pa==='karo'){const K=24;g.strokeStyle='#d5e0ee';g.lineWidth=0.9;g.beginPath();for(let x=K;x<PW;x+=K){g.moveTo(x,0);g.lineTo(x,PH)}for(let y=K;y<PH;y+=K){g.moveTo(0,y);g.lineTo(PW,y)}g.stroke()}
+  else if(st.pa==='linie'){g.strokeStyle='#dfe6f0';g.lineWidth=1.1;g.beginPath();for(let y=RAND+LIN;y<PH-20;y+=LIN){g.moveTo(0,y);g.lineTo(PW,y)}g.stroke();
+   g.strokeStyle='#f3c6c6';g.beginPath();g.moveTo(RAND,0);g.lineTo(RAND,PH);g.stroke()}
   st.striche.forEach(k=>{g.fillStyle=k.f;g.fill(k.p)});
  }
  const neu=()=>{if(!bild)bild=requestAnimationFrame(zeichnen)};
@@ -2415,6 +2423,7 @@ async function hnZeichnen(c,id){
  $('#hnZf').onclick=()=>{const y=V.y/V.s*fitS;V={s:fitS,x:0,y};klemmen();neu()};
  const gruppe=(sel,fn)=>$('#modal').querySelectorAll(sel).forEach(b=>b.onclick=()=>{b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));fn(b)});
  const stiftAn=()=>{st.w='stift';$('#modal').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w==='stift'?'true':'false'))};
+ gruppe('[data-pa]',b=>{st.pa=b.dataset.pa;try{localStorage.setItem('pm_papier',st.pa)}catch(e){}neu()});
  gruppe('[data-w]',b=>st.w=b.dataset.w);gruppe('[data-f]',b=>{st.f=b.dataset.f;stiftAn()});gruppe('[data-s]',b=>{st.s=+b.dataset.s;stiftAn()});
  $('#hnUndo').onclick=()=>{if(!st.hist.length)return;st.redo.push(st.striche);st.striche=st.hist.pop();neu()};
  $('#hnRedo').onclick=()=>{if(!st.redo.length)return;st.hist.push(st.striche);st.striche=st.redo.pop();neu()};
@@ -2439,6 +2448,220 @@ async function hnZeichnen(c,id){
    else{sb.disabled=false;sb.textContent='Notiz speichern';try{await ast.delete(up.id)}catch(e){}}
   }catch(e){toast('Speichern fehlgeschlagen. Bitte erneut versuchen.');sb.disabled=false;sb.textContent='Notiz speichern'}
  };
+}
+/* ---------- Dokumente scannen (Handykamera) und Leiste in den Detailansichten ---------- */
+let pdfLibP=null;
+function ladePdfLib(){if(window.PDFLib)return Promise.resolve(window.PDFLib);return pdfLibP||(pdfLibP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-lib.min.js';sc.onload=()=>window.PDFLib?ok(window.PDFLib):no(new Error('pdflib'));sc.onerror=()=>{pdfLibP=null;no(new Error('pdflib'))};document.head.append(sc)}))}
+const ZURUECK={bestellungen:id=>showOrder(id),auftraege:id=>showAuftrag(id),lieferscheine:id=>showDelivery(id),rechnungen:id=>showInvoice(id)};
+function dokLeiste(c,id){
+ const md=$('#modal .md');if(!md||!writable||!ast||md.querySelector('#scanB'))return;
+ const r=by(c,id);if(!r)return;
+ let bar=md.querySelector('#dropz');
+ if(!bar){const docs=md.querySelector('#docs');if(!docs)return;
+  bar=document.createElement('div');bar.className='acts drop';bar.id='dropz';bar.style.margin='8px 0 20px';
+  bar.innerHTML='<label class="btn" style="cursor:pointer"><input type="file" id="up" multiple hidden>Datei hochladen</label><span class="mut" id="upst"></span>';
+  docs.after(bar);const up=bar.querySelector('#up');up.onchange=()=>{const fs=[...up.files];up.value='';if(fs.length)addDocs(c,id,fs)}}
+ const sb=document.createElement('button');sb.type='button';sb.id='scanB';sb.textContent='📷 Scannen';sb.title='Liste oder Beleg mit der Kamera abfotografieren und als PDF anhängen';
+ sb.onclick=()=>scanDlg(c,id,{});bar.insertBefore(sb,bar.children[1]||null);
+ if(c==='lieferscheine'){
+  const ub=document.createElement('button');ub.type='button';ub.id='signB';ub.className=r.unterschrieben?'':'pri';
+  ub.textContent=r.unterschrieben?'✍️ Weitere unterschriebene Seite':'✍️ Unterschriebenen Lieferschein hinzufügen';
+  ub.onclick=()=>signDlg(id);bar.prepend(ub);
+  const info=document.createElement('p');info.className='lssig';
+  info.innerHTML=r.unterschrieben?`✍️ Unterschrieben zurück, abgelegt am ${fdate(String(r.unterschrieben).slice(0,10))}. Er wird beim Versand automatisch an die Rechnung gehängt.`:(r.versand||[]).length?`⏳ Gesendet am ${fdate(String(r.versand[r.versand.length-1].am).slice(0,10))}. Der unterschriebene Lieferschein fehlt noch.`:'Noch nicht an den Kunden gesendet.';
+  bar.before(info);
+ }
+}
+function signDlg(id){
+ const a=by('lieferscheine',id);if(!a)return;
+ modal(`<h3>Unterschriebener Lieferschein ${esc(a.nr||'')}</h3>
+ <p class="mut" style="margin-top:-8px">Den vom Kunden unterschriebenen Lieferschein hier ablegen. Er wird später automatisch hinter die Rechnung gehängt und mit ihr als eine PDF-Datei verschickt.</p>
+ <div class="acts" style="margin:16px 0"><button type="button" class="pri" id="sgScan">📷 Mit der Kamera scannen</button><label class="btn" style="cursor:pointer"><input type="file" id="sgUp" accept="application/pdf,image/*" multiple hidden>📄 PDF oder Bild auswählen</label></div>
+ <p class="mut" id="upst"></p>
+ <div class="mfoot"><div></div><button type="button" id="cx">← Zurück</button></div>`);
+ $('#cx').onclick=()=>showDelivery(id);
+ $('#sgScan').onclick=()=>scanDlg('lieferscheine',id,{signiert:true});
+ const up=$('#sgUp');up.onchange=async()=>{const fs=[...up.files];up.value='';if(!fs.length)return;await addDocs('lieferscheine',id,fs,{signiert:true});showDelivery(id)};
+}
+// addDocs um Kennzeichen erweitern (z. B. signiert:true)
+{const a0=addDocs;addDocs=async function(c,id,files,flags){
+ if(!flags)return a0.call(this,c,id,files);
+ const st=$('#upst');let ok=0;
+ for(const file of files){
+  if(file.size>20*1024*1024){toast(file.name+' ist größer als 20 MB.');continue}
+  if(st)st.textContent='Lade '+file.name+' hoch …';
+  try{const r=await ast.upload(file);const b=by(c,id);if(!b)return;
+   const bd={...b,dateien:[...(b.dateien||[]),{id:r.id,name:file.name,size:r.sizeBytes||file.size,at:new Date().toISOString(),mime:file.type||'',...flags}]};
+   if(flags.signiert&&c==='lieferscheine'){bd.unterschrieben=today()}
+   delete bd.id;if(await save(c,id,bd)){Object.assign(b,{dateien:bd.dateien,unterschrieben:bd.unterschrieben||b.unterschrieben});ok++}
+  }catch(e){toast('Hochladen fehlgeschlagen: '+file.name)}
+ }
+ if(st)st.textContent=ok?ok+' Datei(en) gespeichert.':'';
+ if(ok)toast(flags.signiert?'Unterschriebener Lieferschein gespeichert.':'Gespeichert.');
+ return ok;
+}}
+/* Scanner: Foto → Ecken → entzerren → Dokumentfilter → mehrere Seiten → PDF */
+function scanDlg(c,id,opt){
+ const r=by(c,id);if(!r)return;
+ const SC={seiten:[],filter:localStorage.getItem('pm_scanfilter')||'dok'};
+ const zur=()=>ZURUECK[c]?ZURUECK[c](id):closeModal();
+ const liste=()=>{
+  modal(`<h3>${opt.signiert?'Unterschriebenen Lieferschein scannen':'Dokument scannen'}</h3>
+  <p class="mut" style="margin-top:-8px">Seite flach auf einen dunklen Untergrund legen und von oben fotografieren. Danach die Ecken prüfen.</p>
+  <div class="scseiten">${SC.seiten.map((s,i)=>`<div class="scs"><img src="${s.url}" alt="Seite ${i+1}"><span>Seite ${i+1}</span><button type="button" class="sm" data-scdel="${i}">Entfernen</button></div>`).join('')||'<p class="mut">Noch keine Seite.</p>'}</div>
+  <div class="acts" style="margin:14px 0"><label class="btn${SC.seiten.length?'':' pri'}" style="cursor:pointer"><input type="file" id="scFoto" accept="image/*" capture="environment" hidden>📷 ${SC.seiten.length?'Weitere Seite':'Seite fotografieren'}</label>
+  <label class="btn" style="cursor:pointer"><input type="file" id="scBild" accept="image/*" multiple hidden>🖼️ Foto aus Galerie</label></div>
+  ${SC.seiten.length?`<label class="w" style="display:block;margin-bottom:8px">Dateiname<input id="scName" value="${esc(scName())}"></label>`:''}
+  <p class="mut" id="scSt"></p>
+  <div class="mfoot"><div><button type="button" id="scAbb">Abbrechen</button></div><div class="acts" style="margin:0"><button type="button" class="pri" id="scFertig"${SC.seiten.length?'':' disabled'}>Als PDF speichern</button></div></div>`);
+  const nimm=async fs=>{for(const f of fs){const s=await ecken(f);if(!s)return liste();SC.seiten.push(s)}liste()};
+  $('#scFoto').onchange=e=>{const fs=[...e.target.files];if(fs.length)nimm(fs)};
+  $('#scBild').onchange=e=>{const fs=[...e.target.files];if(fs.length)nimm(fs)};
+  document.querySelectorAll('[data-scdel]').forEach(b=>b.onclick=()=>{SC.seiten.splice(+b.dataset.scdel,1);liste()});
+  $('#scAbb').onclick=()=>{if(SC.seiten.length&&$('#scAbb').dataset.sure!=='1'){$('#scAbb').dataset.sure='1';$('#scAbb').textContent='Verwerfen?';return}zur()};
+  $('#scFertig').onclick=speichern;
+ };
+ const scName=()=>{const d=new Date();return (opt.signiert?'Lieferschein_'+(r.nr||'')+'_unterschrieben':'Scan_'+String(F[c]?.one||c)+'_'+(r.nr||r.titel||''))+'_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())};
+ async function speichern(){
+  const bt=$('#scFertig'),st=$('#scSt');bt.disabled=true;bt.textContent='PDF wird erstellt …';
+  try{
+   const L=await ladePdfLib(),pdf=await L.PDFDocument.create();
+   for(const s of SC.seiten){const img=await pdf.embedJpg(s.bytes);const w=595.28,h=w*img.height/img.width;const pg=pdf.addPage([w,h]);pg.drawImage(img,{x:0,y:0,width:w,height:h})}
+   pdf.setTitle(scName());pdf.setProducer('SR Projekte');
+   const bytes=await pdf.save();
+   let name=($('#scName')?.value||scName()).trim().replace(/[\\/:*?"<>|]+/g,'_')||scName();if(!/\.pdf$/i.test(name))name+='.pdf';
+   bt.textContent='Wird hochgeladen …';
+   const file=new File([bytes],name,{type:'application/pdf'});
+   const n=await addDocs(c,id,[file],{scan:true,...(opt.signiert?{signiert:true}:{})});
+   if(n)zur();else{bt.disabled=false;bt.textContent='Als PDF speichern'}
+  }catch(e){if(st)st.textContent='Das PDF konnte nicht erstellt werden.';bt.disabled=false;bt.textContent='Als PDF speichern'}
+ }
+ function ecken(file){return new Promise(async fertig=>{
+  let bmp;try{bmp=await bildLaden(file)}catch(e){toast('Das Foto konnte nicht gelesen werden.');return fertig(null)}
+  const M=1800,f0=Math.min(1,M/Math.max(bmp.width,bmp.height)),IW=Math.round(bmp.width*f0),IH=Math.round(bmp.height*f0);
+  const src=document.createElement('canvas');src.width=IW;src.height=IH;src.getContext('2d').drawImage(bmp,0,0,IW,IH);
+  let q=autoEcken(src);
+  modal(`<h3>Ecken anpassen</h3><p class="mut" style="margin-top:-8px">Die vier blauen Punkte auf die Ecken des Blatts ziehen.</p>
+  <div class="scvp"><canvas id="scCv"></canvas></div>
+  <div class="acts" style="margin:12px 0 0"><div class="hnseg" role="group" aria-label="Filter"><button type="button" data-fi="dok" aria-pressed="${SC.filter==='dok'}">Dokument</button><button type="button" data-fi="grau" aria-pressed="${SC.filter==='grau'}">Graustufen</button><button type="button" data-fi="farbe" aria-pressed="${SC.filter==='farbe'}">Farbe</button></div><button type="button" id="scGanz">Ganzes Foto</button></div>
+  <div class="mfoot"><div><button type="button" id="scNeu">Neu aufnehmen</button></div><div class="acts" style="margin:0"><button type="button" class="pri" id="scOk">Seite übernehmen</button></div></div>`);
+  const cv=$('#scCv'),vp=cv.parentElement,ctx=cv.getContext('2d');
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const VW=vp.clientWidth||600,VH=Math.min(innerHeight*0.6,VW*IH/IW),s=Math.min(VW/IW,VH/IH),DW=IW*s,DH=IH*s;
+  cv.width=Math.round(DW*dpr);cv.height=Math.round(DH*dpr);cv.style.width=DW+'px';cv.style.height=DH+'px';
+  const mal=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(src,0,0,DW,DH);ctx.fillStyle='rgba(10,132,255,.18)';ctx.strokeStyle='#0a84ff';ctx.lineWidth=2;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p.x*s,p.y*s):ctx.moveTo(p.x*s,p.y*s));ctx.closePath();ctx.fill();ctx.stroke();
+   q.forEach(p=>{ctx.beginPath();ctx.arc(p.x*s,p.y*s,11,0,7);ctx.fillStyle='rgba(255,255,255,.85)';ctx.fill();ctx.lineWidth=3;ctx.stroke()})};
+  mal();
+  let zieh=null;
+  const pt=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/s,y:(e.clientY-b.top)/s}};
+  cv.addEventListener('pointerdown',e=>{const p=pt(e);let bi=-1,bd=1e9;q.forEach((c2,i)=>{const d=Math.hypot(c2.x-p.x,c2.y-p.y);if(d<bd){bd=d;bi=i}});if(bd*s<60){zieh={i:bi,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(!zieh||e.pointerId!==zieh.id)return;e.preventDefault();const p=pt(e);q[zieh.i]={x:Math.max(0,Math.min(IW,p.x)),y:Math.max(0,Math.min(IH,p.y))};mal()});
+  const los=()=>{zieh=null};cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);
+  ['touchstart','touchmove'].forEach(t=>cv.addEventListener(t,e=>{if(zieh)e.preventDefault()},{passive:false}));
+  $('#modal').querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{SC.filter=b.dataset.fi;try{localStorage.setItem('pm_scanfilter',SC.filter)}catch(e){}$('#modal').querySelectorAll('[data-fi]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+  $('#scGanz').onclick=()=>{q=[{x:0,y:0},{x:IW,y:0},{x:IW,y:IH},{x:0,y:IH}];mal()};
+  $('#scNeu').onclick=()=>fertig(null);
+  $('#scOk').onclick=async()=>{const b=$('#scOk');b.disabled=true;b.textContent='Wird bearbeitet …';await new Promise(r2=>setTimeout(r2,30));
+   try{const out=entzerren(src,q);filtern(out,SC.filter);
+    const blob=await new Promise(ok=>out.toBlob(ok,'image/jpeg',0.82));const bytes=new Uint8Array(await blob.arrayBuffer());
+    fertig({bytes,url:URL.createObjectURL(blob)})}catch(e){toast('Die Seite konnte nicht bearbeitet werden.');fertig(null)}};
+ })}
+ liste();
+}
+async function bildLaden(file){
+ if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}}
+ return await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file)});
+}
+// Blatt automatisch finden: hellste zusammenhängende Fläche (Otsu-Schwelle), deren vier äußerste Punkte
+function autoEcken(src){
+ const W=src.width,H=src.height,inset=[{x:W*.05,y:H*.05},{x:W*.95,y:H*.05},{x:W*.95,y:H*.95},{x:W*.05,y:H*.95}];
+ try{
+  const k=Math.min(1,240/Math.max(W,H)),w=Math.max(2,Math.round(W*k)),h=Math.max(2,Math.round(H*k));
+  const t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.drawImage(src,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,gr=new Uint8Array(w*h),hist=new Array(256).fill(0);
+  for(let i=0;i<w*h;i++){const v=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114)|0;gr[i]=v;hist[v]++}
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,thr=128;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=w*h-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;thr=i}}
+  const lab=new Int32Array(w*h).fill(-1);let bestN=0,bestL=-1,n=0;const st=[];
+  for(let i=0;i<w*h;i++){if(gr[i]<=thr||lab[i]>=0)continue;let cnt=0;st.push(i);lab[i]=n;
+   while(st.length){const j=st.pop();cnt++;const x=j%w,y=(j/w)|0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const m=Y*w+X;if(lab[m]<0&&gr[m]>thr){lab[m]=n;st.push(m)}}}
+   if(cnt>bestN){bestN=cnt;bestL=n}n++}
+  if(bestN<w*h*0.12||bestN>w*h*0.985)return inset;
+  let tl,tr,br,bl,a1=1e9,a2=-1e9,a3=-1e9,a4=1e9;
+  for(let i=0;i<w*h;i++){if(lab[i]!==bestL)continue;const x=i%w,y=(i/w)|0;
+   if(x+y<a1){a1=x+y;tl={x,y}}if(x-y>a2){a2=x-y;tr={x,y}}if(x+y>a3){a3=x+y;br={x,y}}if(x-y<a4){a4=x-y;bl={x,y}}}
+  return [tl,tr,br,bl].map(p=>({x:Math.min(W,Math.max(0,(p.x+0.5)/k)),y:Math.min(H,Math.max(0,(p.y+0.5)/k))}));
+ }catch(e){return inset}
+}
+// Perspektive entzerren (Homographie), Zielgröße aus den Kantenlängen
+function entzerren(src,q){
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ let w=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),h=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
+ const f=Math.min(1,1700/Math.max(w,h));w=Math.max(10,Math.round(w*f));h=Math.max(10,Math.round(h*f));
+ const Hm=homographie([{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],q);
+ const sd=src.getContext('2d').getImageData(0,0,src.width,src.height),S=sd.data,SW=src.width,SH=src.height;
+ const out=document.createElement('canvas');out.width=w;out.height=h;const o=out.getContext('2d'),od=o.createImageData(w,h),D=od.data;
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++){
+  const z=Hm[6]*x+Hm[7]*y+1,sx=(Hm[0]*x+Hm[1]*y+Hm[2])/z,sy=(Hm[3]*x+Hm[4]*y+Hm[5])/z;
+  const x0=Math.max(0,Math.min(SW-2,sx|0)),y0=Math.max(0,Math.min(SH-2,sy|0)),fx=Math.min(1,Math.max(0,sx-x0)),fy=Math.min(1,Math.max(0,sy-y0));
+  const i00=(y0*SW+x0)*4,i10=i00+4,i01=i00+SW*4,i11=i01+4,j=(y*w+x)*4;
+  for(let c=0;c<3;c++)D[j+c]=(S[i00+c]*(1-fx)+S[i10+c]*fx)*(1-fy)+(S[i01+c]*(1-fx)+S[i11+c]*fx)*fy;
+  D[j+3]=255}}
+ o.putImageData(od,0,0);return out;
+}
+function homographie(von,nach){ // löst H mit nach = H(von), 8 Unbekannte
+ const A=[],b=[];
+ for(let i=0;i<4;i++){const {x,y}=von[i],{x:X,y:Y}=nach[i];
+  A.push([x,y,1,0,0,0,-x*X,-y*X]);b.push(X);A.push([0,0,0,x,y,1,-x*Y,-y*Y]);b.push(Y)}
+ const n=8;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+  for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+ return b.map((v,i)=>v/A[i][i]);
+}
+// Dokumentfilter: Beleuchtung ausgleichen (Hintergrund schätzen), Kontrast anheben
+function filtern(cv,art){
+ if(art==='farbe')return;
+ const w=cv.width,h=cv.height,g=cv.getContext('2d'),id=g.getImageData(0,0,w,h),d=id.data;
+ const k=16,bw=Math.ceil(w/k),bh=Math.ceil(h/k),bg=new Float32Array(bw*bh);
+ for(let by2=0;by2<bh;by2++)for(let bx=0;bx<bw;bx++){let m=0;for(let y=by2*k;y<Math.min(h,by2*k+k);y+=2)for(let x=bx*k;x<Math.min(w,bx*k+k);x+=2){const i=(y*w+x)*4,v=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;if(v>m)m=v}bg[by2*bw+bx]=m}
+ const bl=new Float32Array(bw*bh);for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let s=0,n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<bw&&Y<bh){s+=bg[Y*bw+X];n++}}bl[y*bw+x]=Math.max(40,s/n)}
+ for(let y=0;y<h;y++){const fy=Math.min(bh-1,Math.max(0,y/k-0.5)),y0=fy|0,y1=Math.min(bh-1,y0+1),ty=fy-y0;
+  for(let x=0;x<w;x++){const fx=Math.min(bw-1,Math.max(0,x/k-0.5)),x0=fx|0,x1=Math.min(bw-1,x0+1),tx=fx-x0;
+   const B=(bl[y0*bw+x0]*(1-tx)+bl[y0*bw+x1]*tx)*(1-ty)+(bl[y1*bw+x0]*(1-tx)+bl[y1*bw+x1]*tx)*ty;
+   const i=(y*w+x)*4;let v=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114)/B;
+   if(art==='dok'){v=v>0.9?1:Math.pow(Math.max(0,(v-0.08)/0.82),1.6)}else v=Math.min(1,v*1.03);
+   const u=Math.max(0,Math.min(255,v*255));d[i]=d[i+1]=d[i+2]=u}}
+ g.putImageData(id,0,0);
+}
+/* ---------- ZUGFeRD-Rechnung mit angehängtem unterschriebenem Lieferschein ---------- */
+let zfP=null;
+function ladeZugferd(){return zfP||(zfP=ladePdfLib().then(()=>window.ZUGFERD||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='zugferd.js';sc.onload=()=>window.ZUGFERD?ok(window.ZUGFERD):no(new Error('zf'));sc.onerror=()=>{zfP=null;no(new Error('zf'))};document.head.append(sc)})).catch(e=>{zfP=null;throw e}))}
+// unterschriebene Lieferscheine, die zu dieser Rechnung gehören
+function reLsSigniert(a){
+ const ids=new Set(a.ls||[]);S.lieferscheine.forEach(l=>{if(l.rechnung===a.id||(a.bestellung&&l.bestellung===a.bestellung&&!l.rechnung&&l.unterschrieben))ids.add(l.id)});
+ const out=[];[...ids].map(i=>by('lieferscheine',i)).filter(Boolean).forEach(l=>(l.dateien||[]).filter(d=>d.signiert).forEach(d=>out.push({ls:l,d})));
+ return out;
+}
+const vonB64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function zugferdPDF(a,st){
+ const melde=t=>{if(st)st(t)};
+ melde('Programm wird geladen …');const ZF=await ladeZugferd();
+ melde('Rechnung wird als PDF erstellt …');
+ const r1=await api({a:'pdfErzeugen',html:await belegPDFhtml(a,'RE')});if(!r1.ok)throw new Error(r1.fehler==='unbekannt'?'Bitte zuerst die neue Code.gs bereitstellen.':r1.fehler);
+ melde('E-Rechnungsdaten werden eingebettet …');
+ const r2=await api({a:'zugferdXml',id:a.id});if(!r2.ok)throw new Error(r2.fehler==='unbekannt'?'Bitte zuerst die neue Code.gs bereitstellen.':r2.fehler);
+ const anh=[];
+ for(const {ls,d} of reLsSigniert(a)){melde('Lieferschein '+(ls.nr||'')+' wird angehängt …');const r=await api({a:'datei',id:d.id});if(!r.ok)throw new Error('Lieferschein '+(ls.nr||'')+' konnte nicht geladen werden');anh.push({bytes:vonB64(r.b64),mime:r.mime||d.mime||'',name:d.name})}
+ const f=FI();
+ const bytes=await ZF.bauen(vonB64(r1.b64),r2.xml,anh,{titel:(a.storno?'Stornorechnung ':'Rechnung ')+a.nr,autor:f.name||'SR-Industrieservice GmbH'});
+ return {bytes,anzLs:anh.length,leitweg:!!r2.leitweg};
+}
+async function zugferdLaden(a,bt){
+ const t0=bt.textContent;bt.disabled=true;
+ try{const r=await zugferdPDF(a,t=>bt.textContent=t);const name=belegName(a,'RE')+'.pdf';
+  await dl.save({filename:name,data:new Blob([r.bytes],{type:'application/pdf'})});toast('ZUGFeRD-Rechnung erstellt'+(r.anzLs?' (mit '+r.anzLs+' unterschriebenem Lieferschein)':''))}
+ catch(e){toast('ZUGFeRD-PDF nicht möglich: '+(e.message||'Fehler'))}
+ bt.disabled=false;bt.textContent=t0;
 }
 /* ---------- Design-Stil: Apple oder Ozean ---------- */
 window.addEventListener('hashchange',()=>setTimeout(()=>{const a=document.querySelector('#nav a.on');if(a&&innerWidth<=700)a.scrollIntoView({inline:'center',block:'nearest'})},50));
@@ -2487,7 +2710,7 @@ async function nachrichtDlg(nr,zurueck){
 }
 function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(V[view])$('#body').innerHTML=V[view].body()})}
 function route(){
- let h=location.hash.slice(1);if(!V[h])h='uebersicht';
+ let h=location.hash.slice(1);if(h==='bestellungen'){history.replaceState(null,'','#auftraege');h='auftraege';AUFTAB='auf'}if(!V[h])h='uebersicht';
  view=h;document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));
  $('#shell').innerHTML=V[h].shell();
  const sh=$('#shell');
@@ -2504,8 +2727,8 @@ function route(){
 window.addEventListener('hashchange',route);
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pdfneu]');if(!t)return;const i=$('#pdfneu');if(!i)return;i.onchange=()=>{const f=i.files[0];i.value='';if(f)bestellungAusPdf(f)};i.click()});
-document.addEventListener('dragover',e=>{if(view==='bestellungen'&&!document.querySelector('#modal .md')&&[...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
-document.addEventListener('drop',e=>{if(view!=='bestellungen'||document.querySelector('#modal .md'))return;const f=[...(e.dataTransfer?.files||[])].find(x=>/pdf/i.test(x.type)||/\.pdf$/i.test(x.name));if(!f)return;e.preventDefault();bestellungAusPdf(f)});
+document.addEventListener('dragover',e=>{if((view==='bestellungen'||view==='auftraege'&&AUFTAB==='auf')&&!document.querySelector('#modal .md')&&[...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{if(!(view==='bestellungen'||view==='auftraege'&&AUFTAB==='auf')||document.querySelector('#modal .md'))return;const f=[...(e.dataTransfer?.files||[])].find(x=>/pdf/i.test(x.type)||/\.pdf$/i.test(x.name));if(!f)return;e.preventDefault();bestellungAusPdf(f)});
 document.addEventListener('click',async e=>{
  const em=e.target.closest('[data-emp]');if(em&&!e.target.closest('a')){showEmp(em.dataset.emp);return}
  const t=e.target.closest('[data-new],[data-zahl],[data-datev],[data-schreib],[data-schreibre],[data-schreibls],[data-schreibab],[data-firma],[data-imp],[data-exp],[data-toorder],[data-paid],[data-mt],[data-links],[data-open]');
