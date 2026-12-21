@@ -574,6 +574,7 @@ const F={
   {k:'ustid',l:'USt-IdNr. des Kunden'},{k:'leitweg',l:'Leitweg-ID / Käuferreferenz (nur falls verlangt)'},
   {k:'adresse',l:'Rechnungsanschrift (Straße, darunter PLZ und Ort)',t:'area'},
   {k:'lieferadresse',l:'Lieferanschrift / Leistungsort, falls abweichend (ganze Anschrift, z. B. Werk 2, Straße, PLZ Ort)',t:'area'},
+  {k:'zielTage',l:'Zahlungsziel in Tagen (leer = Standard aus den Firmendaten)',t:'num',step:'1'},{k:'skonto',l:'Skonto % (leer = kein Skonto)',t:'num'},{k:'skontoTage',l:'Skonto innerhalb Tage',t:'num',step:'1'},
   {k:'auftraggeber',l:'Auftraggeber / Sachbearbeiter (ein Name pro Zeile)',t:'area'},{k:'notiz',l:'Notiz',t:'area'}]},
  angebote:{one:'Angebot',fields:[
   {k:'nr',l:'Angebotsnr. (Orgamax)'},{k:'datum',l:'Datum',t:'date',def:today},
@@ -1507,6 +1508,8 @@ const DOC={
  LS:{c:'lieferscheine',one:'Lieferschein'},
  AB:{c:'auftraege',one:'Auftragsbestätigung'}
 };
+function kundeZahl(kid){const k=by('kunden',kid)||{},fi=FI(),leer=v=>v===''||v==null;
+ return leer(k.zielTage)&&leer(k.skonto)?{ziel:fi.zielTage??14,skonto:fi.skonto||'',skontoTage:fi.skontoTage||''}:{ziel:leer(k.zielTage)?(fi.zielTage??14):+k.zielTage,skonto:leer(k.skonto)?'':+k.skonto,skontoTage:leer(k.skontoTage)?'':+k.skontoTage}}
 function docEditor(id,from,typ){
  typ=typ||'AN';const C=DOC[typ],RE=typ==='RE',LS=typ==='LS',AB=typ==='AB',fi=FI();
  const base=RE?{status:'entwurf',ust:'19',ziel:fi.zielTage??14,skonto:fi.skonto||'',skontoTage:fi.skontoTage||'',lvon:today(),einleitung:fi.einlRe,schluss:fi.schlRe,pos:[]}
@@ -1514,6 +1517,7 @@ function docEditor(id,from,typ){
   :AB?{status:'offen',datum:today(),ust:'19',einleitung:fi.einlAb,schluss:fi.schlAb,pos:[]}
   :{datum:today(),gueltig:plusTage(fi.gueltigTage||30),status:'offen',ust:'19',art:'pauschal',einleitung:fi.einlAng,schluss:fi.schlAng,pos:[]};
  const a=id?{...base,...by(C.c,id)}:from?{...base,...from,...(RE?{}:LS?{nr:'',status:'offen',rechnung:''}:AB?{nr:'',status:'offen',datum:today()}:{nr:'',datum:today(),gueltig:plusTage(fi.gueltigTage||30),status:'offen'}),dateien:[],versand:[]}:base;
+ if(!id&&!LS&&a.kunde&&(!from||from.ziel==null||from.ziel===''))Object.assign(a,kundeZahl(a.kunde));
  delete a.id;if(!id){delete a.erstellt;if(RE)for(const x of ['nr','fest','festAm','festVon','datum','faellig','brutto','storniertDurch','bezahlt'])delete a[x]}
  if(RE&&a.fest){toast('Festgeschriebene Rechnungen können nicht mehr geändert werden.');return}
  a.ust=String(a.ust??'19');
@@ -1523,11 +1527,11 @@ function docEditor(id,from,typ){
  <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Leistung am / ab *<input type="date" id="d_lvon" value="${esc(a.lvon)}" required></label>
  <label>Leistung bis (bei Zeitraum)<input type="date" id="d_lbis" value="${esc(a.lbis)}"></label>
- <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
  <label class="w">Ausführungszeit (optional, sonst aus dem Leistungsdatum)<input id="d_ausf" value="${esc(a.ausf)}" placeholder="z. B. in der KW 43 - 48  oder  im Monat Oktober und November 2026"></label>
- <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto)}"></label>
- <label>Skonto innerhalb Tage<input type="number" id="d_skt" step="1" min="0" value="${esc(a.skontoTage)}"></label>`:LS?`
+ <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel??'')}"></label>
+ <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto??'')}"></label>
+ <label>Skonto innerhalb Tage<input type="number" id="d_skt" step="1" min="0" value="${esc(a.skontoTage??'')}"></label>`:LS?`
  <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Liefer- / Leistungsdatum<input type="date" id="d_ldat" value="${esc(a.ldatum)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
@@ -1537,10 +1541,16 @@ function docEditor(id,from,typ){
  <label>Datum<input type="date" id="d_datum" value="${esc(a.datum)}"></label>
  <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label>
  <label>Liefertermin (z. B. Datum oder KW)<input id="d_termin" value="${esc(a.termin)}"></label>
- <label>Status<select id="d_status">${['offen','in Arbeit','erledigt'].map(o=>`<option${o===a.status?' selected':''}>${o}</option>`).join('')}</select></label>`:`
+ <label>Status<select id="d_status">${['offen','in Arbeit','erledigt'].map(o=>`<option${o===a.status?' selected':''}>${o}</option>`).join('')}</select></label>
+ <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel??'')}"></label>
+ <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto??'')}"></label>
+ <label>Skonto innerhalb Tage<input type="number" id="d_skt" step="1" min="0" value="${esc(a.skontoTage??'')}"></label>`:`
  <label>Datum<input type="date" id="d_datum" value="${esc(a.datum)}"></label>
  <label>Gültig bis<input type="date" id="d_gueltig" value="${esc(a.gueltig)}"></label>
- <label>Status<select id="d_status">${['offen','angenommen','abgelehnt'].map(o=>`<option${o===a.status?' selected':''}>${o}</option>`).join('')}</select></label>`;
+ <label>Status<select id="d_status">${['offen','angenommen','abgelehnt'].map(o=>`<option${o===a.status?' selected':''}>${o}</option>`).join('')}</select></label>
+ <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel??'')}"></label>
+ <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto??'')}"></label>
+ <label>Skonto innerhalb Tage<input type="number" id="d_skt" step="1" min="0" value="${esc(a.skontoTage??'')}"></label>`;
  modal(`<h3>${AB?(id?'Auftragsbestätigung '+esc(a.nr)+' bearbeiten':'Neue Auftragsbestätigung'):LS?(id?'Lieferschein '+esc(a.nr)+' bearbeiten':'Neuer Lieferschein'):RE?(id?'Rechnungsentwurf bearbeiten':'Neue Rechnung'):(id?'Angebot '+esc(a.nr)+' bearbeiten':'Neues Angebot')}</h3>
  ${RE?'<p class="mut" style="margin-top:-8px">Die Rechnung wird zuerst als Entwurf gespeichert. Nummer und Rechnungsdatum bekommt sie erst beim Festschreiben.</p>':''}
  <form id="df"><div class="fg">
@@ -1582,6 +1592,7 @@ function docEditor(id,from,typ){
   else if(b.dataset.mv){const j=i+(+b.dataset.mv);if(j<0||j>=pos.length)return;[pos[i],pos[j]]=[pos[j],pos[i]]}
   draw()});
  $('#d_ust').onchange=sumUp;
+ if(!LS)$('#d_kunde').addEventListener('change',()=>{const z=kundeZahl($('#d_kunde').value);$('#d_ziel').value=z.ziel;$('#d_sk').value=z.skonto;$('#d_skt').value=z.skontoTage});
  $('#d_frei').onclick=()=>{pos.push({text:'',beschr:'',menge:1,einh:'Stk',preis:''});draw();pl.querySelector('.pos:last-of-type input')?.focus()};
  const ai=$('#d_art');
  if(ai)ai.addEventListener('input',()=>{const x=arts.find(v=>artLabel(v)===ai.value);if(!x)return;pos.push({art:x.id,text:x.name,beschr:x.beschr||'',menge:1,einh:x.einheit||'Stk',preis:x.preis===''||x.preis==null?'':+x.preis});ai.value='';draw()});
@@ -1596,12 +1607,13 @@ function docEditor(id,from,typ){
   const p=pos.filter(x=>String(x.text||'').trim()||String(x.beschr||'').trim()||+x.preis);
   if(!p.length){toast('Bitte mindestens eine Position eintragen.');return}
   if(RE&&!$('#d_lvon').value){toast('Bitte das Leistungsdatum angeben.');return}
-  if(RE&&+$('#d_sk').value>0&&!(+$('#d_skt').value>0)){toast('Bitte angeben, innerhalb wie vieler Tage Skonto gilt.');return}
+  if(!LS&&+$('#d_sk').value>0&&!(+$('#d_skt').value>0)){toast('Bitte angeben, innerhalb wie vieler Tage Skonto gilt.');return}
   const bt=$('#dsave'),lab=bt.textContent;bt.disabled=true;bt.textContent='Speichert …';
   let nr=a.nr;if(!RE&&!nr)nr=await neueNr(LS?'LS':AB?'AB':'AN');
   if(!RE&&!nr){bt.disabled=false;bt.textContent=lab;return}
   const body={...a,kunde,titel,ust:ust(),einleitung:$('#d_einl').value,schluss:$('#d_schl').value,notiz:$('#d_notiz').value.trim(),pos:p,geaendert:Date.now()};
-  if(RE)Object.assign(body,{status:'entwurf',bestellung:$('#d_best').value,lvon:$('#d_lvon').value,lbis:$('#d_lbis').value,ziel:$('#d_ziel').value===''?14:+$('#d_ziel').value,ref:$('#d_ref').value.trim(),ausf:$('#d_ausf').value.trim(),skonto:$('#d_sk').value===''?'':+$('#d_sk').value,skontoTage:$('#d_skt').value===''?'':+$('#d_skt').value});
+  if(RE)Object.assign(body,{status:'entwurf',bestellung:$('#d_best').value,lvon:$('#d_lvon').value,lbis:$('#d_lbis').value,ref:$('#d_ref').value.trim(),ausf:$('#d_ausf').value.trim()});
+  if(!LS)Object.assign(body,{ziel:$('#d_ziel').value===''?(RE?14:''):+$('#d_ziel').value,skonto:$('#d_sk').value===''?'':+$('#d_sk').value,skontoTage:$('#d_skt').value===''?'':+$('#d_skt').value});
   else if(LS){Object.assign(body,{nr,status:a.status||'offen',bestellung:$('#d_best').value,ldatum:$('#d_ldat').value||today(),ref:$('#d_ref').value.trim(),ausf:$('#d_ausf').value.trim(),lieferadr:$('#d_ladr').value.trim()});delete body.ust}
   else if(AB)Object.assign(body,{nr,datum:$('#d_datum').value||today(),status:$('#d_status').value,bestellung:$('#d_best').value,ref:$('#d_ref').value.trim(),termin:$('#d_termin').value.trim()});
   else Object.assign(body,{nr,datum:$('#d_datum').value||today(),gueltig:$('#d_gueltig').value,status:$('#d_status').value,art:$('#d_abr').value});
@@ -1672,7 +1684,7 @@ function angebotKoerper(a,k,f,t,posT){
  const sch=String(a.schluss||'').trim()||'Wir würden uns sehr über Ihren Auftrag freuen. Für Rückfragen stehen wir Ihnen jederzeit gern zur Verfügung.';
  const kond=[String(a.ausf||'').trim()&&['Ausführung',esc(String(a.ausf).trim())],
   ['Preise',a.ust==='13b'?'Alle Preise netto. Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).':'Alle Preise verstehen sich netto zuzüglich der gesetzlichen Mehrwertsteuer.'],
-  ['Zahlung',(+a.ziel>0||+a.skonto>0?esc(zahlBed(a)):'14 Tage netto')+' nach Rechnungsstellung.']].filter(Boolean);
+  ['Zahlung',(a.ziel!==''&&a.ziel!=null||+a.skonto>0?esc(zahlBed(a)):'14 Tage netto')+' nach Rechnungsstellung.']].filter(Boolean);
  const gruss=/mit freundlichen gr/i.test(sch)?'':`<p class="b-tx" style="margin-top:3mm">Mit freundlichen Grüßen</p><p class="b-tx"><b>${esc(f.aspName||f.gf||'')}</b>${f.aspName||f.gf?'<br>':''}${esc(f.name)}</p>`;
  return `${/^sehr geehrte/i.test(ein)?'':`<p class="b-tx b-anr">${esc(anredeAus(k))}</p>`}<p class="b-tx">${br(ein)}</p>
  ${posT}
@@ -1728,7 +1740,7 @@ function belegHTML(a,typ,x,logo){
  ${a.einleitung?`<p class="b-tx">${br(a.einleitung)}</p>`:''}
  ${posT}
  ${!LS&&a.ust==='13b'?'<p class="b-tx"><b>Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).</b> Die Umsatzsteuer schuldet der Leistungsempfänger.</p>':''}
- ${RE&&!a.storno?`<p class="b-zb">Zahlungsbedingungen:&nbsp; ${esc(zahlBed(a))}</p>`:''}
+ ${RE&&!a.storno||AB&&(a.ziel!==''&&a.ziel!=null||+a.skonto>0)?`<p class="b-zb">Zahlungsbedingungen:&nbsp; ${esc(zahlBed(a))}${AB?' nach Rechnungsstellung':''}</p>`:''}
  ${AN&&a.gueltig?`<p class="b-tx">Dieses Angebot ist gültig bis ${fdate(a.gueltig)}.</p>`:''}
  ${a.schluss?`<p class="b-tx">${br(a.schluss)}</p>`:''}
  ${LS?`<p class="b-tx" style="margin-top:6mm">Lieferung bzw. Leistung vollständig und ordnungsgemäß erhalten:</p><table class="b-unt"><tr><td><div>Datum</div></td><td><div>Unterschrift</div></td><td><div>Name in Druckbuchstaben</div></td></tr></table>`:''}`;
