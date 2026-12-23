@@ -230,6 +230,17 @@ html[data-theme=dark] .kl button.l span{color:#ffe500}
 .lwahl{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:8px;align-items:center;z-index:5}
 .lwahl .seg{margin:0;background:var(--fill)}.lwahl .seg a{padding:5px 10px;font-size:13px;cursor:pointer}
 .seg a{cursor:pointer}
+.vorf{display:flex;gap:10px;overflow-x:auto;margin:0 0 16px;padding-bottom:2px}
+.vk{flex:1 0 140px;background:linear-gradient(135deg,#ff9500,#ff2d55);color:#fff;border-radius:16px;padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}
+.vk b{font-size:34px;font-weight:700;line-height:1}.vk small{font-size:14px;opacity:.9}.vk span{grid-column:1/-1;font-weight:600;font-size:15px;margin-top:6px}
+.vk:nth-child(2){background:linear-gradient(135deg,#5ac8fa,#007aff)}.vk:nth-child(3){background:linear-gradient(135deg,#34c759,#30b0c7)}
+.umf{margin:6px 0 4px}.umf b.fr{display:block;font-weight:600;margin-bottom:8px}
+.umf button{display:block;width:100%;text-align:left;position:relative;overflow:hidden;background:rgb(255 255 255/.55);color:#000;margin:0 0 6px;min-height:40px;font-size:15px;justify-content:flex-start}
+.umf button i{position:absolute;inset:0 auto 0 0;background:rgb(0 122 255/.22);width:var(--w)}
+.umf button>span{position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}.umf button>i{pointer-events:none}.umf button.on{font-weight:700}
+.kt{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--sep)}.kt:last-child{border:0}
+.kt .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-size:19px;flex:none}
+.kt .t{flex:1;min-width:0}.kt .t small{display:block;color:var(--mut);font-size:13px}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login .card{width:min(400px,100%);padding:28px 22px}
 .login .logo{width:84px;height:84px;border-radius:20px;font-size:44px;display:grid;place-items:center;margin:0 auto 14px;background:linear-gradient(180deg,#34aadc,#007aff);box-shadow:0 8px 24px rgb(0 122 255/.3)}
@@ -279,6 +290,7 @@ function konfetti() {
 
 const SV = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  kontakte: SV('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
   start: SV('<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z"/>'),
   kalender: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   pinnwand: SV('<path d="M5 4.5h14v10l-5.5 5.5H5z"/><path d="M13.5 20v-5.5H19"/><path d="M8.5 9h7M8.5 12.5h4"/>'),
@@ -445,10 +457,10 @@ function render() {
     <a class="me" href="#ich">${av(ICH.benutzer, 34)}<span>${esc(nameVon(ICH.benutzer))}</span></a>
   </div></header>
   <main id="main"></main>
-  <nav class="bot">${unten.map(([k, t]) => `<a href="#${k}" class="${navOn(k) || (k === 'mehr' && ['aufgaben', 'essen', 'familie', 'person', 'ich', 'mehr', 'schicht'].includes(s)) ? 'on' : ''}">${ICON[k]}${t}${k === 'einkauf' && offenEinkauf ? `<span class="badge">${offenEinkauf}</span>` : ''}${k === 'mehr' && meineAuf ? `<span class="badge">${meineAuf}</span>` : ''}</a>`).join('')}</nav>`;
+  <nav class="bot">${unten.map(([k, t]) => `<a href="#${k}" class="${navOn(k) || (k === 'mehr' && ['aufgaben', 'essen', 'familie', 'person', 'ich', 'mehr', 'schicht', 'kontakte'].includes(s)) ? 'on' : ''}">${ICON[k]}${t}${k === 'einkauf' && offenEinkauf ? `<span class="badge">${offenEinkauf}</span>` : ''}${k === 'mehr' && meineAuf ? `<span class="badge">${meineAuf}</span>` : ''}</a>`).join('')}</nav>`;
   $('#thb').onclick = themaUmschalten;
   const m = $('#main');
-  ({ start: vStart, kalender: vKalender, pinnwand: vPinnwand, einkauf: vEinkauf, aufgaben: vAufgaben, essen: vEssen, familie: vFamilie, person: vPerson, schicht: vSchicht, ich: vIch, mehr: vMehr }[s] || vStart)(m, arg);
+  ({ start: vStart, kalender: vKalender, pinnwand: vPinnwand, einkauf: vEinkauf, aufgaben: vAufgaben, essen: vEssen, familie: vFamilie, person: vPerson, schicht: vSchicht, ich: vIch, mehr: vMehr, kontakte: vKontakte }[s] || vStart)(m, arg);
   bilderLaden(m);
   document.body.dataset.s = s + '/' + (arg || '');
   if (gleich) window.scrollTo(0, scrollY);
@@ -519,9 +531,11 @@ function vStart(m) {
   const pins = [...D.pinnwand].sort((a, b) => (b.am || '').localeCompare(a.am || '')).slice(0, 2);
   const ablauf = ABLAEUFE.filter(a => a.bis && tageBis(a.bis) <= 90);
   const gebHeute = gebs.filter(g => g.n === t0);
+  const vf = vorkommen(t0, plusTage(t0, 400)).filter(e => e.t.vorfreude && !e.geb).filter((e, i, a) => a.findIndex(x => x.t.id === e.t.id) === i).slice(0, 3);
   m.innerHTML = `
   <div class="hello">${av(ICH.benutzer, 58)}<div><h1>${gruss}, ${esc(ich.name)}!</h1><p>${dLang(t0)}${gebHeute.length ? ` · 🎂 ${gebHeute.map(g => esc(g.p.name)).join(' und ')} hat heute Geburtstag!` : ''}</p></div></div>
   ${ablauf.length ? `<div class="card warn" style="margin-bottom:16px"><h3>🪪 Bitte kümmern</h3>${ablauf.map(a => `<div class="li"><div class="t">${esc(a.was)} läuft ${tageBis(a.bis) < 0 ? '<b>ist abgelaufen</b> seit' : 'ab am'} ${dDe(a.bis)}${a.bis.slice(0, 4)}<small>${tageBis(a.bis) >= 0 ? 'noch ' + tageBis(a.bis) + ' Tage' : ''}</small></div></div>`).join('')}<a href="#person/${ICH.benutzer}">Zu meinen Daten</a></div>` : ''}
+  ${vf.length ? `<div class="vorf">${vf.map(e => { const n = tageBis(e.tag); return `<div class="vk" data-ev="${e.t.id}" data-tag="${e.tag}"><b>${n === 0 ? 'Heute!' : n}</b><small>${n === 0 ? '🎉' : n === 1 ? 'Tag' : 'Tage'}</small><span>${esc(e.t.titel)}</span></div>`; }).join('')}</div>` : ''}
   <div class="g2">
    <div class="card"><h3>📅 Die nächsten Tage <a href="#kalender">Kalender</a></h3>
     ${ev.length ? ev.slice(0, 7).map(e => `<div class="li" data-ev="${e.t.id || ''}" data-tag="${e.tag}" style="cursor:pointer"><div class="when">${relTag(e.tag)}${e.t.zeit && !e.mehrtag ? '<br>' + e.t.zeit : ''}</div><div class="t">${esc(e.t.titel)}${e.t.ort ? `<small>📍 ${esc(e.t.ort)}</small>` : ''}</div><span class="avs">${(e.t.wer || []).slice(0, 4).map(b => av(b, 26)).join('')}</span></div>`).join('') : '<div class="empty">Keine Termine in den nächsten 7 Tagen.</div>'}
@@ -580,11 +594,13 @@ function vKalender(m) {
   </div></div>
   <h2>${dLang(kal.sel)}</h2>
   ${(() => { const d = schichtLeute().filter(b => !kal.filter || kal.filter === b).map(b => [b, schichtAm(b, kal.sel)]).filter(x => x[1]); return d.length ? `<div class="card" style="padding:0 16px;margin-bottom:12px">${d.map(([b, a]) => `<a class="dienst" href="#schicht/${b}" style="color:inherit"><span class="code" style="--c:${esc(a.c)}">${esc(a.k)}</span><div class="t">${esc(nameVon(b))}: ${esc(a.n)}<small>${a.von ? zeitText(a) + ' Uhr · ' : ''}${esc(schichtInfo(b).titel)}</small></div>${av(b, 28)}</a>`).join('')}</div>` : ''; })()}
+  <div class="row" style="margin:-4px 0 12px"><button class="sm" id="kics">📲 Alle Termine ins iPhone-Kalender</button></div>
   <div class="card" style="padding:0 16px">${selEv.length ? selEv.map(e => `<div class="evl" style="--c:${esc(evFarbe(e.t))}" data-id="${e.t.id || ''}" data-geb="${e.geb ? e.geb.id : ''}"><div class="zt">${e.t.zeit && !e.mehrtag ? e.t.zeit : 'ganz&shy;tägig'}</div><div class="t"><b>${esc(e.t.titel)}</b>${e.t.bisZeit ? `<small>bis ${e.t.bisZeit} Uhr</small>` : ''}${e.t.ort ? `<small>📍 ${esc(e.t.ort)}</small>` : ''}${e.t.notiz ? `<small>${esc(e.t.notiz)}</small>` : ''}${e.t.wdh && e.t.wdh !== 'nie' ? `<small>🔁 ${({ woche: 'jede Woche', '2wochen': 'alle 2 Wochen', monat: 'jeden Monat', jahr: 'jedes Jahr' })[e.t.wdh]}</small>` : ''}</div><span class="avs">${(e.t.wer || []).map(b => av(b, 28)).join('')}</span></div>`).join('') : `<div class="empty">Nichts eingetragen. <a href="#" id="kneu2">Termin hinzufügen</a></div>`}</div>`;
   const geh = n => { kal.mon += n; if (kal.mon < 0) { kal.mon = 11; kal.jahr--; } if (kal.mon > 11) { kal.mon = 0; kal.jahr++; } render(); };
   $('#kv').onclick = () => geh(-1); $('#kn').onclick = () => geh(1);
   $('#kh').onclick = () => { const d = new Date(); kal.jahr = d.getFullYear(); kal.mon = d.getMonth(); kal.sel = heute(); render(); };
   $('#kneu').onclick = () => terminForm({ datum: kal.sel });
+  $('#kics').onclick = () => icsLaden(D.termine.filter(t => !kal.filter || !t.wer || !t.wer.length || t.wer.includes(kal.filter)), 'Die Windys');
   const k2 = $('#kneu2'); if (k2) k2.onclick = e => { e.preventDefault(); terminForm({ datum: kal.sel }); };
   $$('[data-f]', m).forEach(c => c.onclick = () => { kal.filter = c.dataset.f; render(); });
   $$('.kg .d', m).forEach(d => { d.onclick = () => { kal.sel = d.dataset.d; render(); }; d.ondblclick = () => terminForm({ datum: d.dataset.d }); });
@@ -605,17 +621,20 @@ function terminForm(t) {
    <div class="f2"><label>Wiederholen<select id="twd">${[['nie', 'nie'], ['woche', 'jede Woche'], ['2wochen', 'alle 2 Wochen'], ['monat', 'jeden Monat'], ['jahr', 'jedes Jahr']].map(([k, v]) => `<option value="${k}" ${t.wdh === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
    <label>Erinnerung (Push)<select id="ter">${[[0, 'keine'], [15, '15 Minuten vorher'], [60, '1 Stunde vorher'], [180, '3 Stunden vorher'], [1440, '1 Tag vorher'], [2880, '2 Tage vorher'], [10080, '1 Woche vorher']].map(([k, v]) => `<option value="${k}" ${Number(t.erinnerung) === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
    <label>Notiz<textarea id="tn" placeholder="optional">${esc(t.notiz || '')}</textarea></label>
+   <label class="row nw" style="color:var(--ink)"><input type="checkbox" id="tvf" ${t.vorfreude ? 'checked' : ''}> ⏳ Countdown auf der Startseite zeigen (z. B. Urlaub)</label>
+   ${neu ? '' : '<button class="sm" id="tics" type="button">📲 In meinen iPhone-Kalender</button>'}
   </div><div class="acts">${neu ? '' : '<button class="rot links" id="tdel">Löschen</button>'}<button data-zu>Abbrechen</button><button class="pri" id="tok">Speichern</button></div>`, md => {
     const wer = wahlChips($('#tw', md), alle(), true, t.wer);
     $('#tok', md).onclick = () => {
       const titel = $('#tt', md).value.trim(), datum = $('#td', md).value;
       if (!titel || !datum) { toast('Bitte Titel und Datum angeben.'); return; }
-      Object.assign(t, { titel, datum, bisDatum: $('#tbd', md).value > datum ? $('#tbd', md).value : '', zeit: $('#tz', md).value, bisZeit: $('#tbz', md).value, ort: $('#to', md).value.trim(), wer: wer(), wdh: $('#twd', md).value, erinnerung: Number($('#ter', md).value), notiz: $('#tn', md).value.trim() });
+      Object.assign(t, { titel, datum, bisDatum: $('#tbd', md).value > datum ? $('#tbd', md).value : '', zeit: $('#tz', md).value, bisZeit: $('#tbz', md).value, ort: $('#to', md).value.trim(), wer: wer(), wdh: $('#twd', md).value, erinnerung: Number($('#ter', md).value), notiz: $('#tn', md).value.trim(), vorfreude: $('#tvf', md).checked });
       if (neu) t.von = ICH.benutzer;
       delete t.gesendet;
       zu(); speichern('termine', t); toast(neu ? 'Termin eingetragen' + (t.wer.filter(b => b !== ICH.benutzer).length || !t.wer.length ? ', die anderen bekommen Bescheid' : '') : 'Gespeichert');
     };
     const del = $('#tdel', md); if (del) del.onclick = () => { if (confirmBtn(del)) { zu(); entfernen('termine', t.id); } };
+    const ic = $('#tics', md); if (ic) ic.onclick = () => icsLaden([t], (t.titel || 'Termin'));
   });
 }
 // zweistufiges Löschen ohne Browser-Dialog: erster Tipp fragt, zweiter löscht
@@ -626,9 +645,10 @@ const ZFARBEN = { gelb: '#ffe066', blau: '#8fd3ff', gruen: '#8fe8a4', rosa: '#ff
 const REAKT = ['❤️', '👍', '😂', '😮', '🎉'];
 function vPinnwand(m) {
   const liste = [...D.pinnwand].sort((a, b) => (b.oben ? 1 : 0) - (a.oben ? 1 : 0) || (b.am || '').localeCompare(a.am || ''));
-  m.innerHTML = `<div class="titel"><h1>Pinnwand</h1><button class="pri sm" id="pneu">＋ Zettel</button></div>
+  m.innerHTML = `<div class="titel"><h1>Pinnwand</h1><div class="row"><button class="sm ic" id="uneu" aria-label="Umfrage" title="Umfrage">📊</button><button class="pri sm" id="pneu">＋ Zettel</button></div></div>
   <div class="pw">${liste.map((p, i) => zettel(p, i)).join('') || '<div class="empty">Noch keine Zettel. Schreib den ersten!</div>'}</div>`;
   $('#pneu').onclick = () => zettelForm({});
+  $('#uneu').onclick = () => umfrageForm({});
   zettelAktiv(m);
 }
 function zettel(p, i) {
@@ -638,7 +658,7 @@ function zettel(p, i) {
    ${p.oben ? '<span class="pin">📌</span>' : ''}
    ${darf ? `<div class="menu"><button data-pe aria-label="Bearbeiten">✏️</button></div>` : ''}
    <div class="kopf">${av(p.von, 28)}<b>${esc(nameVon(p.von))}</b><span>· ${vor(p.am)}</span></div>
-   ${p.text ? `<div class="txt">${verlinken(p.text)}</div>` : ''}
+   ${p.umfrage ? umfrageHtml(p) : p.text ? `<div class="txt">${verlinken(p.text)}</div>` : ''}
    ${p.bild ? `<img data-datei="${esc(p.bild)}" alt="Foto" data-gross>` : ''}
    <div class="rx">${REAKT.map(r => { const l = rx[r] || []; return `<button data-r="${r}" class="${l.includes(ICH.benutzer) ? 'on' : ''}" title="${esc(l.map(nameVon).join(', '))}">${r}${l.length ? ' ' + l.length : ''}</button>`; }).join('')}</div>
    ${(p.kommentare || []).length || true ? `<div class="kom">${(p.kommentare || []).map(k => `<div><b>${esc(nameVon(k.von))}:</b> ${esc(k.text)}</div>`).join('')}<form data-kf><input placeholder="Antworten …" enterkeyhint="send"></form></div>` : ''}
@@ -654,7 +674,15 @@ function zettelAktiv(m) {
       speichern('pinnwand', p);
     });
     const kf = $('[data-kf]', z); kf.onsubmit = e => { e.preventDefault(); const v = $('input', kf).value.trim(); if (!v) return; p.kommentare = p.kommentare || []; p.kommentare.push({ von: ICH.benutzer, text: v, am: new Date().toISOString() }); speichern('pinnwand', p); };
-    const pe = $('[data-pe]', z); if (pe) pe.onclick = () => zettelForm(p);
+    $$('[data-uo]', z).forEach(b => b.onclick = () => {
+      const k = 'u' + b.dataset.uo; p.reaktionen = p.reaktionen || {};
+      const schon = (p.reaktionen[k] || []).includes(ICH.benutzer);
+      if (!p.umfrage.mehrfach) Object.keys(p.reaktionen).filter(x => /^u\d+$/.test(x)).forEach(x => p.reaktionen[x] = (p.reaktionen[x] || []).filter(u => u !== ICH.benutzer));
+      const l = p.reaktionen[k] = p.reaktionen[k] || [];
+      if (schon) { const i = l.indexOf(ICH.benutzer); if (i >= 0) l.splice(i, 1); } else l.push(ICH.benutzer);
+      speichern('pinnwand', p);
+    });
+    const pe = $('[data-pe]', z); if (pe) pe.onclick = () => (p.umfrage ? umfrageForm(p) : zettelForm(p));
     const im = $('[data-gross]', z); if (im) im.onclick = () => { const b = document.createElement('div'); b.className = 'bild'; b.innerHTML = `<img src="${im.src}" alt="">`; b.onclick = () => b.remove(); document.body.append(b); };
   });
 }
@@ -860,14 +888,18 @@ function essenForm(tag, top) {
    <datalist id="egl">${top.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
    <label>Wer kocht?<div class="chips" id="ek" style="margin-top:6px"></div></label>
    <label>Notiz<input id="en2" value="${esc(e.notiz || '')}" placeholder="z. B. Lennox isst auswärts"></label>
-   <label>Zutaten auf die Einkaufsliste (mit Komma trennen)<input id="ez" placeholder="z. B. Hackfleisch, Spaghetti, Tomaten"></label>
+   <label>Zutaten (werden fürs nächste Mal gemerkt)<input id="ez" value="${esc(e.zutaten || rezeptZutaten(e.gericht))}" placeholder="z. B. Hackfleisch, Spaghetti, Tomaten"></label>
+   <label class="row nw" style="color:var(--ink)"><input type="checkbox" id="ezl" checked> 🛒 Zutaten auf die Einkaufsliste setzen</label>
   </div><div class="acts">${e.gericht ? '<button class="rot links" id="edel">Leeren</button>' : ''}<button data-zu>Abbrechen</button><button class="pri" id="eok">Speichern</button></div>`, md => {
     const koch = wahlChips($('#ek', md), alle(), false, e.koch);
+    $('#eg', md).onchange = () => { const z = rezeptZutaten($('#eg', md).value.trim()); if (z && !$('#ez', md).value.trim()) $('#ez', md).value = z; };
     $('#eok', md).onclick = () => {
-      Object.assign(e, { gericht: $('#eg', md).value.trim(), koch: koch()[0] || '', notiz: $('#en2', md).value.trim() });
-      const z = $('#ez', md).value.trim();
+      const z = $('#ez', md).value.trim(), vorher = e.zutatenGesetzt === z;
+      Object.assign(e, { gericht: $('#eg', md).value.trim(), koch: koch()[0] || '', notiz: $('#en2', md).value.trim(), zutaten: z });
+      const aufListe = z && $('#ezl', md).checked && !vorher;
+      if (aufListe) e.zutatenGesetzt = z;
       zu(); speichern('essen', e);
-      if (z) { einkaufNeu(z); toast('Zutaten stehen auf der Einkaufsliste'); }
+      if (aufListe) { const da = D.einkauf.filter(x => !x.erledigt).map(x => x.text.toLowerCase()); const neu = z.split(/[,;\n]/).map(x => x.trim()).filter(x => x && !da.includes(x.replace(/^\d+[.,]?\d*\s*\S*\s+/, '').toLowerCase())); if (neu.length) { einkaufNeu(neu.join(',')); toast(neu.length + ' Zutaten auf die Einkaufsliste gesetzt'); } else toast('Alle Zutaten stehen schon auf der Liste'); }
     };
     const del = $('#edel', md); if (del) del.onclick = () => { zu(); entfernen('essen', tag); };
   });
@@ -885,7 +917,7 @@ function vPerson(m, b) {
   const p = prof(b), selbst = b === ICH.benutzer, darf = selbst || istAdmin();
   const auf = D.aufgaben.filter(a => !a.erledigt && a.fuer === b);
   const t0 = heute(), ev = vorkommen(t0, plusTage(t0, 30)).filter(e => (e.t.wer || []).includes(b) && !e.geb);
-  const docs = D.dokumente.filter(d => d.besitzer === b).sort((a, c) => (c.am || '').localeCompare(a.am || ''));
+  const docs = D.dokumente.filter(d => d.besitzer === b && d.art !== 'kontakt').sort((a, c) => (c.am || '').localeCompare(a.am || ''));
   m.innerHTML = `<div class="hello">${av(b, 72)}<div><h1>${esc(p.name)}</h1><p>${p.geburtstag ? alter(p.geburtstag) + ' Jahre · Geburtstag am ' + dDe(p.geburtstag) : ''}</p></div></div>
   <div class="row" style="margin:-6px 0 16px">${!selbst ? `<button class="sm" id="pst">👋 Nachricht an ${esc(p.name)}</button>` : ''}${darf ? '<button class="sm" id="pbe">✏️ Profil bearbeiten</button>' : ''}</div>
   <div class="g2">
@@ -1070,7 +1102,7 @@ function diensteForm(b) {
 
 /* ============ Mehr, Ich ============ */
 function vMehr(m) {
-  const z = [['aufgaben', 'aufgaben', 'Aufgaben', '#34c759'], ['essen', 'essen', 'Essensplan', '#ff9500'], ...(schichtLeute().length ? [['schicht', 'schicht', 'Schichtpläne', '#5856d6']] : []), ['familie', 'familie', 'Familie', '#007aff'], ['person/' + ICH.benutzer, 'ich', 'Mein Bereich', '#ff2d55'], ['ich', 'einst', 'Einstellungen', '#8e8e93']];
+  const z = [['aufgaben', 'aufgaben', 'Aufgaben', '#34c759'], ['essen', 'essen', 'Essensplan', '#ff9500'], ...(schichtLeute().length ? [['schicht', 'schicht', 'Schichtpläne', '#5856d6']] : []), ['familie', 'familie', 'Familie', '#007aff'], ['kontakte', 'kontakte', 'Wichtige Nummern', '#34c759'], ['person/' + ICH.benutzer, 'ich', 'Mein Bereich', '#ff2d55'], ['ich', 'einst', 'Einstellungen', '#8e8e93']];
   m.innerHTML = `<div class="titel"><h1>Mehr</h1></div><div class="mehr">${z.map(([k, i, t, c]) => `<a href="#${k}"><span class="ico" style="--c:${c}">${ICON[i]}</span>${t}</a>`).join('')}</div>`;
 }
 function vIch(m) {
@@ -1159,6 +1191,82 @@ function demoApi(a, q) {
 
 /* ============ Start ============ */
 function themaSetzen() { const t = localStorage.getItem('fw_theme') || 'auto', d = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; document.documentElement.dataset.theme = d; const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = d === 'dark' ? '#000000' : '#f2f2f7'; }
+/* ============ Umfragen (Pinnwand) ============ */
+function umfrageHtml(p) {
+  const u = p.umfrage, rx = p.reaktionen || {}, st = u.optionen.map((_, i) => rx['u' + i] || []);
+  const ges = new Set(st.flat()).size, max = Math.max(1, ...st.map(l => l.length));
+  return `<div class="umf"><b class="fr">📊 ${esc(u.frage)}</b>${u.optionen.map((o, i) => `<button data-uo="${i}" class="${st[i].includes(ICH.benutzer) ? 'on' : ''}"><i style="--w:${Math.round(st[i].length / max * 100)}%"></i><span><span>${st[i].includes(ICH.benutzer) ? '✓ ' : ''}${esc(o)}</span><span class="avs">${st[i].map(b => av(b, 22)).join('')}</span></span></button>`).join('')}
+   <small class="mut">${ges} von ${alle().length} haben abgestimmt${u.mehrfach ? ' · mehrere Antworten möglich' : ''}</small></div>`;
+}
+function umfrageForm(p) {
+  const neu = !p.id; p = Object.assign({ farbe: 'blau', umfrage: { frage: '', optionen: ['', ''], mehrfach: false } }, p);
+  modal(neu ? '📊 Neue Umfrage' : '📊 Umfrage bearbeiten', `<div class="form">
+   <label>Frage<input id="uf" value="${esc(p.umfrage.frage)}" placeholder="z. B. Was essen wir am Sonntag?"></label>
+   <label>Antworten (eine pro Zeile)<textarea id="uo" placeholder="Pizza&#10;Grillen&#10;Raclette">${esc(p.umfrage.optionen.filter(Boolean).join('\n'))}</textarea></label>
+   <label class="row nw" style="color:var(--ink)"><input type="checkbox" id="um" ${p.umfrage.mehrfach ? 'checked' : ''}> Mehrere Antworten erlaubt</label>
+  </div><div class="acts">${neu ? '' : '<button class="rot links" id="udel">Löschen</button>'}<button data-zu>Abbrechen</button><button class="pri" id="uok">${neu ? 'Fragen' : 'Speichern'}</button></div>`, md => {
+    $('#uok', md).onclick = () => {
+      const frage = $('#uf', md).value.trim(), optionen = $('#uo', md).value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8);
+      if (!frage || optionen.length < 2) { toast('Bitte eine Frage und mindestens 2 Antworten.'); return; }
+      p.umfrage = { frage, optionen, mehrfach: $('#um', md).checked }; p.text = '📊 Umfrage: ' + frage;
+      if (neu) { p.von = ICH.benutzer; p.am = new Date().toISOString(); p.reaktionen = {}; p.kommentare = []; }
+      zu(); speichern('pinnwand', p); if (neu) toast('Umfrage angepinnt! Alle bekommen Bescheid.');
+    };
+    const del = $('#udel', md); if (del) del.onclick = () => { if (confirmBtn(del)) { zu(); entfernen('pinnwand', p.id); } };
+  });
+}
+/* ============ Rezepte: Zutaten merken ============ */
+function rezeptZutaten(g) { if (!g) return ''; const l = D.essen.filter(e => e.gericht && e.gericht.toLowerCase() === g.toLowerCase() && e.zutaten).sort((a, b) => b.id.localeCompare(a.id)); return l.length ? l[0].zutaten : ''; }
+/* ============ Kalender-Export (.ics) ============ */
+function icsLaden(liste, name) {
+  const z = s => String(s || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const d = s => s.replace(/-/g, ''), tz = s => s.replace(':', '') + '00';
+  const RR = { woche: 'FREQ=WEEKLY', '2wochen': 'FREQ=WEEKLY;INTERVAL=2', monat: 'FREQ=MONTHLY', jahr: 'FREQ=YEARLY' };
+  const st = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ev = liste.filter(t => t.datum).map(t => {
+    const bis = t.bisDatum || t.datum, l = ['BEGIN:VEVENT', 'UID:' + (t.id || uid()) + '@die-windys', 'DTSTAMP:' + st, 'SUMMARY:' + z(t.titel)];
+    if (t.zeit) { l.push('DTSTART;TZID=Europe/Berlin:' + d(t.datum) + 'T' + tz(t.zeit)); l.push('DTEND;TZID=Europe/Berlin:' + d(bis) + 'T' + tz(t.bisZeit || (String(Math.min(23, Number(t.zeit.slice(0, 2)) + 1)).padStart(2, '0') + t.zeit.slice(2)))); }
+    else { l.push('DTSTART;VALUE=DATE:' + d(t.datum)); l.push('DTEND;VALUE=DATE:' + d(plusTage(bis, 1))); }
+    if (t.ort) l.push('LOCATION:' + z(t.ort)); if (t.notiz) l.push('DESCRIPTION:' + z(t.notiz));
+    if (RR[t.wdh]) l.push('RRULE:' + RR[t.wdh]);
+    if (Number(t.erinnerung)) l.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + z(t.titel), 'TRIGGER:-PT' + Number(t.erinnerung) + 'M', 'END:VALARM');
+    l.push('END:VEVENT'); return l.join('\r\n');
+  });
+  if (!ev.length) { toast('Keine Termine zum Übernehmen.'); return; }
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Die Windys//DE', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Die Windys', ...ev, 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt); a.download = name.replace(/[^\wäöüÄÖÜß -]/g, '') + '.ics'; document.body.append(a); a.click(); a.remove();
+  toast('Kalender-Datei geöffnet. Am iPhone „Alle hinzufügen“ tippen.');
+}
+/* ============ Wichtige Nummern ============ */
+const KARTEN = [['🩺', 'Arzt'], ['🐶', 'Tierarzt'], ['🚨', 'Notfall'], ['🏥', 'Krankenhaus'], ['💊', 'Apotheke'], ['👵', 'Familie'], ['🔧', 'Handwerker'], ['🏫', 'Schule und Arbeit'], ['📇', 'Sonstiges']];
+function vKontakte(m) {
+  const l = D.dokumente.filter(d => d.art === 'kontakt');
+  const gr = KARTEN.map(([i, k]) => [i, k, l.filter(x => (x.kat || 'Sonstiges') === k).sort((a, b) => a.titel.localeCompare(b.titel))]).filter(g => g[2].length);
+  m.innerHTML = `<div class="titel"><h1>Wichtige Nummern</h1><button class="pri sm" id="kneu">＋ Kontakt</button></div>
+  <div class="card warn" style="margin-bottom:16px"><div class="kt"><span class="ic">🚑</span><div class="t"><b>Notruf 112</b><small>Feuerwehr und Rettungsdienst</small></div><a class="btn sm" href="tel:112">Anrufen</a></div><div class="kt"><span class="ic">👮</span><div class="t"><b>Polizei 110</b></div><a class="btn sm" href="tel:110">Anrufen</a></div><div class="kt"><span class="ic">🩺</span><div class="t"><b>Ärztlicher Bereitschaftsdienst 116 117</b><small>nachts und am Wochenende</small></div><a class="btn sm" href="tel:116117">Anrufen</a></div></div>
+  ${gr.map(([i, k, xs]) => `<h2>${i} ${esc(k)}</h2><div class="card" style="padding:0 16px">${xs.map(x => `<div class="kt" data-k="${x.id}"><span class="ic">${i}</span><div class="t"><b>${esc(x.titel)}</b>${x.notiz ? `<small>${esc(x.notiz)}</small>` : ''}${x.tel ? `<small>${esc(x.tel)}</small>` : ''}</div>${x.tel ? `<a class="btn sm" href="tel:${esc(x.tel.replace(/[^+\d]/g, ''))}" data-tel>Anrufen</a>` : ''}</div>`).join('')}</div>`).join('') || '<div class="empty">Noch keine Nummern. Zum Beispiel Hausarzt, Tierarzt für den Hund, Oma oder Schlüsseldienst.</div>'}`;
+  $('#kneu').onclick = () => kontaktForm({});
+  $$('[data-k]', m).forEach(e => e.onclick = ev => { if (ev.target.closest('[data-tel]')) return; kontaktForm(D.dokumente.find(x => x.id === e.dataset.k)); });
+}
+function kontaktForm(k) {
+  const neu = !k.id; k = Object.assign({ art: 'kontakt', kat: 'Arzt' }, k);
+  const darf = neu || k.besitzer === ICH.benutzer || istAdmin();
+  modal(neu ? '📇 Neuer Kontakt' : '📇 Kontakt', `<div class="form">
+   <label>Name<input id="kn1" value="${esc(k.titel || '')}" placeholder="z. B. Dr. Weber (Hausarzt)" ${darf ? '' : 'disabled'}></label>
+   <label>Telefon<input id="kn2" type="tel" value="${esc(k.tel || '')}" placeholder="z. B. 06321 12345" ${darf ? '' : 'disabled'}></label>
+   <label>Gruppe<select id="kn3" ${darf ? '' : 'disabled'}>${KARTEN.map(([i, n]) => `<option value="${n}" ${k.kat === n ? 'selected' : ''}>${i} ${n}</option>`).join('')}</select></label>
+   <label>Notiz<input id="kn4" value="${esc(k.notiz || '')}" placeholder="z. B. Adresse, Sprechzeiten" ${darf ? '' : 'disabled'}></label>
+   ${darf ? '' : `<p class="mut sm">Eingetragen von ${esc(nameVon(k.besitzer))}. Nur sie oder er kann es ändern.</p>`}
+  </div><div class="acts">${!neu && darf ? '<button class="rot links" id="kdel">Löschen</button>' : ''}<button data-zu>${darf ? 'Abbrechen' : 'Schließen'}</button>${darf ? '<button class="pri" id="kok">Speichern</button>' : ''}</div>`, md => {
+    const ok = $('#kok', md); if (ok) ok.onclick = () => {
+      const titel = $('#kn1', md).value.trim(); if (!titel) { toast('Bitte einen Namen eintragen.'); return; }
+      Object.assign(k, { titel, tel: $('#kn2', md).value.trim(), kat: $('#kn3', md).value, notiz: $('#kn4', md).value.trim(), privat: false, am: k.am || new Date().toISOString() });
+      if (neu) k.besitzer = ICH.benutzer;
+      zu(); speichern('dokumente', k);
+    };
+    const del = $('#kdel', md); if (del) del.onclick = () => { if (confirmBtn(del)) { zu(); entfernen('dokumente', k.id); } };
+  });
+}
 /* ============ Hell/Dunkel und Sprache ============ */
 function themaUmschalten() { const d = document.documentElement.dataset.theme === 'dark'; localStorage.setItem('fw_theme', d ? 'light' : 'dark'); themaSetzen(); render(); }
 const SPRACHE = () => localStorage.getItem('fw_lang') || 'de';
@@ -1189,7 +1297,7 @@ const PF = {
  'Neues Passwort (mind. 6 Zeichen)': 'Neies Passwort (mindeschtens 6 Zeiche)', 'Ändern': 'Ännere', 'Abmelden': 'Abmelde', 'Auf diesem Gerät abmelden.': 'Uff dem Gerät abmelde.', 'Essensplan': 'Esseplan',
  'Mein Bereich': 'Mei Eck', 'Einstellungen': 'Eistellunge', 'Speichern': 'Speichere', 'Löschen': 'Lösche', 'Abbrechen': 'Loss gut sei', 'Hinzufügen': 'Dezu due', 'Bearbeiten': 'Bearbeide', 'Fertig': 'Fertisch', 'Zurück': 'Zurick',
  'Schließen': 'Zumache', 'Gespeichert ✓': 'Gespeichert ✓', 'Termin': 'Termin', 'Titel': 'Titel', 'Datum': 'Datum', 'Uhrzeit': 'Uhrzeit', 'Ort': 'Ort', 'Wer?': 'Wer?', 'Notiz': 'Notiz', 'Erledigte entfernen': 'Erledischtes wegmache',
- 'Heute': 'Heit', 'Morgen': 'Morje', 'heute': 'heit', 'morgen': 'morje', 'Gestern': 'Geschdert', 'Ja': 'Ei jo', 'Nein': 'Nä', 'Neu anmelden': 'Neu aamelde'
+ 'Heute': 'Heit', 'Morgen': 'Morje', 'heute': 'heit', 'morgen': 'morje', 'Gestern': 'Geschdert', 'Ja': 'Ei jo', 'Nein': 'Nä', 'Neu anmelden': 'Neu aamelde', 'Wichtige Nummern': 'Wischtische Nummere', '＋ Kontakt': '＋ Kontakt', 'Anrufen': 'Aarufe', 'Fragen': 'Froche', 'Mehrere Antworten erlaubt': 'Mehrere Antworte erlaabt'
 };
 const PF_WORT = [['Guten Morgen', 'Gude Morje'], ['Guten Tag', 'Gude'], ['Guten Abend', 'Gun Owend'], ['Gute Nacht', 'Gut Nacht'], ['Montag', 'Mondaach'], ['Dienstag', 'Dienschdaach'], ['Donnerstag', 'Donnerschdaach'], ['Freitag', 'Freidaach'], ['Samstag', 'Samschdaach'], ['Sonntag', 'Sunndaach'],
  ['Frühdienst', 'Frühdienscht'], ['Spätdienst', 'Spätdienscht'], ['Nachtdienst', 'Nachtdienscht'], ['Heute', 'Heit'], ['Morgen', 'Morje'], ['heute', 'heit'], ['Tagen', 'Daache'], ['Tage', 'Daache'], ['Jahre', 'Johr'],
