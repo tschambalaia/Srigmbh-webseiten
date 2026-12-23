@@ -241,6 +241,9 @@ html[data-theme=dark] .kl button.l span{color:#ffe500}
 <body>
 <div id="app"></div>
 <script>
+window.onerror=function(m,u,l){var a=document.getElementById('app');if(a&&!a.innerHTML.trim()){a.innerHTML='<div style="padding:40px 20px;font:16px -apple-system,sans-serif;text-align:center"><h2>Die Windys</h2><p>Beim Laden ist ein Fehler aufgetreten.</p><p style="color:#8e8e93;font-size:13px">'+String(m).replace(/</g,'&lt;')+' (Zeile '+l+')</p><button onclick="localStorage.removeItem(\'fw_token\');localStorage.removeItem(\'fw_ich\');location.reload()" style="font:inherit;padding:12px 20px;border:0;border-radius:12px;background:#007aff;color:#fff">Neu anmelden</button></div>';}};
+</script>
+<script>
 'use strict';
 /* ============ Einstellungen ============ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxKc3_e21-PzZe52NbIPIRw8Y2n2KAuLXkoaKKEY4cn3KW88YVW4QYy0LbVrZNW-NRQeA/exec';            // Web-App-Adresse von Google Apps Script (endet auf /exec)
