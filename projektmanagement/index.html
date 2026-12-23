@@ -2841,6 +2841,19 @@ document.addEventListener('click',async e=>{
  if(t.dataset.open){const [k,id]=t.dataset.open.split(':');k==='bestellungen'?showOrder(id):k==='angebote'?showOffer(id):k==='rechnungen'?showInvoice(id):k==='lieferscheine'?showDelivery(id):k==='auftraege'?showAuftrag(id):k==='mitarbeiter'?showEmp(id):edit(k,id)}
 });
 
+// iPhone/iPad und Safari laden die App im Hintergrund oft neu. Dann soll sie dort weitermachen,
+// wo man war: zuletzt geöffneter Menüpunkt und die offene Detailansicht (für 4 Stunden gemerkt).
+const MERK='pm_zuletzt';
+function merk(o){try{const m=JSON.parse(localStorage.getItem(MERK)||'{}');localStorage.setItem(MERK,JSON.stringify({...m,...o,t:Date.now()}))}catch(_){}}
+function gemerkt(){try{const m=JSON.parse(localStorage.getItem(MERK)||'{}');return Date.now()-(m.t||0)<4*36e5?m:{}}catch(_){return {}}}
+let WIEDER=null;
+{const m=gemerkt();if(!location.hash&&m.h&&m.h!=='uebersicht')history.replaceState(null,'','#'+m.h);WIEDER=m.d||null}
+window.addEventListener('hashchange',()=>merk({h:location.hash.slice(1),d:null}));
+const merkW=(n,o)=>function(id,...r){const x=o.call(this,id,...r);merk({h:location.hash.slice(1),d:[n,id]});return x};
+showOffer=merkW('showOffer',showOffer);showOrder=merkW('showOrder',showOrder);showDelivery=merkW('showDelivery',showDelivery);showAuftrag=merkW('showAuftrag',showAuftrag);showInvoice=merkW('showInvoice',showInvoice);
+{const o=closeModal;closeModal=function(){merk({d:null});return o.apply(this,arguments)}}
+function wiederOeffnen(){if(!WIEDER)return;const [n,id]=WIEDER;WIEDER=null;const f={showOffer,showOrder,showDelivery,showAuftrag,showInvoice}[n];if(f&&!$('#modal').innerHTML)try{f(id)}catch(_){}}
+
 route();
 
 /* ---------- Verbindung zum Google-Server (Apps Script) ---------- */
@@ -2871,7 +2884,7 @@ async function laden(erst){
   ME={benutzer:r.benutzer,name:r.name,rolle:r.rolle};window.PM_USER=r.benutzer;if(window.OneSignalDeferred)OneSignalDeferred.push(async OS=>{try{await OS.login(r.benutzer)}catch(e){}});writable=r.rolle!=='lesen';
   ls.set('me',JSON.stringify(ME));
   $('#me').textContent=r.name+(r.rolle==='lesen'?' (nur lesen)':'');
-  st.hidden=true;refresh();
+  st.hidden=true;refresh();wiederOeffnen();
  }catch(e){if(erst){st.hidden=false;st.textContent='Keine Verbindung zum Server. Bitte später neu laden.'}}
  finally{laedt=false}
 }
