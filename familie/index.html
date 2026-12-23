@@ -12,8 +12,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Die Windys">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
 <style>
 /* ============ Design nach Apple (iOS) ============ */
 :root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--card2:#f2f2f7;--ink:#000;--mut:rgb(60 60 67/.6);--sep:rgb(60 60 67/.18);--line:rgb(60 60 67/.18);--fill:rgb(118 118 128/.12);--fill2:rgb(118 118 128/.08);--tint:#007aff;--brand:#007aff;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--yellow:#ffcc00;--indigo:#5856d6;--bar:rgb(249 249 249/.82);--sheet:#f2f2f7;--sh:0 1px 2px rgb(0 0 0/.04)}
@@ -226,6 +224,12 @@ html[data-theme=dark] .kl button.l span{color:#ffe500}
 @keyframes runter{from{transform:translate(-50%,-20px);opacity:0}}
 .bild{position:fixed;inset:0;background:rgb(0 0 0/.92);z-index:70;display:grid;place-items:center;padding:16px}.bild img{max-width:100%;max-height:100%;border-radius:12px}
 /* Anmeldung */
+.brand .logo img,.login .logo img{width:100%;height:100%;border-radius:inherit;display:block}
+.brand .logo:has(img),.login .logo:has(img){background:none}
+.hbtn{min-height:34px;width:34px;padding:0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:17px;flex:none}
+.lwahl{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.lwahl .seg{margin:0;background:var(--fill)}.lwahl .seg a{padding:5px 10px;font-size:13px;cursor:pointer}
+.seg a{cursor:pointer}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login .card{width:min(400px,100%);padding:28px 22px}
 .login .logo{width:84px;height:84px;border-radius:20px;font-size:44px;display:grid;place-items:center;margin:0 auto 14px;background:linear-gradient(180deg,#34aadc,#007aff);box-shadow:0 8px 24px rgb(0 122 255/.3)}
@@ -394,8 +398,9 @@ async function pushErlauben() {
 function abmelden() { TOKEN = ''; ICH = null; localStorage.removeItem('fw_token'); localStorage.removeItem('fw_ich'); try { OneSignal.logout(); } catch (e) {} render(); }
 function loginSeite() {
   $('#app').innerHTML = `${DEMO ? '<div class="demo">Vorschau mit Beispieldaten · nichts wird verschickt, alles bleibt auf diesem Gerät</div>' : ''}
+  <div class="lwahl">${sprachSeg()}<button class="hbtn" id="thl" aria-label="Hell oder dunkel">${document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙'}</button></div>
   <div class="login"><div class="card">
-   <div class="logo">🏠</div><h1>Die Windys</h1><p>Unsere Familienseite: Termine, Pinnwand, Einkauf und alles Wichtige an einem Ort.</p>
+   <div class="logo"><img src="icon-180.png?v=2" alt=""></div><h1>Die Windys</h1><p>Unsere Familienseite: Termine, Pinnwand, Einkauf und alles Wichtige an einem Ort.</p>
    <form class="form" id="lf">
     ${DEMO ? `<label>Wer bist du?<div class="chips" style="margin-top:8px" id="lwer">${demoFamilie.map(f => `<span class="chip" data-b="${f[0]}"><span class="av" style="--c:${f[3]}">${f[4]}</span>${f[1]}</span>`).join('')}</div></label><input type="hidden" id="lu">`
       : `<label>Benutzername<input id="lu" autocomplete="username" autocapitalize="none" placeholder="z. B. kim" required></label>`}
@@ -403,6 +408,7 @@ function loginSeite() {
     <button class="pri" id="lb">Anmelden</button>
     <div class="mut sm" id="lmsg" style="text-align:center"></div>
    </form></div></div>`;
+  $('#thl').onclick = themaUmschalten; sprachKnoepfe($('.lwahl'));
   if (DEMO) $$('#lwer .chip').forEach(c => c.onclick = () => { $$('#lwer .chip').forEach(x => x.classList.toggle('on', x === c)); $('#lu').value = c.dataset.b; });
   $('#lf').onsubmit = async e => {
     e.preventDefault();
@@ -433,12 +439,14 @@ function render() {
   const scrollY = window.scrollY, gleich = document.body.dataset.s === s + '/' + (arg || '');
   $('#app').innerHTML = `${DEMO ? '<div class="demo">Vorschau mit Beispieldaten · nichts wird verschickt</div>' : ''}
   <header><div class="hw">
-    <a class="brand" href="#start"><span class="logo">🏠</span>Die Windys</a>
+    <a class="brand" href="#start"><span class="logo"><img src="icon-180.png?v=2" alt=""></span>Die Windys</a>
     <nav class="top">${SEITEN.filter(([k]) => k !== 'schicht' || schichtLeute().length).map(([k, t]) => `<a href="#${k}" class="${navOn(k) ? 'on' : ''}">${ICON[k]}${t}${k === 'einkauf' && offenEinkauf ? ` <span class="mut">${offenEinkauf}</span>` : ''}</a>`).join('')}</nav>
-    <a class="me" href="#ich" style="margin-left:auto">${av(ICH.benutzer, 34)}<span>${esc(nameVon(ICH.benutzer))}</span></a>
+    <button class="hbtn" id="thb" style="margin-left:auto" aria-label="Hell oder dunkel">${document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙'}</button>
+    <a class="me" href="#ich">${av(ICH.benutzer, 34)}<span>${esc(nameVon(ICH.benutzer))}</span></a>
   </div></header>
   <main id="main"></main>
   <nav class="bot">${unten.map(([k, t]) => `<a href="#${k}" class="${navOn(k) || (k === 'mehr' && ['aufgaben', 'essen', 'familie', 'person', 'ich', 'mehr', 'schicht'].includes(s)) ? 'on' : ''}">${ICON[k]}${t}${k === 'einkauf' && offenEinkauf ? `<span class="badge">${offenEinkauf}</span>` : ''}${k === 'mehr' && meineAuf ? `<span class="badge">${meineAuf}</span>` : ''}</a>`).join('')}</nav>`;
+  $('#thb').onclick = themaUmschalten;
   const m = $('#main');
   ({ start: vStart, kalender: vKalender, pinnwand: vPinnwand, einkauf: vEinkauf, aufgaben: vAufgaben, essen: vEssen, familie: vFamilie, person: vPerson, schicht: vSchicht, ich: vIch, mehr: vMehr }[s] || vStart)(m, arg);
   bilderLaden(m);
@@ -1077,13 +1085,14 @@ function vIch(m) {
     <div style="margin-top:12px">${[['pinnwand', '📌 Neues auf der Pinnwand'], ['termine', '📅 Neue Termine und Erinnerungen'], ['aufgaben', '✅ Aufgaben für mich'], ['geburtstage', '🎂 Geburtstage'], ['stupser', '👋 Nachrichten von der Familie'], ['einkauf', '🛒 Jeder neue Eintrag auf der Einkaufsliste']].map(([k, t]) => `<label class="it" style="color:var(--ink);font-weight:500"><input type="checkbox" data-pu="${k}" ${e[k] ? 'checked' : ''}><span class="t">${t}</span></label>`).join('')}</div></div>
    ${istAdmin() ? `<div class="card"><h3>🛠️ Push für alle einrichten <span class="lock">nur Admin</span></h3>${PUSH_APP ? '<p class="sm mut" style="margin:0 0 10px">✅ Eingerichtet. Nur ausfüllen, um es zu ändern.</p>' : '<p class="sm mut" style="margin:0 0 10px">Bei onesignal.com unter <b>Settings → Keys &amp; IDs</b> kopieren und hier einfügen. Der Schlüssel wird nur im Google-Skript gespeichert.</p>'}
     <form class="form" id="osf"><label>App ID<input id="osa" autocapitalize="none" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><label>App API Key<input id="osk" type="password" autocomplete="off"></label><button class="pri">Speichern und Test-Push</button></form></div>` : ''}
-   <div class="card"><h3>🎨 Aussehen</h3><div class="row"><button class="sm" data-th="auto">Automatisch</button><button class="sm" data-th="light">Hell</button><button class="sm" data-th="dark">Dunkel</button><button class="sm" id="pbe2">✏️ Bild und Farbe</button></div></div>
+   <div class="card"><h3>🎨 Aussehen</h3><div class="seg">${[['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, t]) => `<a data-th="${k}" class="${(localStorage.getItem('fw_theme') || 'auto') === k ? 'on' : ''}">${t}</a>`).join('')}</div>
+    <h3 style="margin-top:6px">🗣️ Sprache</h3>${sprachSeg()}<button class="sm" id="pbe2">✏️ Bild und Farbe</button></div>
    <div class="card"><h3>🔑 Passwort ändern</h3><form class="form" id="pwf"><label>Bisheriges Passwort<input type="password" id="pa" autocomplete="current-password" required></label><label>Neues Passwort (mind. 6 Zeichen)<input type="password" id="pn" autocomplete="new-password" minlength="6" required></label><button class="pri">Ändern</button></form></div>
    <div class="card"><h3>👋 Abmelden</h3><p class="sm mut" style="margin:0 0 10px">Auf diesem Gerät abmelden.</p><button class="rot" id="ab">Abmelden</button></div>
   </div>`;
   const pon = $('#pon'); if (pon) pon.onclick = pushErlauben;
   $$('[data-pu]', m).forEach(c => c.onchange = () => { const p = Object.assign({}, prof(ICH.benutzer)); p.push = Object.assign({}, e, { [c.dataset.pu]: c.checked }); p.id = ICH.benutzer; speichern('profil', p); });
-  $$('[data-th]', m).forEach(b => b.onclick = () => { localStorage.setItem('fw_theme', b.dataset.th); themaSetzen(); });
+  $$('[data-th]', m).forEach(b => b.onclick = () => { localStorage.setItem('fw_theme', b.dataset.th); themaSetzen(); render(); }); sprachKnoepfe(m);
   $('#pbe2').onclick = () => profilForm(ICH.benutzer);
   $('#pwf').onsubmit = async ev => { ev.preventDefault(); try { const r = await api('passwort', { alt: $('#pa').value, neu: $('#pn').value }); TOKEN = r.token; localStorage.setItem('fw_token', TOKEN); toast('Passwort geändert ✓'); $('#pwf').reset(); } catch (er) { toast(er.message); } };
   $('#ab').onclick = abmelden;
@@ -1150,6 +1159,57 @@ function demoApi(a, q) {
 
 /* ============ Start ============ */
 function themaSetzen() { const t = localStorage.getItem('fw_theme') || 'auto', d = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; document.documentElement.dataset.theme = d; const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = d === 'dark' ? '#000000' : '#f2f2f7'; }
+/* ============ Hell/Dunkel und Sprache ============ */
+function themaUmschalten() { const d = document.documentElement.dataset.theme === 'dark'; localStorage.setItem('fw_theme', d ? 'light' : 'dark'); themaSetzen(); render(); }
+const SPRACHE = () => localStorage.getItem('fw_lang') || 'de';
+function sprachSeg() { return `<div class="seg">${[['de', 'Deutsch'], ['pf', 'Pfälzisch']].map(([k, t]) => `<a data-lang="${k}" class="${SPRACHE() === k ? 'on' : ''}">${t}</a>`).join('')}</div>`; }
+function sprachKnoepfe(el) { $$('[data-lang]', el).forEach(b => b.onclick = () => { localStorage.setItem('fw_lang', b.dataset.lang); render(); if (b.dataset.lang === 'pf') toast('Ei gude, jetzt werd Pälzisch geschwätzt!'); }); }
+// Pfälzisch: ganze Texte (ohne Emoji davor) werden ersetzt, Eingaben der Familie bleiben, wie sie sind.
+const PF = {
+ 'Start': 'Start', 'Kalender': 'Kalenner', 'Schichten': 'Schichte', 'Einkauf': 'Eikaaf', 'Aufgaben': 'Uffgawe', 'Essen': 'Esse', 'Familie': 'Familje', 'Mehr': 'Meh',
+ 'Unsere Familienseite: Termine, Pinnwand, Einkauf und alles Wichtige an einem Ort.': 'Unser Familjeseit: Termine, Pinnwand, Eikaaf un alles Wischtische uff äänem Fleck.',
+ 'Benutzername': 'Wie heeschte?', 'Passwort': 'Passwort', 'Anmelden': 'Aamelde', 'Wer bist du?': 'Wer bischt du?', 'z. B. kim': 'z. B. kim',
+ 'Benutzername oder Passwort stimmt nicht.': 'Name odder Passwort stimmt net.', 'Zu viele Versuche. Bitte 15 Minuten warten.': 'Zu oft browiert. Wart mol 15 Minude.', 'Bitte wähle aus, wer du bist.': 'Sag halt, wer du bischt.',
+ 'Bitte kümmern': 'Do muscht dich drum kümmere', 'Zu meinen Daten': 'Zu meine Date', 'Die nächsten Tage': 'Die nägschde Daache', 'Keine Termine in den nächsten 7 Tagen.': 'Die nägschde 7 Daache is nix los.',
+ '＋ Termin': '＋ Termin', 'Wer arbeitet?': 'Wer schafft?', 'Schichtpläne': 'Schichtpläne', 'Geburtstage': 'Geburtsdaache', 'Geburtstag': 'Geburtsdaach', 'Meine Aufgaben': 'Mei Uffgawe', 'Alle': 'All',
+ 'überfällig': 'iwwerfällisch', 'Nichts zu tun. 😎': 'Nix se due. 😎', 'Alles da!': 'Alles do!', 'Wochenplan': 'Wocheplan', 'Noch nichts geplant': 'Noch nix geplant', 'Pinnwand': 'Pinnwand',
+ 'Kurz Bescheid sagen': 'Mol schnell Bescheid gewwe', 'Schickt allen sofort eine Push-Nachricht.': 'Schickt alle glei e Push-Nochricht.', 'Essen ist fertig!': 'Esse is fertisch!', 'Bin gleich da': 'Bin glei do',
+ 'Bin zu Hause': 'Bin dehääm', 'Ruft mal an': 'Ruft mol aa', 'Gehe einkaufen, braucht wer was?': 'Geh eikaafe, braucht ääner ebbes?', 'Eigener Text': 'Eischener Text', 'Schnell was dazuschreiben …': 'Schnell ebbes dezu schreiwe …',
+ 'Frühdienst': 'Frühdienscht', 'Spätdienst': 'Spätdienscht', 'Nachtdienst': 'Nachtdienscht', 'Geteilter Dienst': 'Geteelter Dienscht', 'Urlaub': 'Urlaab', 'Krank': 'Krank', 'Frei': 'Frei', 'Leeren': 'Leer mache',
+ 'Dienst oben wählen und dann die Tage antippen, oder einen Tag direkt antippen.': 'Owwe de Dienscht aussuche un dann die Daache aadippe, odder glei ään Daach aadippe.',
+ 'Rhythmus eintragen': 'Rhythmus eitrache', 'Dienste bearbeiten': 'Dienschde bearbeide', 'Nächste 14 Tage': 'Die nägschde 14 Daache', '＋ Zettel': '＋ Zettel', 'Antworten …': 'Antworte …',
+ 'Liste': 'Lischt', 'Laden:': 'Lade:', 'egal': 'egal', 'Alles': 'Alles', 'Für Aldi': 'Fer de Aldi', 'Für Lidl': 'Fer de Lidl', 'Obst & Gemüse': 'Obscht & Gemies', 'Kühlregal': 'Kühlregal', 'Brot & Backwaren': 'Brot & Gebäck',
+ 'Vorrat': 'Vorrat', 'Getränke': 'Gedränke', 'Drogerie & Haushalt': 'Drogerie & Haushalt', 'Im Wagen': 'Im Waache', 'z. B. 2 Milch, Brot, Äpfel': 'z. B. 2 Milch, Brot, Äbbel',
+ '＋ Aufgabe': '＋ Uffgab', 'Meine': 'Mei', 'Wer will?': 'Wer will?', 'Erledigt': 'Erledischt', 'Diese Woche': 'Die Woch', 'Was gibt’s?': 'Was gebbt’s?', 'Lieblingsessen': 'Lieblingsesse',
+ 'Profil bearbeiten': 'Profil bearbeide', 'Steckbrief': 'Steckbrief', 'Kleidergröße': 'Klääderqröß', 'Schuhgröße': 'Schuhgröß', 'Wunschliste 🎁': 'Wunschlischt 🎁', 'Private Daten': 'Privat Sache', 'Anzeigen': 'Zeische',
+ 'Öffnen': 'Uffmache', 'Termine (30 Tage)': 'Termine (30 Daache)', 'Dokumente': 'Dokumente', '＋ Hochladen': '＋ Hochlade', 'Noch keine Dokumente. Zum Beispiel Impfpass, Zeugnisse oder Versichertenkarte als Foto.': 'Noch kä Dokumente. Zum Beispiel Impfpass, Zeugnisse odder Versichertekart als Foto.',
+ 'Als App aufs Handy': 'Als App uff’s Handy', 'Push-Nachrichten': 'Push-Nochrichte', 'Push einschalten': 'Push aamache', 'Neues auf der Pinnwand': 'Neies uff de Pinnwand', 'Neue Termine und Erinnerungen': 'Neie Termine un Erinnerunge',
+ 'Aufgaben für mich': 'Uffgawe fer misch', 'Nachrichten von der Familie': 'Nochrichte vun de Familje', 'Jeder neue Eintrag auf der Einkaufsliste': 'Jeder neie Eintrag uffm Eikaafszettel', 'Noch nicht eingeschaltet.': 'Noch net aagemacht.',
+ 'Aussehen': 'Aussehe', 'Automatisch': 'Automatisch', 'Hell': 'Hell', 'Dunkel': 'Dunkel', 'Sprache': 'Sprooch', 'Bild und Farbe': 'Bild un Farb', 'Passwort ändern': 'Passwort ännere', 'Bisheriges Passwort': 'Alt Passwort',
+ 'Neues Passwort (mind. 6 Zeichen)': 'Neies Passwort (mindeschtens 6 Zeiche)', 'Ändern': 'Ännere', 'Abmelden': 'Abmelde', 'Auf diesem Gerät abmelden.': 'Uff dem Gerät abmelde.', 'Essensplan': 'Esseplan',
+ 'Mein Bereich': 'Mei Eck', 'Einstellungen': 'Eistellunge', 'Speichern': 'Speichere', 'Löschen': 'Lösche', 'Abbrechen': 'Loss gut sei', 'Hinzufügen': 'Dezu due', 'Bearbeiten': 'Bearbeide', 'Fertig': 'Fertisch', 'Zurück': 'Zurick',
+ 'Schließen': 'Zumache', 'Gespeichert ✓': 'Gespeichert ✓', 'Termin': 'Termin', 'Titel': 'Titel', 'Datum': 'Datum', 'Uhrzeit': 'Uhrzeit', 'Ort': 'Ort', 'Wer?': 'Wer?', 'Notiz': 'Notiz', 'Erledigte entfernen': 'Erledischtes wegmache',
+ 'Heute': 'Heit', 'Morgen': 'Morje', 'heute': 'heit', 'morgen': 'morje', 'Gestern': 'Geschdert', 'Ja': 'Ei jo', 'Nein': 'Nä', 'Neu anmelden': 'Neu aamelde'
+};
+const PF_WORT = [['Guten Morgen', 'Gude Morje'], ['Guten Tag', 'Gude'], ['Guten Abend', 'Gun Owend'], ['Gute Nacht', 'Gut Nacht'], ['Montag', 'Mondaach'], ['Dienstag', 'Dienschdaach'], ['Donnerstag', 'Donnerschdaach'], ['Freitag', 'Freidaach'], ['Samstag', 'Samschdaach'], ['Sonntag', 'Sunndaach'],
+ ['Frühdienst', 'Frühdienscht'], ['Spätdienst', 'Spätdienscht'], ['Nachtdienst', 'Nachtdienscht'], ['Heute', 'Heit'], ['Morgen', 'Morje'], ['heute', 'heit'], ['Tagen', 'Daache'], ['Tage', 'Daache'], ['Jahre', 'Johr'],
+ ['wird', 'werd'], ['noch', 'noch'], ['offen', 'offe'], ['weitere', 'mehr'], ['und', 'un'], ['Uhr', 'Uhr'],
+ ['Angemeldet als', 'Aagemeld als'], ['läuft ab am', 'lääft ab am'], ['Nachricht an', 'Nochricht an'], ['Fleißigste im', 'Am fleißischschde im'], ['vor', 'vor']].map(([a, b]) => [new RegExp('(?<![\\p{L}])' + a + '(?![\\p{L}])', 'gu'), b]);
+const PF_WORT_OK = /^(Guten|Gute|Heute|Morgen|in \d|wird|noch|\d+ offen|und \d|Angemeldet|Personalausweis|Reisepass|Führerschein|Nachricht an|Fleißigste|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Frühdienst|Spätdienst|Nachtdienst|\d+ Jahre|\d+\.\d+\.,? )/;
+function pfSatz(t) {
+  const m = t.match(/^([^\p{L}]*)(.*?)(\s*)$/u); if (!m || !m[2]) return t;
+  const kern = m[2];
+  if (PF[kern] != null) return m[1] + PF[kern] + m[3];
+  if (PF_WORT_OK.test(kern) || /^[^\p{L}]*$/u.test(m[1]) && PF_WORT_OK.test(kern)) { let k = kern; PF_WORT.forEach(([r, b]) => k = k.replace(r, b)); return m[1] + k + m[3]; }
+  return t;
+}
+function pfKnoten(root) {
+  if (SPRACHE() !== 'pf') return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('script,style,textarea,.pin .tx,.it .t.nutzer,[contenteditable]')) continue; const neu = pfSatz(n.nodeValue); if (neu !== n.nodeValue) n.nodeValue = neu; }
+  if (root.querySelectorAll) root.querySelectorAll('[placeholder]').forEach(e => { const neu = pfSatz(e.placeholder); if (neu !== e.placeholder) e.placeholder = neu; });
+}
+new MutationObserver(ms => { if (SPRACHE() !== 'pf') return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) pfKnoten(n); else if (n.nodeType === 3 && n.parentElement) pfKnoten(n.parentElement); })); }).observe(document.body, { childList: true, subtree: true });
 themaSetzen(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themaSetzen);
 render();
 if (TOKEN) laden(true);
