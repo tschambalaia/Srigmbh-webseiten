@@ -75,6 +75,7 @@ main{max-width:1100px;margin:auto;padding:18px 18px 110px}
 .badge{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:12px;font-weight:600;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
 /* Avatare im Stil der Kontakte-App */
 .av{--c:#8e8e93;width:var(--s,36px);height:var(--s,36px);border-radius:50%;display:inline-grid;place-items:center;font-size:calc(var(--s,36px)*.5);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));flex:none;line-height:1}
+.av.foto{background:var(--fill);overflow:hidden}.av.foto img{width:100%;height:100%;object-fit:cover;display:block}
 .avs{display:inline-flex}.avs .av{margin-left:-7px;box-shadow:0 0 0 2px var(--card)}.avs .av:first-child{margin-left:0}
 /* Chips (Segmente) */
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -316,7 +317,7 @@ const DATEIEN = new Map();
 
 const prof = b => D.profil.find(p => p.id === b) || { benutzer: b, name: (MITGLIEDER.find(m => m.benutzer === b) || {}).name || b, farbe: '#7a8ca0', emoji: '🙂' };
 const nameVon = b => prof(b).name;
-const av = (b, s) => { const p = prof(b); return `<span class="av" style="--c:${esc(p.farbe || '#7a8ca0')}${s ? ';--s:' + s + 'px' : ''}" title="${esc(p.name)}">${esc(p.emoji || '🙂')}</span>`; };
+const av = (b, s) => { const p = prof(b); return `<span class="av${p.foto ? ' foto' : ''}" style="--c:${esc(p.farbe || '#7a8ca0')}${s ? ';--s:' + s + 'px' : ''}" title="${esc(p.name)}">${p.foto ? `<img data-datei="${esc(p.foto)}" alt="">` : esc(p.emoji || '🙂')}</span>`; };
 const alle = () => MITGLIEDER.map(m => m.benutzer);
 const istAdmin = () => ICH && ICH.rolle === 'admin';
 const alter = (geb, am) => { if (!geb) return null; const a = pd(geb), b = pd(am || heute()); let j = b.getFullYear() - a.getFullYear(); if (b.getMonth() < a.getMonth() || (b.getMonth() === a.getMonth() && b.getDate() < a.getDate())) j--; return j; };
@@ -372,8 +373,16 @@ async function hochladen(file, maxPx = 1600) {
 }
 async function dateiUrl(id) {
   if (DATEIEN.has(id)) return DATEIEN.get(id);
-  const r = await api('datei', { datei: id });
-  const u = 'data:' + r.typ + ';base64,' + r.daten; DATEIEN.set(id, u); return u;
+  const gem = localStorage.getItem('fw_b_' + id); if (gem) { DATEIEN.set(id, gem); return gem; }
+  if (!dateiUrl.laeuft) dateiUrl.laeuft = new Map();
+  if (dateiUrl.laeuft.has(id)) return dateiUrl.laeuft.get(id);
+  const pr = api('datei', { datei: id }).then(r => {
+    const u = 'data:' + r.typ + ';base64,' + r.daten; DATEIEN.set(id, u);
+    // kleine Profilbilder auf dem Gerät merken, damit sie sofort da sind
+    if (u.length < 120000 && D.profil.some(p => p.foto === id)) try { localStorage.setItem('fw_b_' + id, u); } catch (e) {}
+    return u;
+  }).finally(() => dateiUrl.laeuft.delete(id));
+  dateiUrl.laeuft.set(id, pr); return pr;
 }
 function bilderLaden(root = document) {
   $$('img[data-datei]', root).forEach(async im => { if (im.src) return; try { im.src = await dateiUrl(im.dataset.datei); } catch (e) { im.alt = 'Bild nicht verfügbar'; } });
@@ -461,7 +470,7 @@ function render() {
   $('#thb').onclick = themaUmschalten;
   const m = $('#main');
   ({ start: vStart, kalender: vKalender, pinnwand: vPinnwand, einkauf: vEinkauf, aufgaben: vAufgaben, essen: vEssen, familie: vFamilie, person: vPerson, schicht: vSchicht, ich: vIch, mehr: vMehr, kontakte: vKontakte }[s] || vStart)(m, arg);
-  bilderLaden(m);
+  bilderLaden(document);
   document.body.dataset.s = s + '/' + (arg || '');
   if (gleich) window.scrollTo(0, scrollY);
 }
@@ -964,15 +973,34 @@ const FARBEN = ['#36b8ff', '#ff7eb6', '#b48cff', '#4cd68a', '#ffb547', '#ff6b6b'
 function profilForm(b) {
   const p = Object.assign({}, prof(b));
   modal('✏️ Profil von ' + esc(p.name), `<div class="form">
-   <label>Bild<div class="chips" id="pem" style="margin-top:6px">${EMOJIS.map(e => `<span class="chip txt ${p.emoji === e ? 'on' : ''}" data-e="${e}" style="font-size:20px;padding:0 8px">${e}</span>`).join('')}</div></label>
+   <div class="row" style="align-items:center;gap:12px"><span id="pfv">${av(b, 64)}</span><label class="btn sm" style="color:var(--ink)">📷 Foto wählen<input type="file" accept="image/*" id="pfoto" hidden></label>${p.foto ? '<button class="sm ghost" id="pfweg" type="button">Foto entfernen</button>' : ''}<span id="pfst" class="mut sm"></span></div>
+   <label>Oder ein Emoji<div class="chips" id="pem" style="margin-top:6px">${EMOJIS.map(e => `<span class="chip txt ${p.emoji === e ? 'on' : ''}" data-e="${e}" style="font-size:20px;padding:0 8px">${e}</span>`).join('')}</div></label>
    <label>Farbe<div class="farben" id="pfb" style="margin-top:6px;flex-wrap:wrap">${FARBEN.map(c => `<span data-c="${c}" style="background:${c}" class="${p.farbe === c ? 'on' : ''}"></span>`).join('')}</div></label>
    ${PFELDER.map(f => feldHtml(f, p[f[0]], 'p_')).join('')}
    <label class="row nw" style="text-transform:none;color:var(--ink);font-size:17px"><input type="checkbox" id="p_sch" ${schichtInfo(b) ? 'checked' : ''}> Schichtplan nutzen</label>
   </div><div class="acts"><button data-zu>Abbrechen</button><button class="pri" id="prok">Speichern</button></div>`, md => {
+    bilderLaden(md);
+    $('#pfoto', md).onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      $('#pfst', md).innerHTML = '<span class="spin"></span> lädt hoch …'; $('#prok', md).disabled = true;
+      try { const r = await hochladen(await quadrat(f), 400); p.foto = r.datei; $('#pfv', md).innerHTML = `<span class="av foto" style="--s:64px"><img src="${DATEIEN.get(r.datei)}" alt=""></span>`; $('#pfst', md).textContent = 'Foto bereit, jetzt speichern.'; }
+      catch (er) { $('#pfst', md).textContent = er.message; }
+      $('#prok', md).disabled = false;
+    };
+    const fw = $('#pfweg', md); if (fw) fw.onclick = () => { p.foto = ''; fw.style.display = 'none'; $('#pfv', md).innerHTML = `<span class="av" style="--c:${esc(p.farbe)};--s:64px">${esc(p.emoji || '🙂')}</span>`; };
     $$('#pem .chip', md).forEach(c => c.onclick = () => { p.emoji = c.dataset.e; $$('#pem .chip', md).forEach(x => x.classList.toggle('on', x === c)); });
     $$('#pfb span', md).forEach(c => c.onclick = () => { p.farbe = c.dataset.c; $$('#pfb span', md).forEach(x => x.classList.toggle('on', x === c)); });
     $('#prok', md).onclick = () => { PFELDER.forEach(f => p[f[0]] = $('#p_' + f[0], md).value.trim()); p.schichtAn = $('#p_sch', md).checked; p.id = b; p.benutzer = b; zu(); speichern('profil', p); };
   });
+}
+// Foto quadratisch zuschneiden (bei Hochformat etwas weiter oben, wo meist das Gesicht ist)
+async function quadrat(file) {
+  try {
+    const bm = await createImageBitmap(file), k = Math.min(bm.width, bm.height), c = document.createElement('canvas'); c.width = c.height = Math.min(800, k);
+    const x = (bm.width - k) / 2, y = bm.height > bm.width ? (bm.height - k) * .2 : 0;
+    c.getContext('2d').drawImage(bm, x, y, k, k, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(bl => ok(new File([bl], 'profil.jpg', { type: 'image/jpeg' })), 'image/jpeg', .9));
+  } catch (e) { return file; }
 }
 function dokForm(b, file) {
   modal('📁 Dokument hochladen', `<div class="form"><label>Bezeichnung<input id="dt" value="${esc(file.name.replace(/\.\w+$/, ''))}"></label>
