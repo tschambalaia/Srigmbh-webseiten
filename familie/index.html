@@ -242,6 +242,11 @@ html[data-theme=dark] .kl button.l span{color:#ffe500}
 .kt{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--sep)}.kt:last-child{border:0}
 .kt .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-size:19px;flex:none}
 .kt .t{flex:1;min-width:0}.kt .t small{display:block;color:var(--mut);font-size:13px}
+.kh.ew{flex-wrap:nowrap}.kh.ew h1{flex:1 1 auto;flex-basis:auto;text-align:center;font-size:24px;margin:0}
+.gscroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.gscroll::-webkit-scrollbar{display:none}.gscroll .chip{flex:none;white-space:nowrap}
+.gr{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:.5px solid var(--sep);cursor:pointer}.gr:last-child{border:0}
+.gr .t{flex:1;min-width:0}.gr .t b{font-weight:500}.gr .t small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .gf{min-height:36px;width:36px;font-size:18px;background:none}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login .card{width:min(400px,100%);padding:28px 22px}
 .login .logo{width:84px;height:84px;border-radius:20px;font-size:44px;display:grid;place-items:center;margin:0 auto 14px;background:linear-gradient(180deg,#34aadc,#007aff);box-shadow:0 8px 24px rgb(0 122 255/.3)}
@@ -307,7 +312,7 @@ const ICON = {
 };
 
 /* ============ Neue Version automatisch laden ============ */
-const VERSION = '2026-12-24-1';
+const VERSION = '2026-12-24-2';
 async function updatePruefen() {
   try {
     const t = await (await fetch('./index.html?nc=' + Date.now(), { cache: 'no-store' })).text();
@@ -891,29 +896,33 @@ function aufForm(a) {
 }
 
 /* ============ Essensplan ============ */
-function vEssen(m) {
+function vEssen(m, tab) {
+  const seg = `<div class="seg"><a href="#essen" class="${tab !== 'gerichte' ? 'on' : ''}">Wochenplan</a><a href="#essen/gerichte" class="${tab === 'gerichte' ? 'on' : ''}">📖 Gerichte</a></div>`;
+  if (tab === 'gerichte') return vGerichte(m, seg);
   const mo = pd(heute()); mo.setDate(mo.getDate() - ((mo.getDay() + 6) % 7) + essWoche * 7);
   const tage = [...Array(7)].map((_, i) => plusTage(iso(mo), i));
   const lieblings = {}; D.essen.forEach(e => { if (e.gericht) lieblings[e.gericht] = (lieblings[e.gericht] || 0) + 1; });
   const top = Object.entries(lieblings).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
-  m.innerHTML = `<div class="kh"><button class="ic" id="ev" aria-label="Vorige Woche">‹</button><h1>${essWoche === 0 ? 'Diese Woche' : essWoche === 1 ? 'Nächste Woche' : essWoche === -1 ? 'Letzte Woche' : 'Woche ab ' + dDe(tage[0])}</h1><button class="ic" id="en" aria-label="Nächste Woche">›</button></div>
+  m.innerHTML = seg + `<div class="kh ew"><button class="ic" id="ev" aria-label="Vorige Woche">‹</button><h1>${essWoche === 0 ? 'Diese Woche' : essWoche === 1 ? 'Nächste Woche' : essWoche === -1 ? 'Letzte Woche' : 'Woche ab ' + dDe(tage[0])}</h1><button class="ic" id="en" aria-label="Nächste Woche">›</button></div>
   <div class="card" style="padding:0 16px"><div class="woche">${tage.map(s => { const e = D.essen.find(x => x.id === s) || {}; return `<div class="tag ${s === heute() ? 'heute' : ''}" data-t="${s}"><div class="wd">${WTL[pd(s).getDay()]}<small>${dDe(s)}</small></div><div class="gericht ${e.gericht ? '' : 'leer'}">${e.gericht ? esc(e.gericht) : 'Was gibt\u2019s?'}${e.notiz ? `<div class="mut sm">${esc(e.notiz)}</div>` : ''}</div>${e.koch ? av(e.koch, 32) : ''}</div>`; }).join('')}</div></div>
+  <div class="row" style="margin:12px 0"><a class="btn pri" href="#essen/gerichte">📖 Aus über 600 Gerichten wählen</a></div>
   ${top.length ? `<h2>❤️ Lieblingsessen</h2><div class="chips">${top.map(t => `<span class="chip txt">${esc(t)}</span>`).join('')}</div>` : ''}`;
   $('#ev').onclick = () => { essWoche--; render(); }; $('#en').onclick = () => { essWoche++; render(); };
   $$('.tag', m).forEach(t => t.onclick = () => essenForm(t.dataset.t, top));
 }
 function essenForm(tag, top) {
+  if (!window.GERICHTE) { gerichteLaden().then(() => essenForm(tag, top)); return; }
   const e = Object.assign({ id: tag }, D.essen.find(x => x.id === tag) || {});
   modal('🍝 ' + dLang(tag), `<div class="form">
    <label>Was gibt's?<input id="eg" value="${esc(e.gericht || '')}" placeholder="z. B. Spaghetti Bolognese" list="egl"></label>
-   <datalist id="egl">${top.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+   <datalist id="egl">${[...new Set([...top, ...(window.GERICHTE || []).flatMap(x => x[1].map(g => g[0]))])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
    <label>Wer kocht?<div class="chips" id="ek" style="margin-top:6px"></div></label>
    <label>Notiz<input id="en2" value="${esc(e.notiz || '')}" placeholder="z. B. Lennox isst auswärts"></label>
    <label>Zutaten (werden fürs nächste Mal gemerkt)<input id="ez" value="${esc(e.zutaten || rezeptZutaten(e.gericht))}" placeholder="z. B. Hackfleisch, Spaghetti, Tomaten"></label>
    <label class="row nw" style="color:var(--ink)"><input type="checkbox" id="ezl" checked> 🛒 Zutaten auf die Einkaufsliste setzen</label>
   </div><div class="acts">${e.gericht ? '<button class="rot links" id="edel">Leeren</button>' : ''}<button data-zu>Abbrechen</button><button class="pri" id="eok">Speichern</button></div>`, md => {
     const koch = wahlChips($('#ek', md), alle(), false, e.koch);
-    $('#eg', md).onchange = () => { const z = rezeptZutaten($('#eg', md).value.trim()); if (z && !$('#ez', md).value.trim()) $('#ez', md).value = z; };
+    $('#eg', md).onchange = () => { const z = rezeptZutaten($('#eg', md).value.trim()); if (z) $('#ez', md).value = z; };
     $('#eok', md).onclick = () => {
       const z = $('#ez', md).value.trim(), vorher = e.zutatenGesetzt === z;
       Object.assign(e, { gericht: $('#eg', md).value.trim(), koch: koch()[0] || '', notiz: $('#en2', md).value.trim(), zutaten: z });
@@ -1255,8 +1264,68 @@ function umfrageForm(p) {
     const del = $('#udel', md); if (del) del.onclick = () => { if (confirmBtn(del)) { zu(); entfernen('pinnwand', p.id); } };
   });
 }
+/* ============ Gerichte-Sammlung ============ */
+let gSuche = '', gKueche = '', gMerk = '', gNurFav = false;
+function gerichteLaden() {
+  if (window.GERICHTE) return Promise.resolve();
+  if (!gerichteLaden.p) gerichteLaden.p = new Promise((ok, err) => { const sc = document.createElement('script'); sc.src = 'gerichte.js?v=' + VERSION; sc.onload = ok; sc.onerror = () => { gerichteLaden.p = null; err(new Error('Gerichte konnten nicht geladen werden.')); }; document.head.append(sc); });
+  return gerichteLaden.p;
+}
+const favListe = () => (D.essen.find(e => e.id === 'favoriten') || {}).liste || [];
+function favUmschalten(n) { const f = Object.assign({ id: 'favoriten', liste: [] }, D.essen.find(e => e.id === 'favoriten') || {}); f.liste = f.liste.includes(n) ? f.liste.filter(x => x !== n) : [...f.liste, n]; speichern('essen', f); }
+function vGerichte(m, seg) {
+  if (!window.GERICHTE) { m.innerHTML = seg + '<div class="empty"><span class="spin"></span> Gerichte werden geladen …</div>'; gerichteLaden().then(() => { if (seite()[1] === 'gerichte') render(); }).catch(e => toast(e.message)); return; }
+  const fav = favListe(), q = gSuche.trim().toLowerCase();
+  const gesamt = GERICHTE.reduce((a, k) => a + k[1].length, 0);
+  const gruppen = GERICHTE.filter(k => !gKueche || k[0] === gKueche).map(([k, l]) => [k, l.filter(g => (!q || (g[0] + ' ' + g[1]).toLowerCase().includes(q)) && (!gMerk || g[2].split(' ').includes(gMerk)) && (!gNurFav || fav.includes(g[0])))]).filter(g => g[1].length);
+  const anzahl = gruppen.reduce((a, g) => a + g[1].length, 0);
+  const geplant = new Set(D.essen.filter(e => e.gericht && e.id >= heute()).map(e => e.gericht));
+  m.innerHTML = seg + `<div class="titel"><h1>Gerichte</h1><button class="sm" id="gzuf">🎲 Zufall</button></div>
+  <form class="addbar" id="gsf" style="margin-bottom:10px"><input id="gsu" type="search" placeholder="Suchen, z. B. Lachs oder Nudeln" value="${esc(gSuche)}" enterkeyhint="search"></form>
+  <div class="chips gscroll"><span class="chip txt ${!gKueche ? 'on' : ''}" data-gk="">Alle Küchen</span>${GERICHTE.map(([k, l]) => `<span class="chip txt ${gKueche === k ? 'on' : ''}" data-gk="${esc(k)}">${esc(k)} <span class="mut">${l.length}</span></span>`).join('')}</div>
+  <div class="chips gscroll" style="margin:8px 0 14px"><span class="chip txt ${gNurFav ? 'on' : ''}" id="gfav">❤️ Favoriten${fav.length ? ' ' + fav.length : ''}</span>${GERICHT_MERKMALE.map(([k, t]) => `<span class="chip txt ${gMerk === k ? 'on' : ''}" data-gm="${k}">${t}</span>`).join('')}</div>
+  <p class="mut sm" style="margin:0 0 10px">${anzahl === gesamt ? gesamt + ' Gerichte' : anzahl + ' von ' + gesamt + ' Gerichten'} · antippen und Tag wählen</p>
+  ${gruppen.map(([k, l]) => `<h2>${esc(k)}</h2><div class="card" style="padding:0 16px">${l.map(g => `<div class="gr" data-g="${esc(g[0])}"><div class="t"><b>${esc(g[0])}</b><small>${esc(g[1])}</small></div>${geplant.has(g[0]) ? '<span class="mut sm">📅</span>' : ''}<button class="ghost ic gf ${fav.includes(g[0]) ? 'on' : ''}" data-gf="${esc(g[0])}" aria-label="Favorit">${fav.includes(g[0]) ? '❤️' : '🤍'}</button></div>`).join('')}</div>`).join('') || '<div class="empty">Nichts gefunden. Probier ein anderes Wort.</div>'}`;
+  const su = $('#gsu');
+  su.oninput = () => { clearTimeout(vGerichte.t); vGerichte.t = setTimeout(() => { gSuche = su.value; const pos = su.selectionStart; render(); const n = $('#gsu'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 250); };
+  $('#gsf').onsubmit = e => { e.preventDefault(); su.blur(); };
+  $$('[data-gk]', m).forEach(c => c.onclick = () => { gKueche = c.dataset.gk; render(); scrollTo(0, 0); });
+  $$('[data-gm]', m).forEach(c => c.onclick = () => { gMerk = gMerk === c.dataset.gm ? '' : c.dataset.gm; render(); });
+  $('#gfav').onclick = () => { gNurFav = !gNurFav; render(); };
+  $$('[data-gf]', m).forEach(b => b.onclick = e => { e.stopPropagation(); favUmschalten(b.dataset.gf); });
+  const finde = n => GERICHTE.flatMap(k => k[1]).find(g => g[0] === n);
+  $$('[data-g]', m).forEach(r => r.onclick = () => gerichtWaehlen(finde(r.dataset.g)));
+  $('#gzuf').onclick = () => { const l = gruppen.flatMap(g => g[1]); if (l.length) gerichtWaehlen(l[Math.floor(Math.random() * l.length)], true); };
+}
+function gerichtWaehlen(g, zufall) {
+  const tage = [...Array(14)].map((_, i) => plusTage(heute(), i));
+  let tag = tage.find(t => !(D.essen.find(e => e.id === t) || {}).gericht) || tage[0];
+  modal((zufall ? '🎲 ' : '🍽️ ') + esc(g[0]), `<div class="form">
+   <label>An welchem Tag?<div class="chips" id="gwt" style="margin-top:6px">${tage.map(t => { const e = D.essen.find(x => x.id === t) || {}; return `<span class="chip txt ${t === tag ? 'on' : ''}" data-t="${t}" title="${esc(e.gericht || '')}">${relTag(t)}${tageBis(t) > 1 && tageBis(t) < 7 ? ' ' + dDe(t) : ''}${e.gericht ? ' 🍽️' : ''}</span>`; }).join('')}</div></label>
+   <div id="gwbel" class="mut sm"></div>
+   <label>Wer kocht?<div class="chips" id="gwk" style="margin-top:6px"></div></label>
+   <label>Zutaten<input id="gwz" value="${esc(rezeptZutaten(g[0]) || g[1])}"></label>
+   <label class="row nw" style="color:var(--ink)"><input type="checkbox" id="gwl" checked> 🛒 Zutaten auf die Einkaufsliste setzen</label>
+  </div><div class="acts">${zufall ? '<button id="gwn">🎲 Anderes</button>' : ''}<button data-zu>Abbrechen</button><button class="pri" id="gwok">Eintragen</button></div>`, md => {
+    const koch = wahlChips($('#gwk', md), alle(), false, '');
+    const bel = () => { const e = D.essen.find(x => x.id === tag) || {}; $('#gwbel', md).textContent = e.gericht ? 'Da steht schon: ' + e.gericht + '. Wird ersetzt.' : ''; };
+    bel();
+    $$('#gwt .chip', md).forEach(c => c.onclick = () => { tag = c.dataset.t; $$('#gwt .chip', md).forEach(x => x.classList.toggle('on', x === c)); bel(); });
+    const nb = $('#gwn', md); if (nb) nb.onclick = () => { zu(); $('#gzuf') && $('#gzuf').click(); };
+    $('#gwok', md).onclick = () => {
+      const e = Object.assign({ id: tag }, D.essen.find(x => x.id === tag) || {}), z = $('#gwz', md).value.trim();
+      Object.assign(e, { gericht: g[0], koch: koch()[0] || e.koch || '', zutaten: z });
+      const aufListe = z && $('#gwl', md).checked;
+      if (aufListe) e.zutatenGesetzt = z;
+      zu(); speichern('essen', e);
+      let msg = g[0] + ' steht am ' + relTag(tag) + (tageBis(tag) > 1 ? ', ' + dDe(tag) : '') + ' auf dem Plan';
+      if (aufListe) { const da = D.einkauf.filter(x => !x.erledigt).map(x => x.text.toLowerCase()); const neu = z.split(/[,;\n]/).map(x => x.trim()).filter(x => x && !da.includes(x.toLowerCase())); if (neu.length) { einkaufNeu(neu.join(',')); msg += ', ' + neu.length + ' Zutaten sind auf der Einkaufsliste'; } }
+      toast(msg + ' ✓', 3500);
+    };
+  });
+}
 /* ============ Rezepte: Zutaten merken ============ */
-function rezeptZutaten(g) { if (!g) return ''; const l = D.essen.filter(e => e.gericht && e.gericht.toLowerCase() === g.toLowerCase() && e.zutaten).sort((a, b) => b.id.localeCompare(a.id)); return l.length ? l[0].zutaten : ''; }
+function rezeptZutaten(g) { if (!g) return ''; const l = D.essen.filter(e => e.gericht && e.gericht.toLowerCase() === g.toLowerCase() && e.zutaten).sort((a, b) => b.id.localeCompare(a.id)); if (l.length) return l[0].zutaten; const k = (window.GERICHTE || []).flatMap(x => x[1]).find(x => x[0].toLowerCase() === g.toLowerCase()); return k ? k[1] : ''; }
 /* ============ Kalender-Export (.ics) ============ */
 function icsLaden(liste, name) {
   const z = s => String(s || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
@@ -1337,7 +1406,7 @@ const PF = {
  'Neues Passwort (mind. 6 Zeichen)': 'Neies Passwort (mindeschtens 6 Zeiche)', 'Ändern': 'Ännere', 'Abmelden': 'Abmelde', 'Auf diesem Gerät abmelden.': 'Uff dem Gerät abmelde.', 'Essensplan': 'Esseplan',
  'Mein Bereich': 'Mei Eck', 'Einstellungen': 'Eistellunge', 'Speichern': 'Speichere', 'Löschen': 'Lösche', 'Abbrechen': 'Loss gut sei', 'Hinzufügen': 'Dezu due', 'Bearbeiten': 'Bearbeide', 'Fertig': 'Fertisch', 'Zurück': 'Zurick',
  'Schließen': 'Zumache', 'Gespeichert ✓': 'Gespeichert ✓', 'Termin': 'Termin', 'Titel': 'Titel', 'Datum': 'Datum', 'Uhrzeit': 'Uhrzeit', 'Ort': 'Ort', 'Wer?': 'Wer?', 'Notiz': 'Notiz', 'Erledigte entfernen': 'Erledischtes wegmache',
- 'Heute': 'Heit', 'Morgen': 'Morje', 'heute': 'heit', 'morgen': 'morje', 'Gestern': 'Geschdert', 'Ja': 'Ei jo', 'Nein': 'Nä', 'Neu anmelden': 'Neu aamelde', 'Wichtige Nummern': 'Wischtische Nummere', '＋ Kontakt': '＋ Kontakt', 'Anrufen': 'Aarufe', 'Fragen': 'Froche', 'Mehrere Antworten erlaubt': 'Mehrere Antworte erlaabt'
+ 'Heute': 'Heit', 'Morgen': 'Morje', 'heute': 'heit', 'morgen': 'morje', 'Gestern': 'Geschdert', 'Ja': 'Ei jo', 'Nein': 'Nä', 'Neu anmelden': 'Neu aamelde', 'Wichtige Nummern': 'Wischtische Nummere', 'Gerichte': 'Gerichte', 'Wochenplan': 'Wocheplan', 'Zufall': 'Zufall', 'Eintragen': 'Eitrache', 'An welchem Tag?': 'An welle Daach?', 'Wer kocht?': 'Wer kocht?', 'Alle Küchen': 'All Kische', 'Favoriten': 'Lieblinge', '＋ Kontakt': '＋ Kontakt', 'Anrufen': 'Aarufe', 'Fragen': 'Froche', 'Mehrere Antworten erlaubt': 'Mehrere Antworte erlaabt'
 };
 const PF_WORT = [['Guten Morgen', 'Gude Morje'], ['Guten Tag', 'Gude'], ['Guten Abend', 'Gun Owend'], ['Gute Nacht', 'Gut Nacht'], ['Montag', 'Mondaach'], ['Dienstag', 'Dienschdaach'], ['Donnerstag', 'Donnerschdaach'], ['Freitag', 'Freidaach'], ['Samstag', 'Samschdaach'], ['Sonntag', 'Sunndaach'],
  ['Frühdienst', 'Frühdienscht'], ['Spätdienst', 'Spätdienscht'], ['Nachtdienst', 'Nachtdienscht'], ['Heute', 'Heit'], ['Morgen', 'Morje'], ['heute', 'heit'], ['Tagen', 'Daache'], ['Tage', 'Daache'], ['Jahre', 'Johr'],
