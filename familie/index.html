@@ -306,6 +306,18 @@ const ICON = {
   plus: SV('<path d="M12 5v14M5 12h14"/>')
 };
 
+/* ============ Neue Version automatisch laden ============ */
+const VERSION = '2026-12-24-1';
+async function updatePruefen() {
+  try {
+    const t = await (await fetch('./index.html?nc=' + Date.now(), { cache: 'no-store' })).text();
+    const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
+    if (v && v !== VERSION && !document.querySelector('.ov') && !(document.activeElement && document.activeElement.matches('input,textarea'))) location.reload();
+  } catch (e) {}
+}
+setTimeout(updatePruefen, 1500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') updatePruefen(); });
+setInterval(updatePruefen, 10 * 60 * 1000);
 /* ============ Zustand ============ */
 let TOKEN = localStorage.getItem('fw_token') || '';
 let ICH = JSON.parse(localStorage.getItem('fw_ich') || 'null');
