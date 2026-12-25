@@ -249,7 +249,7 @@ html[data-theme=dark] .kl button.l span{color:#ffe500}
 .gr{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:.5px solid var(--sep);cursor:pointer}.gr:last-child{border:0}
 .gr .t{flex:1;min-width:0}.gr .t b{font-weight:500}.gr .t small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gr .gf{min-height:36px;width:36px;font-size:18px;background:none}
-.mt{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;flex:none}.mt svg{width:18px;height:18px}.mfest{cursor:default}.mheld{margin-top:14px}.mheld small{color:var(--mut);font-size:15px}.mheld .row{margin-top:8px;gap:6px}.mheld b{font-size:21px;margin-left:6px}.mhin{display:flex;gap:12px;align-items:center;margin-bottom:16px;color:var(--ink);text-decoration:none}.mhin small{display:block;color:var(--mut);font-size:14px}
+.mt{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;flex:none}.mt svg{width:18px;height:18px}.mfest{cursor:default}.mheld{margin-top:14px}.mstart{margin-bottom:16px}.mstart .when{width:80px;flex:none}.mstart a.li{color:inherit;text-decoration:none}.mheld small{color:var(--mut);font-size:15px}.mheld .row{margin-top:8px;gap:6px}.mheld b{font-size:21px;margin-left:6px}.mhin{display:flex;gap:12px;align-items:center;margin-bottom:16px;color:var(--ink);text-decoration:none}.mhin small{display:block;color:var(--mut);font-size:14px}
 .evl .zt{min-width:74px}.md .acts button{padding:0 13px}@media(min-width:821px){.hw{max-width:1240px}nav.top a{padding:7px 8px}}
 .btn{text-transform:none}.btn.pri{background:var(--tint);color:#fff;font-weight:600}.btn.sm{min-height:34px;padding:0 12px;font-size:15px;border-radius:17px}
 label.row,label.it{text-transform:none;letter-spacing:-.01em;font-size:16px;line-height:1.35}
@@ -347,7 +347,7 @@ const ICON = {
 };
 
 /* ============ Neue Version automatisch laden ============ */
-const VERSION = '2026-12-25-2';
+const VERSION = '2026-12-25-3';
 const darfStoeren = () => !document.querySelector('.ov,.bild,#gver') && !(document.activeElement && document.activeElement.matches('input,textarea,select'));
 async function updatePruefen() {
   try {
@@ -742,7 +742,8 @@ const evFarbe = t => t.farbe || (t.wer && t.wer.length === 1 ? prof(t.wer[0]).fa
 function vStart(m) {
   const h = new Date().getHours(), ich = prof(ICH.benutzer);
   const gruss = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 14 ? 'Mahlzeit' : h < 18 ? 'Hallo' : 'Guten Abend';
-  const t0 = heute(), ev = vorkommen(t0, plusTage(t0, 6));
+  const t0 = heute(), ev = vorkommen(t0, plusTage(t0, 6)).filter((e, i, a) => !e.muell && !(e.mehrtag && a.findIndex(x => x.t.id === e.t.id) < i)); // Müll hat eine eigene Karte, mehrtägige Termine nur einmal
+  const muell = muellTage(new Date().getHours() < 9 ? t0 : plusTage(t0, 1), '9999').slice(0, 4);
   const gebs = D.profil.filter(p => p.geburtstag).map(p => ({ p, n: naechsterGeb(p.geburtstag) })).sort((a, b) => a.n.localeCompare(b.n));
   const meine = D.aufgaben.filter(a => !a.erledigt && a.fuer === ICH.benutzer).sort((a, b) => (a.bis || '9').localeCompare(b.bis || '9'));
   const offen = D.einkauf.filter(x => !x.erledigt);
@@ -762,9 +763,10 @@ function vStart(m) {
    <a href="#aufgaben" style="--c:${meine.some(a => a.bis && a.bis < t0) ? '#ff3b30' : '#007aff'}"><i>${ICON.aufgaben}</i><small>Meine Aufgaben</small><b>${meine.length ? meine.length + ' offen' : 'Nichts zu tun'}</b></a>
    ${schichtInfo(ICH.benutzer) ? (d => `<a href="#schicht/${ICH.benutzer}" style="--c:#5856d6"><i>${ICON.schicht}</i><small>Mein Dienst heute</small><b>${d ? esc(d.n) + (d.von ? ' ab ' + esc(d.von) : '') : 'Nichts eingetragen'}</b></a>`)(schichtAm(ICH.benutzer, t0)) : `<a href="#pinnwand" style="--c:#af52de"><i>${ICON.pinnwand}</i><small>Pinnwand</small><b>${D.pinnwand.length} Zettel</b></a>`}
   </div>
+  ${muell.length ? `<div class="card mstart"><h3>🗑️ Müllabfuhr <a href="#muell">Alle</a></h3>${muell.map(([t, a]) => `<a class="li" href="#muell"><div class="when">${tageBis(t) < 2 ? relTag(t) : tagKurz(t)}</div><div class="t">${muellText(a, t)}<small>${tageBis(t) === 0 ? 'heute früh' : tageBis(t) === 1 ? 'heute Abend rausstellen' : 'in ' + tageBis(t) + ' Tagen'}</small></div><span class="row nw" style="gap:4px">${muellPunkte(a)}</span></a>`).join('')}</div>` : ''}
   <div class="g2">
    <div class="card"><h3>📅 Die nächsten Tage <a href="#kalender">Kalender</a></h3>
-    ${ev.length ? ev.slice(0, 7).map(e => `<div class="li" data-ev="${e.t.id || ''}" data-tag="${e.tag}" ${e.muell ? 'data-muell="1"' : ''} style="cursor:pointer"><div class="when">${relTag(e.tag)}${e.t.zeit && !e.mehrtag ? '<br>' + e.t.zeit : ''}</div><div class="t">${esc(e.t.titel)}${e.t.ort ? `<small>📍 ${esc(e.t.ort)}</small>` : ''}</div><span class="avs">${(e.t.wer || []).slice(0, 4).map(b => av(b, 26)).join('')}</span></div>`).join('') : '<div class="empty">Keine Termine in den nächsten 7 Tagen.</div>'}
+    ${ev.length ? ev.slice(0, 7).map(e => `<div class="li" data-ev="${e.t.id || ''}" data-tag="${e.tag}" ${e.muell ? 'data-muell="1"' : ''} style="cursor:pointer"><div class="when">${relTag(e.tag)}${e.t.zeit && !e.mehrtag ? '<br>' + e.t.zeit : ''}</div><div class="t">${esc(e.t.titel)}${e.mehrtag ? `<small>bis ${tagKurz(e.t.wdh && e.t.wdh !== 'nie' ? plusTage(e.start, tageBis(e.t.bisDatum) - tageBis(e.t.datum)) : e.t.bisDatum)}</small>` : ''}${e.t.ort ? `<small>📍 ${esc(e.t.ort)}</small>` : ''}</div><span class="avs">${(e.t.wer || []).slice(0, 4).map(b => av(b, 26)).join('')}</span></div>`).join('') : '<div class="empty">Keine Termine in den nächsten 7 Tagen.</div>'}
     <div class="row" style="margin-top:10px"><button class="sm" id="neuT">＋ Termin</button></div></div>
    ${schichtLeute().length ? `<div class="card"><h3>Wer arbeitet? <a href="#schicht">Schichtpläne</a></h3>${schichtLeute().map(b => { const a = schichtAm(b, t0), m2 = schichtAm(b, plusTage(t0, 1)); return `<a class="dienst" href="#schicht/${b}" style="color:inherit">${av(b, 36)}<div class="t"><b style="font-weight:600">${esc(nameVon(b))}</b> <span class="mut sm">${esc(schichtInfo(b).titel)}</span><small>Heute: ${a ? esc(a.n) + (a.von ? ' ' + zeitText(a) : '') : '–'} · Morgen: ${m2 ? esc(m2.n) + (m2.von ? ' ' + zeitText(m2) : '') : '–'}</small></div>${a ? `<span class="code" style="--c:${esc(a.c)}">${esc(a.k)}</span>` : ''}</a>`; }).join('')}</div>` : ''}
    <div class="card"><h3>✅ Meine Aufgaben <a href="#aufgaben">Alle</a></h3>
