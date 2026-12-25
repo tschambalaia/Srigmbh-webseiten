@@ -3521,6 +3521,47 @@ document.addEventListener('click',async e=>{
 
 // iPhone/iPad und Safari laden die App im Hintergrund oft neu. Dann soll sie dort weitermachen,
 // wo man war: zuletzt geöffneter Menüpunkt und die offene Detailansicht (für 4 Stunden gemerkt).
+/* ---------- Schnellmenü: lange auf eine Zeile drücken (oder Rechtsklick) ---------- */
+// Das Menü nutzt die Knöpfe der Detailansicht. So gelten dieselben Regeln (z. B. festgeschriebene Rechnungen nicht löschbar).
+const LP_ZEIG={lieferscheine:showDelivery,rechnungen:showInvoice,bestellungen:showOrder,auftraege:showAuftrag};
+const LP_KNOEPFE={lieferscheine:['lpr','lse','lre','led','lcp','ldel'],rechnungen:['ipr','isend','ipaid','imahn','ifs','ied','icp','isto','idel'],
+ bestellungen:['ols','olsm','ore','oab','sth','oe','#loesch'],auftraege:['bpr','bse','bls','bre','bed','bcp','bdel']};
+const LP_LOESCH={ldel:1,idel:1,bdel:1,'#loesch':1};
+(()=>{const st=document.createElement('style');st.textContent=`tr[data-open^="lieferscheine:"],tr[data-open^="rechnungen:"],tr[data-open^="bestellungen:"],tr[data-open^="auftraege:"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#modal.lpst{visibility:hidden}
+.lpov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.lpsh{background:var(--bg);color:var(--ink);width:min(520px,100%);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25);max-height:85vh;overflow:auto}
+@media(min-width:700px){.lpov{align-items:center}.lpsh{border-radius:18px}}
+.lpsh h3{margin:2px 6px 10px;font-size:17px}.lpsh small{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:2px}
+.lpsh button{display:block;width:100%;text-align:left;margin:0 0 6px;min-height:48px;font-size:17px}
+.lpsh button.lpdel{color:var(--redink)!important}.lpsh button.lpdel.sure{background:var(--redink)!important;color:#fff!important}`;document.head.append(st)})();
+function lpSchliessen(alles){document.querySelector('.lpov')?.remove();$('#modal').classList.remove('lpst');if(alles)closeModal()}
+function lpMenue(kind,id){const zeig=LP_ZEIG[kind],rec=by(kind,id);if(!zeig||!rec)return;
+ zeig(id);const M=$('#modal');M.classList.add('lpst');
+ const items=LP_KNOEPFE[kind].map(k=>{if(k==='#loesch')return writable?{k,t:'Auftrag löschen'}:null;const b=M.querySelector('#'+k);return b&&!b.disabled&&b.offsetParent!==null?{k,t:b.textContent.replace(/^[→📦\s]+/u,'').trim()}:null}).filter(Boolean);
+ const titel=kind==='lieferscheine'?'Lieferschein':kind==='rechnungen'?'Rechnung':kind==='auftraege'?'Auftragsbestätigung':'Auftrag';
+ const ov=document.createElement('div');ov.className='lpov';
+ ov.innerHTML=`<div class="lpsh" role="menu"><h3>${titel} ${esc(rec.nr||'Entwurf')}<small>${esc([rec.titel,by('kunden',rec.kunde)?.name].filter(Boolean).join(' · '))}</small></h3>
+ <button data-lp="ansehen">Ansehen</button>${items.map(x=>`<button data-lp="${esc(x.k)}"${LP_LOESCH[x.k]?' class="lpdel"':''}>${esc(x.t)}</button>`).join('')}<button data-lp="abbr">Abbrechen</button></div>`;
+ document.body.append(ov);
+ ov.addEventListener('click',async e=>{if(e.target===ov){lpSchliessen(true);return}const b=e.target.closest('[data-lp]');if(!b)return;const k=b.dataset.lp;
+  if(k==='abbr'){lpSchliessen(true);return}
+  if(k==='ansehen'){lpSchliessen(false);return}
+  if(LP_LOESCH[k]&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Wirklich löschen? Nochmal tippen';return}
+  lpSchliessen(false);
+  if(k==='#loesch'){edit('bestellungen',id);const d=$('#del');if(d){d.click();d.click()}return}
+  const kn=$('#modal #'+k);if(!kn)return;kn.click();if(LP_LOESCH[k]){const k2=$('#modal #'+k);if(k2)k2.click()}});
+}
+(()=>{let tm=null,x0=0,y0=0,unterdr=0,feuer=false;const sel='tr[data-open]';
+ const ziel=e=>{const r=e.target.closest(sel);if(!r||r.closest('.lpov'))return null;const [k,id]=r.dataset.open.split(':');return LP_ZEIG[k]?{k,id}:null};
+ document.addEventListener('touchstart',e=>{const z=ziel(e);if(!z||e.touches.length>1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;clearTimeout(tm);
+  feuer=false;tm=setTimeout(()=>{tm=null;feuer=true;unterdr=Date.now()+60000;try{navigator.vibrate?.(15)}catch(_){}lpMenue(z.k,z.id)},550)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(tm&&(Math.abs(e.touches[0].clientX-x0)>10||Math.abs(e.touches[0].clientY-y0)>10)){clearTimeout(tm);tm=null}},{passive:true});
+ ['touchend','touchcancel'].forEach(t=>document.addEventListener(t,e=>{clearTimeout(tm);tm=null;if(feuer){feuer=false;unterdr=Date.now()+400;if(e.cancelable)e.preventDefault()}},{passive:false}));
+ document.addEventListener('click',e=>{if(Date.now()<unterdr){unterdr=0;e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener('contextmenu',e=>{const z=ziel(e);if(!z)return;e.preventDefault();if(document.querySelector('.lpov'))return;lpMenue(z.k,z.id)});
+})();
+
 const MERK='pm_zuletzt';
 function merk(o){try{const m=JSON.parse(localStorage.getItem(MERK)||'{}');localStorage.setItem(MERK,JSON.stringify({...m,...o,t:Date.now()}))}catch(_){}}
 function gemerkt(){try{const m=JSON.parse(localStorage.getItem(MERK)||'{}');return Date.now()-(m.t||0)<4*36e5?m:{}}catch(_){return {}}}
