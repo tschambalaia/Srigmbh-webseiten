@@ -1429,7 +1429,22 @@ function ezRechnen(e){const a=ezMin(e.von),b=ezMin(e.bis);if(a==null||b==null)re
 const ezSumme=l=>r2((l||[]).reduce((s2,e)=>s2+ezRechnen(e).ges,0));
 // Stunden eines Lieferscheins: aus den Arbeitszeiten, sonst aus Positionen in Stunden
 const lsStd=l=>(l.einsaetze||[]).length?ezSumme(l.einsaetze):r2((l.pos||[]).filter(p=>/^std/i.test(String(p.einh||''))).reduce((s2,p)=>s2+(+p.menge||0),0));
-function auftragStd(bid,ohne){const b=by('bestellungen',bid);const ls=S.lieferscheine.filter(l=>l.bestellung===bid&&l.id!==ohne);const ver=r2(ls.reduce((s2,l)=>s2+lsStd(l),0));const v=+b?.budget||0;return {vorgabe:v,verbraucht:ver,rest:r2(v-ver),anzahl:ls.length}}
+// Grundpositionen des Auftrags (volle Mengen)
+function auftragPos(b){const c=calc(b),an=by('angebote',b.angebot);let pos;const v=+b.budget||0;
+ if(b.pos?.length)pos=b.pos.map(p=>({text:p.text,beschr:'',menge:+p.menge||0,einh:p.einheit||'',preis:+p.preis||''}));
+ else if(an?.pos?.length)pos=an.pos.map(p=>({...p}));
+ else if(b.art==='stunden'){pos=stdPos(b,c,b.titel||'Leistung','');if(v&&pos.length===1)pos[0].menge=v}
+ else pos=[{text:b.titel||'Leistung',beschr:'',menge:1,einh:'pauschal',preis:+b.pauschale||''}];
+ // Stundenvorgabe schlägt vor, wenn genau eine Stunden-Position da ist
+ const sp=pos.filter(p=>/^std/i.test(String(p.einh||'')));if(v&&sp.length===1)sp[0].menge=v;
+ return pos}
+// Was ist nach den bisherigen Lieferscheinen noch offen? Abgleich je Position über Bezeichnung und Einheit, Stunden gesamt
+function auftragRest(b,ohne){const ls=S.lieferscheine.filter(l=>l.bestellung===b.id&&l.id!==ohne);const pos=auftragPos(b);
+ const key=p=>String(p.text||'').trim().toLowerCase()+'|'+String(p.einh||'').trim().toLowerCase(),isStd=p=>/^std/i.test(String(p.einh||''));
+ const einStd=pos.filter(isStd).length===1;const gel=new Map();let gStd=0;
+ ls.forEach(l=>{const lp=l.pos||[];if(einStd)gStd+=lsStd(l);lp.forEach(x=>{if(einStd&&isStd(x))return;gel.set(key(x),r2((gel.get(key(x))||0)+(+x.menge||0)))})});
+ return pos.map(p=>{const g=einStd&&isStd(p)?r2(gStd):(gel.get(key(p))||0);const voll=+p.menge||0;return {...p,voll,geliefert:g,menge:r2(Math.max(0,voll-g))}})}
+function auftragStd(bid,ohne){const b=by('bestellungen',bid);const ls=S.lieferscheine.filter(l=>l.bestellung===bid&&l.id!==ohne);const ver=r2(ls.reduce((s2,l)=>s2+lsStd(l),0));const v=+b?.budget||r2((b?.pos||[]).filter(p=>/^(std|stunde)/i.test(String(p.einheit||p.einh||''))).reduce((s2,p)=>s2+(+p.menge||0),0));return {vorgabe:v,verbraucht:ver,rest:r2(v-ver),anzahl:ls.length}}
 const ezName=n=>esc(String(n||'').trim());
 function ezTabelle(l,intern){const E=l.einsaetze||[];if(!E.length)return '';
  return `<table class="stack ptab"><thead><tr><th>Datum</th><th class="n">Mitarbeiter</th><th>von – bis</th><th class="n">Pause je MA</th><th class="n">Std. je MA</th><th class="n">Stunden</th>${intern?'<th>Namen (intern)</th>':''}</tr></thead><tbody>${E.map(e=>{const r=ezRechnen(e);return `<tr><td>${fdate(e.datum)}</td><td class="n">${num(e.anz)}</td><td>${esc(e.von||'')} – ${esc(e.bis||'')}</td><td class="n">${r.pause?'0,5 Std.':'–'}</td><td class="n">${num(r.je)}</td><td class="n">${num(r.ges)}</td>${intern?`<td>${ezName(e.namen)}</td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="5">Gesamt</td><td class="n"><strong>${num(ezSumme(E))} Std.</strong></td>${intern?'<td></td>':''}</tr></tfoot></table>`}
@@ -1454,6 +1469,7 @@ function showOrder(id){
  ${b.mitErinnerung||(b.erinnerungen||[]).length?`<h2>Erinnerungen</h2>
  <div id="erin">${erinList(b)}</div>`:''}
  <div class="acts" style="margin:14px 0 20px"><button class="pri" id="oe">Bearbeiten</button>${writable?(S.auftraege.some(x=>x.bestellung===b.id)?'<button id="oab">Auftragsbestätigung ansehen</button>':'<button id="oab">Auftragsbestätigung schreiben</button>')+'<button class="pri" id="olsm">📦 Lieferschein per Mail senden</button><button id="ols">Lieferschein nur schreiben</button><button id="ore">Rechnung schreiben</button>':''}</div>
+ ${S.lieferscheine.some(l=>l.bestellung===id)?(()=>{const r=auftragRest(b).filter(p=>p.voll);return r.length?`<h2>Noch zu liefern</h2><table class="stack ptab"><thead><tr><th>Position</th><th class="n">Auftrag</th><th class="n">geliefert</th><th class="n">offen</th></tr></thead><tbody>${r.map(p=>`<tr><td>${esc(p.text)}</td><td class="n">${num(p.voll)} ${esc(p.einh)}</td><td class="n">${num(p.geliefert)} ${esc(p.einh)}</td><td class="n"${p.voll-p.geliefert<0?' style="color:var(--redink,#d33)"':''}><strong>${num(r2(p.voll-p.geliefert))} ${esc(p.einh)}</strong></td></tr>`).join('')}</tbody></table>`:''})():''}
  ${S.lieferscheine.some(l=>l.bestellung===id)?`<h2>Lieferscheine</h2>${S.lieferscheine.filter(l=>l.bestellung===id).sort((x,y)=>String(y.ldatum).localeCompare(x.ldatum)).map(l=>`<div class="row" data-lsv="${esc(l.id)}"><div><strong>${esc(l.nr||'Entwurf')}</strong><small>${fdate(l.ldatum)}${l.titel?' · '+esc(l.titel):''}</small></div><div class="n">${lsSigPill(l)}</div></div>`).join('')}`:''}
  ${S.rechnungen.some(r=>r.bestellung===id)?`<h2>Rechnungen</h2>${S.rechnungen.filter(r=>r.bestellung===id).map(r=>`<div class="row" data-inv="${esc(r.id)}"><div><strong>${esc(r.nr||'Entwurf')}</strong><small>${fdate(r.datum)}${r.titel?' · '+esc(r.titel):''}</small></div><div class="n">${pill('rechnungen',r.status,r)}<small>${eur(r.betrag)}</small></div></div>`).join('')}`:''}
  <h2>Dokumente</h2>
@@ -2291,12 +2307,9 @@ function lsZuRechnung(id){
  $('#lgo').onclick=()=>go([...document.querySelectorAll('#modal .team input:checked')].map(x=>x.value));
 }
 function neuerLieferschein(b){
- const c=calc(b),an=by('angebote',b.angebot);
- let pos;
- if(b.pos?.length)pos=b.pos.map(p=>({text:p.text,beschr:'',menge:+p.menge||0,einh:p.einheit||'',preis:+p.preis||''}));
- else if(an?.pos?.length)pos=an.pos.map(p=>({...p}));
- else if(b.art==='stunden')pos=stdPos(b,c,b.titel||'Leistung','');
- else pos=[{text:b.titel||'Leistung',beschr:'',menge:b.art==='stunden'?r2(c.offStd||c.std):1,einh:b.art==='stunden'?'Std':'pauschal',preis:b.art==='stunden'?(+b.satz||''):(+b.pauschale||'')}];
+ const rest=auftragRest(b);let pos=rest.filter(p=>p.menge>0);
+ if(!pos.length){pos=rest;if(S.lieferscheine.some(l=>l.bestellung===b.id))toast('Alle Mengen dieses Auftrags stehen schon auf Lieferscheinen.')}
+ pos=pos.map(({voll,geliefert,...p})=>p);
  docEditor(null,{kunde:b.kunde,titel:b.titel,bestellung:b.id,ref:b.nr||'',ldatum:today(),pos,einsaetze:[{datum:today(),anz:(b.team||[]).length||1,von:'',bis:'',namen:(b.team||[]).map(mname).filter(x=>x!=='–').join(', ')}]},'LS');
 }
 /* ---------- Aufträge (Auftragsbestätigungen) ---------- */
