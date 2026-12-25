@@ -12,6 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Die Windys">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
 /* ============ Design nach Apple (iOS) ============ */
 :root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--card2:#f2f2f7;--ink:#000;--mut:rgb(60 60 67/.6);--sep:rgb(60 60 67/.18);--line:rgb(60 60 67/.18);--fill:rgb(118 118 128/.12);--fill2:rgb(118 118 128/.08);--tint:#007aff;--brand:#007aff;--green:#34c759;--orange:#ff9500;--red:#ff3b30;--yellow:#ffcc00;--indigo:#5856d6;--bar:rgb(249 249 249/.82);--sheet:#f2f2f7;--sh:0 1px 2px rgb(0 0 0/.04)}
@@ -247,6 +249,28 @@ html[data-theme=dark] .kl button.l span{color:#ffe500}
 .gr{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:.5px solid var(--sep);cursor:pointer}.gr:last-child{border:0}
 .gr .t{flex:1;min-width:0}.gr .t b{font-weight:500}.gr .t small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gr .gf{min-height:36px;width:36px;font-size:18px;background:none}
+.evl .zt{min-width:74px}.md .acts button{padding:0 13px}@media(min-width:821px){.hw{max-width:1240px}nav.top a{padding:7px 8px}}
+.btn{text-transform:none}.btn.pri{background:var(--tint);color:#fff;font-weight:600}.btn.sm{min-height:34px;padding:0 12px;font-size:15px;border-radius:17px}
+label.row,label.it{text-transform:none;letter-spacing:-.01em;font-size:16px;line-height:1.35}
+.me .av{display:inline-grid!important}.hw{gap:10px}.hw .brand{margin-right:auto}.hbtn svg.i{width:19px;height:19px}
+.stat{font-size:12px;font-weight:600;color:var(--mut);background:var(--fill);border-radius:12px;padding:4px 10px;white-space:nowrap}.stat.off{color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)}
+.card,.mehr{border-radius:18px}.card h3{font-size:18px}.hello h1{font-size:28px;text-wrap:balance}
+.kach{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}
+.kach a{background:var(--card);border-radius:18px;padding:13px 14px;color:var(--ink);box-shadow:var(--sh);display:grid;align-content:start;transition:transform .15s}
+.kach a:active,.pk:active{transform:scale(.97)}
+.kach i{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;margin-bottom:10px}.kach i svg.i{width:20px;height:20px;stroke-width:2}
+.kach small{color:var(--mut);font-size:13px}.kach b{font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kh button.ic{min-height:36px;min-width:36px;width:36px;border-radius:50%;font-size:22px;line-height:1}.kh button.ic svg.i{width:20px;height:20px}.kh button.ic:not(.pri){padding-bottom:3px}
+@media(max-width:640px){.kh{flex-wrap:nowrap}.kh h1{flex:1 1 0;font-size:clamp(20px,6.2vw,26px);white-space:nowrap}
+ .fam{grid-template-columns:1fr 1fr;gap:12px}.pk{padding:16px 8px}.pk .av{--s:64px!important}.pk b{font-size:17px}.pk small{font-size:13px}}
+.kat.jetzt{color:var(--red);font-weight:600}
+.toast{display:flex;align-items:center;gap:12px;width:max-content}.toast .zur{min-height:30px;padding:0 4px;background:none;color:var(--tint);font-size:15px;font-weight:600}
+.gmehr{display:block;padding:13px 0;text-align:center;font-weight:500;cursor:pointer;font-size:15px}
+.sz{display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--ink);border-bottom:.5px solid var(--sep)}.sz:last-child{border:0}.sz .ic{font-size:20px;width:26px;text-align:center;flex:none}.sz .t{flex:1}.sz b{font-weight:500;font-size:16px;overflow-wrap:anywhere}.sz small{display:block;color:var(--mut);font-size:13px}.md .card,.md .kl{box-shadow:none}html[data-theme=dark] .md .card{background:var(--card2)}
+.it.done .t{text-decoration:line-through;transition:color .2s}
+.zieh{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:50%;transform:translate(-50%,-50px);opacity:0;z-index:40;background:var(--card);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;box-shadow:0 4px 16px rgb(0 0 0/.18);pointer-events:none}.zieh.laeuft{transition:transform .2s;transform:translate(-50%,64px)!important;opacity:1!important}
+main.neu{animation:rein .2s ease-out}@keyframes rein{from{opacity:0;translate:0 8px}}
+@media (prefers-reduced-motion:reduce){main.neu{animation:none}}
 .login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login .card{width:min(400px,100%);padding:28px 22px}
 .login .logo{width:84px;height:84px;border-radius:20px;font-size:44px;display:grid;place-items:center;margin:0 auto 14px;background:linear-gradient(180deg,#34aadc,#007aff);box-shadow:0 8px 24px rgb(0 122 255/.3)}
@@ -284,9 +308,15 @@ const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WTL = ['Sonntag', 'Montag
 const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const dDe = s => { if (!s) return ''; const d = pd(s); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 const dLang = s => { const d = pd(s); return WTL[d.getDay()] + ', ' + d.getDate() + '. ' + MON[d.getMonth()]; };
+const tagText = s => { const t = tageBis(s); return (t >= 0 && t < 7 ? relTag(s) : WTL[pd(s).getDay()]) + ', ' + dDe(s); };
 const relTag = s => { const t = tageBis(s); return t === 0 ? 'Heute' : t === 1 ? 'Morgen' : t === -1 ? 'Gestern' : t > 1 && t < 7 ? WTL[pd(s).getDay()] : dDe(s); };
 const vor = isoZeit => { const m = Math.round((Date.now() - new Date(isoZeit)) / 6e4); if (m < 1) return 'gerade eben'; if (m < 60) return 'vor ' + m + ' Min.'; const h = Math.round(m / 60); if (h < 24) return 'vor ' + h + ' Std.'; const t = Math.round(h / 24); return t === 1 ? 'gestern' : 'vor ' + t + ' Tagen'; };
-function toast(t, ms = 2600) { $$('.toast').forEach(x => x.remove()); const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), ms); }
+function toast(t, ms = 2600, zurueck) {
+  $$('.toast').forEach(x => x.remove());
+  const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t;
+  if (zurueck) { const b = document.createElement('button'); b.className = 'zur'; b.textContent = 'Rückgängig'; b.onclick = () => { e.remove(); zurueck(); }; e.append(b); }
+  document.body.append(e); setTimeout(() => e.remove(), ms);
+}
 function konfetti() {
   const k = document.createElement('div'); k.className = 'konf';
   const f = ['#ffd166', '#36b8ff', '#ff7eb6', '#4cd68a', '#b48cff', '#ffb547'];
@@ -296,6 +326,9 @@ function konfetti() {
 
 const SV = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  suche: SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  mond: SV('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+  sonne: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>'),
   kontakte: SV('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
   start: SV('<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z"/>'),
   kalender: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
@@ -312,29 +345,36 @@ const ICON = {
 };
 
 /* ============ Neue Version automatisch laden ============ */
-const VERSION = '2026-12-24-2';
+const VERSION = '2026-12-25-1';
+const darfStoeren = () => !document.querySelector('.ov,.bild,#gver') && !(document.activeElement && document.activeElement.matches('input,textarea,select'));
 async function updatePruefen() {
   try {
-    const t = await (await fetch('./index.html?nc=' + Date.now(), { cache: 'no-store' })).text();
-    const v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
-    if (v && v !== VERSION && !document.querySelector('.ov') && !(document.activeElement && document.activeElement.matches('input,textarea'))) location.reload();
+    const r = await fetch('./index.html', { cache: 'no-cache' }); if (!r.ok) return;
+    const t = await r.text(), v = (t.match(/const VERSION = '([^']+)'/) || [])[1];
+    // je Version höchstens einmal neu laden, damit nie eine Schleife entsteht
+    if (!v || v === VERSION || !darfStoeren() || sessionStorage.getItem('fw_upd') === v) return;
+    sessionStorage.setItem('fw_upd', v);
+    if (window.caches) await (await caches.open('windys-app')).put('./', new Response(t, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+    location.reload();
   } catch (e) {}
 }
 setTimeout(updatePruefen, 1500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') updatePruefen(); });
 setInterval(updatePruefen, 10 * 60 * 1000);
+// App-Hülle auf dem Gerät halten: startet sofort und auch ohne Netz. Dieselbe Datei nutzt OneSignal für Push.
+if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker && navigator.serviceWorker.getRegistration('./').then(r => r || navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: './' })).catch(() => {});
 /* ============ Zustand ============ */
 let TOKEN = localStorage.getItem('fw_token') || '';
 let ICH = JSON.parse(localStorage.getItem('fw_ich') || 'null');
 let D = { termine: [], pinnwand: [], einkauf: [], aufgaben: [], essen: [], profil: [], dokumente: [] };
 let MITGLIEDER = [], ABLAEUFE = [], PUSH_APP = '';
-let kal = { jahr: new Date().getFullYear(), mon: new Date().getMonth(), sel: heute(), filter: '' };
+let kal = { jahr: new Date().getFullYear(), mon: new Date().getMonth(), sel: heute(), filter: '', liste: localStorage.getItem('fw_kal') === 'liste' };
 let essWoche = 0;
-const DATEIEN = new Map();
+const DATEIEN = new Map(), BILDER = new Map(); // BILDER: kurze blob:-Adressen für schnelles Zeichnen
 
 const prof = b => D.profil.find(p => p.id === b) || { benutzer: b, name: (MITGLIEDER.find(m => m.benutzer === b) || {}).name || b, farbe: '#7a8ca0', emoji: '🙂' };
 const nameVon = b => prof(b).name;
-const av = (b, s) => { const p = prof(b); return `<span class="av${p.foto ? ' foto' : ''}" style="--c:${esc(p.farbe || '#7a8ca0')}${s ? ';--s:' + s + 'px' : ''}" title="${esc(p.name)}">${p.foto ? `<img data-datei="${esc(p.foto)}" alt="">` : esc(p.emoji || '🙂')}</span>`; };
+const av = (b, s) => { const p = prof(b); return `<span class="av${p.foto ? ' foto' : ''}" style="--c:${esc(p.farbe || '#7a8ca0')}${s ? ';--s:' + s + 'px' : ''}" title="${esc(p.name)}">${p.foto ? `<img data-datei="${esc(p.foto)}"${BILDER.has(p.foto) ? ` src="${BILDER.get(p.foto)}"` : ''} alt="">` : esc(p.emoji || '🙂')}</span>`; };
 const alle = () => MITGLIEDER.map(m => m.benutzer);
 const istAdmin = () => ICH && ICH.rolle === 'admin';
 const alter = (geb, am) => { if (!geb) return null; const a = pd(geb), b = pd(am || heute()); let j = b.getFullYear() - a.getFullYear(); if (b.getMonth() < a.getMonth() || (b.getMonth() === a.getMonth() && b.getDate() < a.getDate())) j--; return j; };
@@ -343,34 +383,111 @@ const naechsterGeb = geb => { if (!geb) return null; const h = pd(heute()), g = 
 /* ============ Server ============ */
 async function api(a, daten = {}) {
   if (DEMO) return demoApi(a, JSON.parse(JSON.stringify(daten)));
-  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ a, token: TOKEN }, daten)) });
+  const r = await fetch(API_URL, { method: 'POST', signal: AbortSignal.timeout ? AbortSignal.timeout(a === 'hochladen' || a === 'datei' ? 120000 : 40000) : undefined, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ a, token: TOKEN }, daten)) });
   const j = await r.json();
-  if (!j.ok && j.fehler === 'abgemeldet') { abmelden(); throw new Error('Bitte neu anmelden.'); }
-  if (!j.ok) throw new Error(j.fehler || 'Fehler');
+  if (!j.ok && j.fehler === 'abgemeldet') { abmelden(true); throw Object.assign(new Error('Bitte neu anmelden.'), { abgemeldet: true }); }
+  // fachlich = der Server hat bewusst abgelehnt. Alles andere (Google überlastet, Sperre) wird später wiederholt.
+  if (!j.ok) throw Object.assign(new Error(j.fehler || 'Fehler'), { server: true, fachlich: /^(Nur |Ungültig|Keine |Profile |unbekannt|falsch|gesperrt|Das |Diese |Die |App ID)/.test(j.fehler || '') });
   return j;
 }
-async function laden(still) {
-  try {
-    const r = await api('laden');
-    D = Object.assign({ termine: [], pinnwand: [], einkauf: [], aufgaben: [], essen: [], profil: [], dokumente: [] }, r.daten);
-    MITGLIEDER = r.mitglieder; ABLAEUFE = r.meineAblaeufe || []; ICH = r.ich; PUSH_APP = r.push || '';
-    localStorage.setItem('fw_ich', JSON.stringify(ICH));
-    if (!still || (!$('.ov') && !$('#gver') && !document.activeElement.matches('input,textarea'))) render();
-    pushStart();
-  } catch (e) { if (!still) toast(e.message); }
+const LEER = () => ({ termine: [], pinnwand: [], einkauf: [], aufgaben: [], essen: [], profil: [], dokumente: [] });
+/* Postausgang: Jede Änderung gilt sofort auf dem Gerät und wird im Hintergrund gesendet.
+   Er liegt im Gerätespeicher und übersteht Funkloch und Schließen der App. */
+let AUS = [], sendet = null, sendeStand = 0, versuch = 0, sendeTimer = null, letzteDaten = '', zeichnenOffen = false;
+const ausKey = () => 'fw_aus_' + (DEMO ? 'demo_' : '') + (ICH ? ICH.benutzer : ''), datKey = () => DEMO ? 'fw_dat_demo' : 'fw_dat';
+function ausSichern() { try { AUS.length ? localStorage.setItem(ausKey(), JSON.stringify(AUS)) : localStorage.removeItem(ausKey()); } catch (e) {} statusZeigen(); }
+function anwenden(d, o) {
+  const l = d[o.c]; if (!l) return; const i = l.findIndex(x => x.id === o.id);
+  if (o.a === 'loeschen') { if (i >= 0) l.splice(i, 1); } else { const n = Object.assign(JSON.parse(JSON.stringify(o.o)), { id: o.id }); i >= 0 ? l[i] = n : l.push(n); }
 }
-async function speichern(c, o) {
+function ausAnwenden(d) { AUS.forEach(o => anwenden(d, o)); return d; }
+function ausHinzu(op, warten = 0) {
+  // Mehrere Änderungen am selben Eintrag zusammenfassen, aber nie die, die gerade unterwegs ist
+  AUS = AUS.filter(o => o === sendet || o.c !== op.c || o.id !== op.id);
+  op.ab = Date.now() + warten; AUS.push(op); ausSichern(); senden();
+  return op;
+}
+async function senden() {
+  clearTimeout(sendeTimer);
+  if (sendet || !AUS.length || !TOKEN) return;
+  const jetzt = Date.now(), op = AUS.find(o => o.ab <= jetzt && !AUS.some(x => x !== o && x.c === o.c && x.id === o.id && AUS.indexOf(x) < AUS.indexOf(o)));
+  if (!op) { sendeTimer = setTimeout(senden, Math.max(50, Math.min(...AUS.map(o => o.ab)) - jetzt)); return; }
+  sendet = op; const wer = ICH.benutzer;
+  let weg = true, spaeter = 0;
+  try { await api(op.a, op.a === 'setzen' ? { c: op.c, id: op.id, o: op.o } : { c: op.c, id: op.id }); versuch = 0; }
+  catch (e) {
+    if (e.abgemeldet) weg = false;
+    else if (e.fachlich) { toast('Nicht gespeichert: ' + e.message, 4000); letzteDaten = ''; setTimeout(() => laden(true), 50); }
+    else if (e.server && (op.n = (op.n || 0) + 1) >= 6) { toast('Nicht gespeichert: ' + e.message, 5000); letzteDaten = ''; setTimeout(() => laden(true), 50); }
+    else { weg = false; spaeter = Math.min(60000, 1500 * 2 ** versuch++); }
+  }
+  sendet = null;
+  if (!ICH || ICH.benutzer !== wer) return;
+  if (weg) {
+    AUS = AUS.filter(o => o !== op); sendeStand++;
+    // Gesendetes auch im gemerkten Stand nachziehen, sonst fehlt es beim nächsten Start kurz
+    if (letzteDaten) try { const r = JSON.parse(letzteDaten); anwenden(r.daten, op); letzteDaten = JSON.stringify(r); localStorage.setItem(datKey(), letzteDaten); } catch (e) {}
+  }
+  ausSichern();
+  if (AUS.length && TOKEN) sendeTimer = setTimeout(senden, spaeter);
+}
+window.addEventListener('online', () => { versuch = 0; statusZeigen(); senden(); laden(true); });
+window.addEventListener('offline', () => statusZeigen());
+let statusTimer = null;
+function statusZeigen() {
+  clearTimeout(statusTimer);
+  const zeig = () => { const e = $('#stat'); if (!e) return; const off = !navigator.onLine || versuch > 0; e.hidden = !(off || AUS.length); e.className = 'stat' + (off ? ' off' : ''); e.textContent = off ? (navigator.onLine ? 'Wartet' : 'Offline') + (AUS.length ? ' · ' + AUS.length : '') : 'Speichert …'; e.title = AUS.length + ' Änderungen werden gesendet, sobald es geht'; };
+  // kurzes Speichern nicht anzeigen, nur wenn es dauert
+  if (AUS.length && navigator.onLine && !versuch) statusTimer = setTimeout(zeig, 1200); else zeig();
+}
+function uebernehmen(r) {
+  D = ausAnwenden(Object.assign(LEER(), r.daten));
+  MITGLIEDER = r.mitglieder; ABLAEUFE = r.meineAblaeufe || []; ICH = r.ich; PUSH_APP = r.push || '';
+}
+// Letzter Stand vom Gerät: Die App ist sofort gefüllt, während Google noch antwortet
+function vomGeraet() {
+  try { AUS = JSON.parse(localStorage.getItem(ausKey()) || '[]'); } catch (e) { AUS = []; }
+  try { const t = localStorage.getItem(datKey()), r = t && JSON.parse(t); if (!r || !ICH || r.ich.benutzer !== ICH.benutzer) return false; uebernehmen(r); letzteDaten = t; return true; } catch (e) { return false; }
+}
+let ladeLauf = null;
+function laden(still) { if (!ladeLauf) ladeLauf = laden_(still).finally(() => ladeLauf = null); return ladeLauf; }
+async function laden_(still) {
+  try {
+    let r, stand, n = 0;
+    // Wurde währenddessen etwas gespeichert, ist die Antwort veraltet: noch einmal holen
+    do { stand = sendeStand; r = await api('laden'); } while (stand !== sendeStand && ++n < 3);
+    if (stand !== sendeStand || !TOKEN) return;
+    const t = JSON.stringify(r), neu = t !== letzteDaten || gezeichnetAm !== heute();
+    if (neu) {
+      letzteDaten = t; uebernehmen(r);
+      try { localStorage.setItem(datKey(), t); localStorage.setItem('fw_ich', JSON.stringify(ICH)); } catch (e) {}
+    }
+    if (neu || zeichnenOffen || !still) { if (!still || darfStoeren()) { zeichnenOffen = false; render(); } else zeichnenOffen = true; }
+    pushStart();
+  } catch (e) { if (!still) toast(e.fachlich || e.abgemeldet ? e.message : 'Keine Verbindung. Bitte gleich noch einmal versuchen.'); }
+}
+const nackt = o => { const k = JSON.parse(JSON.stringify(o)); delete k.id; delete k._g; delete k._von; return k; };
+async function speichern(c, o) { const f = merken(c, o); render(); return f; }
+function merken(c, o, warten) {
   const id = o.id || (o.id = uid());
   const liste = D[c], i = liste.findIndex(x => x.id === id);
   if (i >= 0) liste[i] = o; else liste.push(o);
-  render();
-  const kopie = Object.assign({}, o); delete kopie.id; delete kopie._g; delete kopie._von;
-  try { await api('setzen', { c, id, o: kopie }); } catch (e) { toast('Nicht gespeichert: ' + e.message); laden(true); }
+  ausHinzu({ a: 'setzen', c, id, o: nackt(o) }, warten);
   return o;
 }
-async function entfernen(c, id) {
-  D[c] = D[c].filter(x => x.id !== id); render();
-  try { await api('loeschen', { c, id }); } catch (e) { toast(e.message); laden(true); }
+// Löschen geht erst nach ein paar Sekunden raus, so lange hilft „Rückgängig“
+function entfernen(c, ids, text) {
+  ids = [].concat(ids);
+  const alt = D[c].filter(x => ids.includes(x.id)), WARTE = 5000;
+  D[c] = D[c].filter(x => !ids.includes(x.id));
+  const vorher = AUS.filter(o => o !== sendet && o.c === c && ids.includes(o.id));
+  const ops = ids.map(id => ausHinzu({ a: 'loeschen', c, id }, WARTE));
+  render();
+  toast(text || 'Gelöscht', WARTE - 400, () => {
+    if (!ops.some(o => AUS.includes(o) && o !== sendet)) { toast('Schon endgültig gelöscht'); return; }
+    AUS = AUS.filter(o => !ops.includes(o)); vorher.forEach(o => AUS.push(o));
+    alt.forEach(x => { if (!D[c].some(y => y.id === x.id)) D[c].push(x); }); ausSichern(); senden(); render();
+  });
 }
 async function hochladen(file, maxPx = 1600) {
   let typ = file.type || 'application/octet-stream', name = file.name || 'Foto.jpg', b64;
@@ -390,19 +507,25 @@ async function hochladen(file, maxPx = 1600) {
 }
 async function dateiUrl(id) {
   if (DATEIEN.has(id)) return DATEIEN.get(id);
-  const gem = localStorage.getItem('fw_b_' + id); if (gem) { DATEIEN.set(id, gem); return gem; }
-  if (!dateiUrl.laeuft) dateiUrl.laeuft = new Map();
-  if (dateiUrl.laeuft.has(id)) return dateiUrl.laeuft.get(id);
-  const pr = api('datei', { datei: id }).then(r => {
-    const u = 'data:' + r.typ + ';base64,' + r.daten; DATEIEN.set(id, u);
-    // kleine Profilbilder auf dem Gerät merken, damit sie sofort da sind
-    if (u.length < 120000 && D.profil.some(p => p.foto === id)) try { localStorage.setItem('fw_b_' + id, u); } catch (e) {}
-    return u;
-  }).finally(() => dateiUrl.laeuft.delete(id));
-  dateiUrl.laeuft.set(id, pr); return pr;
+  const r = await api('datei', { datei: id });
+  const u = 'data:' + r.typ + ';base64,' + r.daten; DATEIEN.set(id, u); return u;
+}
+// Profil- und Pinnwandfotos einmal holen und auf dem Gerät behalten (wird beim Abmelden gelöscht)
+const bildLauf = new Map();
+function bildUrl(id) {
+  if (BILDER.has(id)) return Promise.resolve(BILDER.get(id));
+  if (!bildLauf.has(id)) bildLauf.set(id, (async () => {
+    const lager = window.caches && !DEMO ? await caches.open('windys-bilder').catch(() => null) : null, adr = './_bild/' + encodeURIComponent(id);
+    const da = lager && await lager.match(adr);
+    let b;
+    if (da) b = await da.blob();
+    else { const [kopf, roh] = (await dateiUrl(id)).split(','), bytes = Uint8Array.from(atob(roh), z => z.charCodeAt(0)); b = new Blob([bytes], { type: kopf.slice(5).split(';')[0] }); if (lager) lager.put(adr, new Response(b)).catch(() => {}); }
+    const u = URL.createObjectURL(b); BILDER.set(id, u); return u;
+  })().finally(() => bildLauf.delete(id)));
+  return bildLauf.get(id);
 }
 function bilderLaden(root = document) {
-  $$('img[data-datei]', root).forEach(async im => { if (im.src) return; try { im.src = await dateiUrl(im.dataset.datei); } catch (e) { im.alt = 'Bild nicht verfügbar'; } });
+  $$('img[data-datei]:not([src])', root).forEach(async im => { try { im.src = await bildUrl(im.dataset.datei); } catch (e) { im.alt = 'Bild nicht verfügbar'; } });
 }
 
 /* ============ Push (OneSignal) ============ */
@@ -433,10 +556,19 @@ async function pushErlauben() {
 }
 
 /* ============ Anmeldung ============ */
-function abmelden() { TOKEN = ''; ICH = null; localStorage.removeItem('fw_token'); localStorage.removeItem('fw_ich'); try { OneSignal.logout(); } catch (e) {} render(); }
+function abmelden(vomServer) {
+  clearTimeout(sendeTimer);
+  // Läuft nur die Anmeldung ab, bleibt Ungesendetes für die nächste Anmeldung derselben Person liegen
+  if (!vomServer && ICH) localStorage.removeItem(ausKey());
+  TOKEN = ''; ICH = null; AUS = []; D = LEER(); MITGLIEDER = []; ABLAEUFE = []; letzteDaten = '';
+  Object.keys(localStorage).filter(k => k === 'fw_token' || k === 'fw_ich' || k === 'fw_dat' || k === 'fw_dat_demo' || k.startsWith('fw_b_')).forEach(k => localStorage.removeItem(k));
+  BILDER.clear(); DATEIEN.clear(); if (window.caches) caches.delete('windys-bilder').catch(() => {});
+  if (!vomServer) try { OneSignal.logout(); } catch (e) {}
+  zu(); render();
+}
 function loginSeite() {
   $('#app').innerHTML = `${DEMO ? '<div class="demo">Vorschau mit Beispieldaten · nichts wird verschickt, alles bleibt auf diesem Gerät</div>' : ''}
-  <div class="lwahl">${sprachSeg()}<button class="hbtn" id="thl" aria-label="Hell oder dunkel">${document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙'}</button></div>
+  <div class="lwahl">${sprachSeg()}<button class="hbtn" id="thl" aria-label="Hell oder dunkel">${document.documentElement.dataset.theme === 'dark' ? ICON.sonne : ICON.mond}</button></div>
   <div class="login"><div class="card">
    <div class="logo"><img src="icon-180.png?v=2" alt=""></div><h1>Die Windys</h1><p>Unsere Familienseite: Termine, Pinnwand, Einkauf und alles Wichtige an einem Ort.</p>
    <form class="form" id="lf">
@@ -456,7 +588,7 @@ function loginSeite() {
     try {
       const r = await api('login', { benutzer: b, passwort: $('#lp').value });
       TOKEN = r.token; localStorage.setItem('fw_token', TOKEN); ICH = r; localStorage.setItem('fw_ich', JSON.stringify(r));
-      location.hash = '#start'; await laden();
+      vomGeraet(); await laden(); if (!MITGLIEDER.length) throw new Error('Keine Verbindung. Bitte noch einmal versuchen.'); history.replaceState(null, '', '#start'); render(); scrollTo(0, 0); senden();
     } catch (er) {
       $('#lmsg').textContent = er.message === 'gesperrt' ? 'Zu viele Versuche. Bitte 15 Minuten warten.' : er.message === 'falsch' ? 'Benutzername oder Passwort stimmt nicht.' : er.message;
       $('#lb').disabled = false; $('#lb').textContent = 'Anmelden';
@@ -467,31 +599,42 @@ function loginSeite() {
 /* ============ Rahmen ============ */
 const SEITEN = [['start', 'Start'], ['kalender', 'Kalender'], ['schicht', 'Schichten'], ['pinnwand', 'Pinnwand'], ['einkauf', 'Einkauf'], ['aufgaben', 'Aufgaben'], ['essen', 'Essen'], ['familie', 'Familie']];
 function seite() { return (location.hash.slice(1) || 'start').split('/'); }
+let rahmen = ['', ''], gezeichnetAm = '';
 function render() {
-  if (!TOKEN || !ICH) return loginSeite();
+  gezeichnetAm = heute();
+  if (!TOKEN || !ICH) { rahmen = ['', '']; return loginSeite(); }
   const [s, arg] = seite();
   const offenEinkauf = D.einkauf.filter(x => !x.erledigt).length;
   const meineAuf = D.aufgaben.filter(a => !a.erledigt && a.fuer === ICH.benutzer).length;
   const navOn = x => s === x || (x === 'familie' && s === 'person');
   const unten = [['start', 'Start'], ['kalender', 'Kalender'], ['pinnwand', 'Pinnwand'], ['einkauf', 'Einkauf'], ['mehr', 'Mehr']];
   const scrollY = window.scrollY, gleich = document.body.dataset.s === s + '/' + (arg || '');
-  $('#app').innerHTML = `${DEMO ? '<div class="demo">Vorschau mit Beispieldaten · nichts wird verschickt</div>' : ''}
+  const oben = `${DEMO ? '<div class="demo">Vorschau mit Beispieldaten · nichts wird verschickt</div>' : ''}
   <header><div class="hw">
     <a class="brand" href="#start"><span class="logo"><img src="icon-180.png?v=2" alt=""></span>Die Windys</a>
     <nav class="top">${SEITEN.filter(([k]) => k !== 'schicht' || schichtLeute().length).map(([k, t]) => `<a href="#${k}" class="${navOn(k) ? 'on' : ''}">${ICON[k]}${t}${k === 'einkauf' && offenEinkauf ? ` <span class="mut">${offenEinkauf}</span>` : ''}</a>`).join('')}</nav>
-    <button class="hbtn" id="thb" style="margin-left:auto" aria-label="Hell oder dunkel">${document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙'}</button>
+    <span class="stat" id="stat" hidden></span><button class="hbtn" id="such" aria-label="Suchen oder eintragen">${ICON.suche}</button><button class="hbtn" id="thb" aria-label="Hell oder dunkel">${document.documentElement.dataset.theme === 'dark' ? ICON.sonne : ICON.mond}</button>
     <a class="me" href="#ich">${av(ICH.benutzer, 34)}<span>${esc(nameVon(ICH.benutzer))}</span></a>
-  </div></header>
-  <main id="main"></main>
-  <nav class="bot">${unten.map(([k, t]) => `<a href="#${k}" class="${navOn(k) || (k === 'mehr' && ['aufgaben', 'essen', 'familie', 'person', 'ich', 'mehr', 'schicht', 'kontakte'].includes(s)) ? 'on' : ''}">${ICON[k]}${t}${k === 'einkauf' && offenEinkauf ? `<span class="badge">${offenEinkauf}</span>` : ''}${k === 'mehr' && meineAuf ? `<span class="badge">${meineAuf}</span>` : ''}</a>`).join('')}</nav>`;
-  $('#thb').onclick = themaUmschalten;
+  </div></header>`, bot = `<nav class="bot">${unten.map(([k, t]) => `<a href="#${k}" class="${navOn(k) || (k === 'mehr' && ['aufgaben', 'essen', 'familie', 'person', 'ich', 'mehr', 'schicht', 'kontakte'].includes(s)) ? 'on' : ''}">${ICON[k]}${t}${k === 'einkauf' && offenEinkauf ? `<span class="badge">${offenEinkauf}</span>` : ''}${k === 'mehr' && meineAuf ? `<span class="badge">${meineAuf}</span>` : ''}</a>`).join('')}</nav>`;
+  if (!$('#main')) { $('#app').innerHTML = '<div id="oben"></div><main id="main"></main><div id="unten"></div>'; rahmen = ['', '']; }
+  if (rahmen[0] !== oben) { $('#oben').innerHTML = oben; $('#thb').onclick = themaUmschalten; $('#such').onclick = () => suchen(); statusZeigen(); }
+  if (rahmen[1] !== bot) $('#unten').innerHTML = bot;
+  rahmen = [oben, bot];
   const m = $('#main');
   ({ start: vStart, kalender: vKalender, pinnwand: vPinnwand, einkauf: vEinkauf, aufgaben: vAufgaben, essen: vEssen, familie: vFamilie, person: vPerson, schicht: vSchicht, ich: vIch, mehr: vMehr, kontakte: vKontakte }[s] || vStart)(m, arg);
   bilderLaden(document);
   document.body.dataset.s = s + '/' + (arg || '');
   if (gleich) window.scrollTo(0, scrollY);
 }
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { zu(); render(); window.scrollTo(0, 0); const m = $('#main'); if (m) { m.classList.remove('neu'); void m.offsetWidth; m.classList.add('neu'); } });
+// Zum Aktualisieren nach unten ziehen (in der Home-Bildschirm-App gibt es keinen Neuladen-Knopf)
+(() => {
+  let y0 = null, zug = 0; const el = document.createElement('div'); el.className = 'zieh'; el.innerHTML = '<span class="spin"></span>'; document.body.append(el);
+  const ruhe = () => { el.classList.remove('laeuft'); el.style.transform = ''; el.style.opacity = ''; };
+  addEventListener('touchstart', e => { y0 = TOKEN && scrollY <= 0 && !$('.ov,.bild') && e.touches.length === 1 ? e.touches[0].clientY : null; zug = 0; }, { passive: true });
+  addEventListener('touchmove', e => { if (y0 === null) return; zug = Math.min(110, (e.touches[0].clientY - y0) * .5); if (zug > 8 && scrollY <= 0) { el.style.transform = `translate(-50%,${zug}px)`; el.style.opacity = Math.min(1, zug / 60); } }, { passive: true });
+  addEventListener('touchend', async () => { if (y0 === null) return; y0 = null; if (zug < 60) return ruhe(); el.classList.add('laeuft'); versuch = 0; senden(); await laden(false); ruhe(); });
+})();
 
 /* ============ Modal ============ */
 function modal(titel, html, aufbau) {
@@ -523,14 +666,15 @@ function vorkommen(von, bis) {
   D.termine.forEach(t => {
     if (!t.datum) return;
     const dauer = t.bisDatum && t.bisDatum > t.datum ? tageBis(t.bisDatum) - tageBis(t.datum) : 0;
-    let d = pd(t.datum);
-    for (let i = 0; i < 1000; i++) {
+    const basis = pd(t.datum); let d = pd(t.datum);
+    const monate = n => { const z = new Date(basis.getFullYear(), basis.getMonth() + n, 1); z.setDate(Math.min(basis.getDate(), new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate())); return z; };
+    for (let i = 0; i < 2000; i++) {
       const s = iso(d);
       if (s > bis || (t.wdhBis && s > t.wdhBis)) break;
       for (let k = 0; k <= dauer; k++) { const tag = plusTage(s, k); if (tag >= von && tag <= bis) out.push({ tag, t, start: s, mehrtag: dauer > 0 }); }
       if (!t.wdh || t.wdh === 'nie') break;
       if (t.wdh === 'woche') d.setDate(d.getDate() + 7); else if (t.wdh === '2wochen') d.setDate(d.getDate() + 14);
-      else if (t.wdh === 'monat') d.setMonth(d.getMonth() + 1); else if (t.wdh === 'jahr') d.setFullYear(d.getFullYear() + 1); else break;
+      else if (t.wdh === 'monat') d = monate(i + 1); else if (t.wdh === 'jahr') d = monate((i + 1) * 12); else break;
     }
   });
   D.profil.forEach(p => {
@@ -553,7 +697,7 @@ function vStart(m) {
   const gebs = D.profil.filter(p => p.geburtstag).map(p => ({ p, n: naechsterGeb(p.geburtstag) })).sort((a, b) => a.n.localeCompare(b.n));
   const meine = D.aufgaben.filter(a => !a.erledigt && a.fuer === ICH.benutzer).sort((a, b) => (a.bis || '9').localeCompare(b.bis || '9'));
   const offen = D.einkauf.filter(x => !x.erledigt);
-  const essen = D.essen.find(e => e.id === t0), essenM = D.essen.find(e => e.id === plusTage(t0, 1));
+  const essen = D.essen.find(e => e.id === t0);
   const pins = [...D.pinnwand].sort((a, b) => (b.am || '').localeCompare(a.am || '')).slice(0, 2);
   const ablauf = ABLAEUFE.filter(a => a.bis && tageBis(a.bis) <= 90);
   const gebHeute = gebs.filter(g => g.n === t0);
@@ -562,30 +706,27 @@ function vStart(m) {
   <div class="hello">${av(ICH.benutzer, 58)}<div><h1>${gruss}, ${esc(ich.name)}!</h1><p>${dLang(t0)}${gebHeute.length ? ` · 🎂 ${gebHeute.map(g => esc(g.p.name)).join(' und ')} hat heute Geburtstag!` : ''}</p></div></div>
   ${ablauf.length ? `<div class="card warn" style="margin-bottom:16px"><h3>🪪 Bitte kümmern</h3>${ablauf.map(a => `<div class="li"><div class="t">${esc(a.was)} läuft ${tageBis(a.bis) < 0 ? '<b>ist abgelaufen</b> seit' : 'ab am'} ${dDe(a.bis)}${a.bis.slice(0, 4)}<small>${tageBis(a.bis) >= 0 ? 'noch ' + tageBis(a.bis) + ' Tage' : ''}</small></div></div>`).join('')}<a href="#person/${ICH.benutzer}">Zu meinen Daten</a></div>` : ''}
   ${vf.length ? `<div class="vorf">${vf.map(e => { const n = tageBis(e.tag); return `<div class="vk" data-ev="${e.t.id}" data-tag="${e.tag}"><b>${n === 0 ? 'Heute!' : n}</b><small>${n === 0 ? '🎉' : n === 1 ? 'Tag' : 'Tage'}</small><span>${esc(e.t.titel)}</span></div>`; }).join('')}</div>` : ''}
+  <div class="kach">
+   <a href="#essen" style="--c:#ff9500"><i>${ICON.essen}</i><small>Heute gibt’s</small><b>${essen && essen.gericht ? esc(essen.gericht) : 'Noch offen'}</b></a>
+   <a href="#einkauf" style="--c:#34c759"><i>${ICON.einkauf}</i><small>Einkauf</small><b>${offen.length ? offen.length + ' offen' : 'Alles da!'}</b></a>
+   <a href="#aufgaben" style="--c:${meine.some(a => a.bis && a.bis < t0) ? '#ff3b30' : '#007aff'}"><i>${ICON.aufgaben}</i><small>Meine Aufgaben</small><b>${meine.length ? meine.length + ' offen' : 'Nichts zu tun'}</b></a>
+   ${schichtInfo(ICH.benutzer) ? (d => `<a href="#schicht/${ICH.benutzer}" style="--c:#5856d6"><i>${ICON.schicht}</i><small>Mein Dienst heute</small><b>${d ? esc(d.n) + (d.von ? ' ab ' + esc(d.von) : '') : 'Nichts eingetragen'}</b></a>`)(schichtAm(ICH.benutzer, t0)) : `<a href="#pinnwand" style="--c:#af52de"><i>${ICON.pinnwand}</i><small>Pinnwand</small><b>${D.pinnwand.length} Zettel</b></a>`}
+  </div>
   <div class="g2">
    <div class="card"><h3>📅 Die nächsten Tage <a href="#kalender">Kalender</a></h3>
     ${ev.length ? ev.slice(0, 7).map(e => `<div class="li" data-ev="${e.t.id || ''}" data-tag="${e.tag}" style="cursor:pointer"><div class="when">${relTag(e.tag)}${e.t.zeit && !e.mehrtag ? '<br>' + e.t.zeit : ''}</div><div class="t">${esc(e.t.titel)}${e.t.ort ? `<small>📍 ${esc(e.t.ort)}</small>` : ''}</div><span class="avs">${(e.t.wer || []).slice(0, 4).map(b => av(b, 26)).join('')}</span></div>`).join('') : '<div class="empty">Keine Termine in den nächsten 7 Tagen.</div>'}
     <div class="row" style="margin-top:10px"><button class="sm" id="neuT">＋ Termin</button></div></div>
    ${schichtLeute().length ? `<div class="card"><h3>Wer arbeitet? <a href="#schicht">Schichtpläne</a></h3>${schichtLeute().map(b => { const a = schichtAm(b, t0), m2 = schichtAm(b, plusTage(t0, 1)); return `<a class="dienst" href="#schicht/${b}" style="color:inherit">${av(b, 36)}<div class="t"><b style="font-weight:600">${esc(nameVon(b))}</b> <span class="mut sm">${esc(schichtInfo(b).titel)}</span><small>Heute: ${a ? esc(a.n) + (a.von ? ' ' + zeitText(a) : '') : '–'} · Morgen: ${m2 ? esc(m2.n) + (m2.von ? ' ' + zeitText(m2) : '') : '–'}</small></div>${a ? `<span class="code" style="--c:${esc(a.c)}">${esc(a.k)}</span>` : ''}</a>`; }).join('')}</div>` : ''}
-   <div class="card"><h3>🎂 Geburtstage</h3><div class="bday">${gebs.map(g => { const t = tageBis(g.n); return `<div class="${t === 0 ? 'heute' : ''}"><a href="#person/${g.p.id}" style="text-decoration:none;color:inherit">${av(g.p.id, 54)}<b>${esc(g.p.name)}</b><small>${t === 0 ? '🎉 heute!' : t === 1 ? 'morgen' : 'in ' + t + ' Tagen'}</small><small>wird ${alter(g.p.geburtstag, g.n)}</small></a></div>`; }).join('')}</div></div>
    <div class="card"><h3>✅ Meine Aufgaben <a href="#aufgaben">Alle</a></h3>
     ${meine.length ? meine.slice(0, 5).map(a => aufZeile(a)).join('') : '<div class="empty">Nichts zu tun. 😎</div>'}</div>
-   <div class="card"><h3>🛒 Einkauf <a href="#einkauf">${offen.length} offen</a></h3>
-    <form class="addbar" id="schnell"><input placeholder="Schnell was dazuschreiben …" id="schnellIn" enterkeyhint="done"><button class="pri ic">＋</button></form>
-    ${offen.slice(0, 6).map(x => `<div class="it"><input type="checkbox" data-ek="${x.id}"><span class="t">${esc(x.text)}${x.menge ? `<small>${esc(x.menge)}</small>` : ''}</span>${av(x.von, 26)}</div>`).join('') || '<div class="empty">Alles da!</div>'}
-    ${offen.length > 6 ? `<a href="#einkauf" class="sm">und ${offen.length - 6} weitere</a>` : ''}</div>
-   <div class="card"><h3>🍝 Essen <a href="#essen">Wochenplan</a></h3>
-    <div class="li"><div class="when">Heute</div><div class="t">${essen && essen.gericht ? esc(essen.gericht) + (essen.koch ? `<small>Koch: ${esc(nameVon(essen.koch))}</small>` : '') : '<span class="mut">Noch nichts geplant</span>'}</div></div>
-    <div class="li"><div class="when">Morgen</div><div class="t">${essenM && essenM.gericht ? esc(essenM.gericht) : '<span class="mut">Noch nichts geplant</span>'}</div></div></div>
    <div class="card"><h3>📌 Pinnwand <a href="#pinnwand">Alle</a></h3>
     ${pins.map(p => `<div class="li"><span>${av(p.von, 30)}</span><div class="t">${esc((p.text || '📷 Foto').slice(0, 120))}<small>${esc(nameVon(p.von))} · ${vor(p.am)}</small></div></div>`).join('') || '<div class="empty">Noch leer.</div>'}</div>
+   <div class="card"><h3>🎂 Geburtstage</h3><div class="bday">${gebs.map(g => { const t = tageBis(g.n); return `<div class="${t === 0 ? 'heute' : ''}"><a href="#person/${g.p.id}" style="text-decoration:none;color:inherit">${av(g.p.id, 54)}<b>${esc(g.p.name)}</b><small>${t === 0 ? '🎉 heute!' : t === 1 ? 'morgen' : 'in ' + t + ' Tagen'}</small><small>wird ${alter(g.p.geburtstag, g.n)}</small></a></div>`; }).join('')}</div></div>
    <div class="card"><h3>👋 Kurz Bescheid sagen</h3><p class="mut sm" style="margin:0 0 10px">Schickt allen sofort eine Push-Nachricht.</p>
     <div class="quick">${['🍽️ Essen ist fertig!', '🚗 Bin gleich da', '🏠 Bin zu Hause', '📞 Ruft mal an', '🛒 Gehe einkaufen, braucht wer was?'].map(t => `<button class="sm" data-stups="${esc(t)}">${esc(t)}</button>`).join('')}<button class="sm" id="stupsEigen">✏️ Eigener Text</button></div></div>
   </div>`;
   $('#neuT').onclick = () => terminForm({ datum: t0 });
   $$('[data-ev]', m).forEach(e => e.onclick = () => { const t = D.termine.find(x => x.id === e.dataset.ev); if (t) terminForm(t); else { location.hash = '#kalender'; } });
-  $$('[data-ek]', m).forEach(c => c.onchange = () => { const x = D.einkauf.find(i => i.id === c.dataset.ek); x.erledigt = true; x.erledigtVon = ICH.benutzer; x.erledigtAm = new Date().toISOString(); speichern('einkauf', x); });
-  $('#schnell').onsubmit = e => { e.preventDefault(); const v = $('#schnellIn').value.trim(); if (v) { einkaufNeu(v); } };
   aufZeilenAktiv(m);
   $$('[data-stups]', m).forEach(b => b.onclick = () => stupsen('alle', b.dataset.stups));
   $('#stupsEigen').onclick = stupsForm;
@@ -603,7 +744,27 @@ function stupsForm(an) {
 }
 
 /* ============ Kalender ============ */
+const terminZeile = e => `<div class="evl" style="--c:${esc(evFarbe(e.t))}" data-id="${e.t.id || ''}" data-geb="${e.geb ? e.geb.id : ''}"><div class="zt">${e.t.zeit && !e.mehrtag ? e.t.zeit : 'ganz&shy;tägig'}</div><div class="t"><b>${esc(e.t.titel)}</b>${e.t.bisZeit ? `<small>bis ${e.t.bisZeit} Uhr</small>` : ''}${e.t.ort ? `<small>📍 ${esc(e.t.ort)}</small>` : ''}${e.t.notiz ? `<small>${esc(e.t.notiz)}</small>` : ''}${e.t.wdh && e.t.wdh !== 'nie' ? `<small>🔁 ${({ woche: 'jede Woche', '2wochen': 'alle 2 Wochen', monat: 'jeden Monat', jahr: 'jedes Jahr' })[e.t.wdh]}</small>` : ''}</div><span class="avs">${(e.t.wer || []).map(b => av(b, 28)).join('')}</span></div>`;
+const terminKlick = m => $$('.evl', m).forEach(e => e.onclick = () => { if (e.dataset.geb) { location.hash = '#person/' + e.dataset.geb; return; } const t = D.termine.find(x => x.id === e.dataset.id); t && terminForm(t); });
+function kalenderKopf(m) {
+  $$('[data-kl]', m).forEach(a => a.onclick = () => { kal.liste = a.dataset.kl === 'liste'; localStorage.setItem('fw_kal', a.dataset.kl); render(); });
+  $$('[data-f]', m).forEach(c => c.onclick = () => { kal.filter = c.dataset.f; render(); });
+  $('#kics').onclick = () => icsLaden(D.termine.filter(t => !kal.filter || !t.wer || !t.wer.length || t.wer.includes(kal.filter)), 'Die Windys');
+  terminKlick(m);
+}
+const kalSeg = () => `<div class="seg"><a data-kl="monat" class="${kal.liste ? '' : 'on'}">Monat</a><a data-kl="liste" class="${kal.liste ? 'on' : ''}">Liste</a></div>`;
+const kalFilter = () => `<div class="chips gscroll" style="margin-bottom:12px"><span class="chip txt ${!kal.filter ? 'on' : ''}" data-f="">Alle</span>${alle().map(b => `<span class="chip ${kal.filter === b ? 'on' : ''}" data-f="${b}">${av(b)}${esc(nameVon(b))}</span>`).join('')}</div>`;
+const kalExport = '<div class="row" style="margin-top:16px"><button class="sm" id="kics">📲 Alle Termine ins iPhone-Kalender</button></div>';
+function vTerminliste(m) {
+  const t0 = heute(), ev = vorkommen(t0, plusTage(t0, 120)).filter(e => !kal.filter || !e.t.wer || !e.t.wer.length || e.t.wer.includes(kal.filter)), tage = {};
+  ev.forEach(e => (tage[e.tag] = tage[e.tag] || []).push(e));
+  m.innerHTML = `<div class="titel"><h1>Kalender</h1><button class="pri sm" id="kneu">＋ Termin</button></div>${kalSeg()}${kalFilter()}
+  ${Object.entries(tage).map(([t, l]) => `<div class="kat ${t === t0 ? 'jetzt' : ''}">${tageBis(t) < 2 ? relTag(t) + ' · ' : ''}${dLang(t)}</div><div class="card" style="padding:0 16px">${l.map(terminZeile).join('')}</div>`).join('') || '<div class="card"><div class="empty">In den nächsten vier Monaten steht nichts an.</div></div>'}${kalExport}`;
+  $('#kneu').onclick = () => terminForm({ datum: t0, wer: kal.filter ? [kal.filter] : [] });
+  kalenderKopf(m);
+}
 function vKalender(m) {
+  if (kal.liste) return vTerminliste(m);
   const { jahr, mon } = kal;
   const erster = new Date(jahr, mon, 1), start = new Date(erster); start.setDate(1 - ((erster.getDay() + 6) % 7));
   const tage = []; for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); tage.push(iso(d)); }
@@ -613,24 +774,21 @@ function vKalender(m) {
   const proTag = {}; ev.forEach(e => (proTag[e.tag] = proTag[e.tag] || []).push(e));
   const t0 = heute(), selEv = proTag[kal.sel] || [];
   m.innerHTML = `
-  <div class="kh"><h1>${MON[mon]} ${jahr}</h1><button class="ic" id="kv" aria-label="Vorheriger Monat">‹</button><button class="sm" id="kh">Heute</button><button class="ic" id="kn" aria-label="Nächster Monat">›</button><button class="pri sm" id="kneu">＋ Termin</button></div>
-  <div class="chips" style="margin-bottom:12px"><span class="chip txt ${!kal.filter ? 'on' : ''}" data-f="">Alle</span>${alle().map(b => `<span class="chip ${kal.filter === b ? 'on' : ''}" data-f="${b}">${av(b)}${esc(nameVon(b))}</span>`).join('')}</div>
+  <div class="kh"><h1>${MON[mon]} <span class="mut">${jahr}</span></h1>${t0.slice(0, 7) === iso(new Date(jahr, mon, 1)).slice(0, 7) && kal.sel === t0 ? '' : '<button class="sm" id="kh">Heute</button>'}<button class="ic" id="kv" aria-label="Vorheriger Monat">‹</button><button class="ic" id="kn" aria-label="Nächster Monat">›</button><button class="pri ic" id="kneu" aria-label="Neuer Termin">${ICON.plus}</button></div>
+  ${kalSeg()}${kalFilter()}
   <div class="card" style="padding:12px"><div class="kg">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<div class="wt">${w}</div>`).join('')}
    ${tage.map(s => { const l = proTag[s] || []; return `<div class="d ${pd(s).getMonth() !== mon ? 'aus' : ''} ${s === t0 ? 'heute' : ''} ${s === kal.sel ? 'sel' : ''}" data-d="${s}"><span class="n">${pd(s).getDate()}</span>${schichtLeute().filter(b => !kal.filter || kal.filter === b).map(b => { const a = schichtAm(b, s); return a && !a.frei ? `<span class="sch" style="--c:${esc(a.c)}"><span class="lang">${esc(nameVon(b))} </span><span class="kurz">${esc(nameVon(b).charAt(0))}·</span>${esc(a.k)}</span>` : ''; }).join('')}${l.slice(0, 3).map(e => `<span class="ev" style="--c:${esc(evFarbe(e.t))}">${e.t.zeit && !e.mehrtag ? e.t.zeit + ' ' : ''}${esc(e.t.titel)}</span>`).join('')}${l.length > 3 ? `<span class="mut" style="font-size:11px">+${l.length - 3}</span>` : ''}<span class="dots">${l.slice(0, 4).map(e => `<i style="--c:${esc(evFarbe(e.t))}"></i>`).join('')}</span></div>`; }).join('')}
   </div></div>
   <h2>${dLang(kal.sel)}</h2>
   ${(() => { const d = schichtLeute().filter(b => !kal.filter || kal.filter === b).map(b => [b, schichtAm(b, kal.sel)]).filter(x => x[1]); return d.length ? `<div class="card" style="padding:0 16px;margin-bottom:12px">${d.map(([b, a]) => `<a class="dienst" href="#schicht/${b}" style="color:inherit"><span class="code" style="--c:${esc(a.c)}">${esc(a.k)}</span><div class="t">${esc(nameVon(b))}: ${esc(a.n)}<small>${a.von ? zeitText(a) + ' Uhr · ' : ''}${esc(schichtInfo(b).titel)}</small></div>${av(b, 28)}</a>`).join('')}</div>` : ''; })()}
-  <div class="row" style="margin:-4px 0 12px"><button class="sm" id="kics">📲 Alle Termine ins iPhone-Kalender</button></div>
-  <div class="card" style="padding:0 16px">${selEv.length ? selEv.map(e => `<div class="evl" style="--c:${esc(evFarbe(e.t))}" data-id="${e.t.id || ''}" data-geb="${e.geb ? e.geb.id : ''}"><div class="zt">${e.t.zeit && !e.mehrtag ? e.t.zeit : 'ganz&shy;tägig'}</div><div class="t"><b>${esc(e.t.titel)}</b>${e.t.bisZeit ? `<small>bis ${e.t.bisZeit} Uhr</small>` : ''}${e.t.ort ? `<small>📍 ${esc(e.t.ort)}</small>` : ''}${e.t.notiz ? `<small>${esc(e.t.notiz)}</small>` : ''}${e.t.wdh && e.t.wdh !== 'nie' ? `<small>🔁 ${({ woche: 'jede Woche', '2wochen': 'alle 2 Wochen', monat: 'jeden Monat', jahr: 'jedes Jahr' })[e.t.wdh]}</small>` : ''}</div><span class="avs">${(e.t.wer || []).map(b => av(b, 28)).join('')}</span></div>`).join('') : `<div class="empty">Nichts eingetragen. <a href="#" id="kneu2">Termin hinzufügen</a></div>`}</div>`;
+  <div class="card" style="padding:0 16px">${selEv.length ? selEv.map(terminZeile).join('') : `<div class="empty">Nichts eingetragen. <a href="#" id="kneu2">Termin hinzufügen</a></div>`}</div>${kalExport}`;
   const geh = n => { kal.mon += n; if (kal.mon < 0) { kal.mon = 11; kal.jahr--; } if (kal.mon > 11) { kal.mon = 0; kal.jahr++; } render(); };
   $('#kv').onclick = () => geh(-1); $('#kn').onclick = () => geh(1);
-  $('#kh').onclick = () => { const d = new Date(); kal.jahr = d.getFullYear(); kal.mon = d.getMonth(); kal.sel = heute(); render(); };
+  if ($('#kh')) $('#kh').onclick = () => { const d = new Date(); kal.jahr = d.getFullYear(); kal.mon = d.getMonth(); kal.sel = heute(); render(); };
   $('#kneu').onclick = () => terminForm({ datum: kal.sel });
-  $('#kics').onclick = () => icsLaden(D.termine.filter(t => !kal.filter || !t.wer || !t.wer.length || t.wer.includes(kal.filter)), 'Die Windys');
   const k2 = $('#kneu2'); if (k2) k2.onclick = e => { e.preventDefault(); terminForm({ datum: kal.sel }); };
-  $$('[data-f]', m).forEach(c => c.onclick = () => { kal.filter = c.dataset.f; render(); });
+  kalenderKopf(m);
   $$('.kg .d', m).forEach(d => { d.onclick = () => { kal.sel = d.dataset.d; render(); }; d.ondblclick = () => terminForm({ datum: d.dataset.d }); });
-  $$('.evl', m).forEach(e => e.onclick = () => { if (e.dataset.geb) { location.hash = '#person/' + e.dataset.geb; return; } const t = D.termine.find(x => x.id === e.dataset.id); t && terminForm(t); });
   // Wischen zum Monatswechsel
   let x0 = null; const g = $('.kg', m);
   g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -771,8 +929,13 @@ const ladenBadge = l => l ? `<span class="laden ${l}">${l === 'aldi' ? 'ALDI' : 
 function einkaufNeu(text, laden, kat) {
   text.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).forEach(v => {
     const mm = v.match(/^(\d+[.,]?\d*\s*(?:x|stk|kg|g|l|ml|pck|packung|flaschen?|dosen?)?)\s+(.+)$/i);
-    speichern('einkauf', { text: mm ? mm[2] : v, menge: mm ? mm[1] : '', von: ICH.benutzer, am: new Date().toISOString(), erledigt: false, laden: laden === undefined ? einkaufLaden : laden, kat: kat || '' });
+    merken('einkauf', { text: mm ? mm[2] : v, menge: mm ? mm[1] : '', von: ICH.benutzer, am: new Date().toISOString(), erledigt: false, laden: laden === undefined ? einkaufLaden : laden, kat: kat || '' });
   });
+  render();
+}
+function abhaken(x) {
+  Object.assign(x, { erledigt: true, erledigtVon: ICH.benutzer, erledigtAm: new Date().toISOString() }); speichern('einkauf', x);
+  toast(x.text + ' ist im Wagen', 3500, () => { const n = D.einkauf.find(y => y.id === x.id); if (n) { n.erledigt = false; speichern('einkauf', n); } });
 }
 const katVon = x => x.kat || kategorie(x.text);
 function vEinkauf(m, tab) {
@@ -801,10 +964,10 @@ function vEinkauf(m, tab) {
   $$('[data-l]', m).forEach(c => c.onclick = () => { einkaufLaden = c.dataset.l; render(); });
   $$('[data-f]', m).forEach(c => c.onclick = () => { einkaufFilter = c.dataset.f; render(); });
   $$('[data-v]', m).forEach(b => b.onclick = () => einkaufNeu(b.dataset.v));
-  $$('[data-c]', m).forEach(c => c.onchange = () => { const x = D.einkauf.find(i => i.id === c.dataset.c); Object.assign(x, { erledigt: true, erledigtVon: ICH.benutzer, erledigtAm: new Date().toISOString() }); setTimeout(() => speichern('einkauf', x), 250); });
+  $$('[data-c]', m).forEach(c => c.onchange = () => { const x = D.einkauf.find(i => i.id === c.dataset.c); c.closest('.it').classList.add('done'); setTimeout(() => abhaken(x), 220); });
   $$('[data-u]', m).forEach(c => c.onchange = () => { const x = D.einkauf.find(i => i.id === c.dataset.u); x.erledigt = false; speichern('einkauf', x); });
   $$('[data-x]', m).forEach(b => b.onclick = () => entfernen('einkauf', b.dataset.x));
-  const ea = $('#eaus'); if (ea) ea.onclick = () => { fertig.forEach(x => entfernen('einkauf', x.id)); toast('Aufgeräumt'); };
+  const ea = $('#eaus'); if (ea) ea.onclick = () => { entfernen('einkauf', fertig.map(x => x.id), fertig.length + ' Erledigte entfernt'); };
 }
 let katSuche = '';
 function vKatalog(m, seg) {
@@ -848,7 +1011,7 @@ function aufErledigt(a, an) {
     a.log.push({ wer: ICH.benutzer, am: new Date().toISOString() });
     if (a.wdh && a.wdh !== 'nie') {
       const n = pd(a.bis && a.bis > heute() ? a.bis : heute());
-      if (a.wdh === 'tag') n.setDate(n.getDate() + 1); else if (a.wdh === 'woche') n.setDate(n.getDate() + 7); else if (a.wdh === '2wochen') n.setDate(n.getDate() + 14); else n.setMonth(n.getMonth() + 1);
+      if (a.wdh === 'tag') n.setDate(n.getDate() + 1); else if (a.wdh === 'woche') n.setDate(n.getDate() + 7); else if (a.wdh === '2wochen') n.setDate(n.getDate() + 14); else { const tg = n.getDate(); n.setDate(1); n.setMonth(n.getMonth() + 1); n.setDate(Math.min(tg, new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate())); }
       a.bis = iso(n); a.erledigt = false; a.zuletzt = ICH.benutzer;
       toast('Erledigt! Nächstes Mal: ' + relTag(a.bis));
     } else { a.erledigt = true; a.erledigtVon = ICH.benutzer; a.erledigtAm = new Date().toISOString(); }
@@ -905,10 +1068,11 @@ function vEssen(m, tab) {
   const top = Object.entries(lieblings).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
   m.innerHTML = seg + `<div class="kh ew"><button class="ic" id="ev" aria-label="Vorige Woche">‹</button><h1>${essWoche === 0 ? 'Diese Woche' : essWoche === 1 ? 'Nächste Woche' : essWoche === -1 ? 'Letzte Woche' : 'Woche ab ' + dDe(tage[0])}</h1><button class="ic" id="en" aria-label="Nächste Woche">›</button></div>
   <div class="card" style="padding:0 16px"><div class="woche">${tage.map(s => { const e = D.essen.find(x => x.id === s) || {}; return `<div class="tag ${s === heute() ? 'heute' : ''}" data-t="${s}"><div class="wd">${WTL[pd(s).getDay()]}<small>${dDe(s)}</small></div><div class="gericht ${e.gericht ? '' : 'leer'}">${e.gericht ? esc(e.gericht) : 'Was gibt\u2019s?'}${e.notiz ? `<div class="mut sm">${esc(e.notiz)}</div>` : ''}</div>${e.koch ? av(e.koch, 32) : ''}</div>`; }).join('')}</div></div>
-  <div class="row" style="margin:12px 0"><a class="btn pri" href="#essen/gerichte">📖 Aus über 600 Gerichten wählen</a></div>
+  <div class="row" style="margin:12px 0">${tage.some(t => t >= heute() && !(D.essen.find(x => x.id === t) || {}).gericht) ? '<button class="pri" id="ewf">✨ Woche automatisch planen</button>' : ''}<a class="btn" href="#essen/gerichte">📖 Gericht aussuchen</a></div>
   ${top.length ? `<h2>❤️ Lieblingsessen</h2><div class="chips">${top.map(t => `<span class="chip txt">${esc(t)}</span>`).join('')}</div>` : ''}`;
   $('#ev').onclick = () => { essWoche--; render(); }; $('#en').onclick = () => { essWoche++; render(); };
   $$('.tag', m).forEach(t => t.onclick = () => essenForm(t.dataset.t, top));
+  if ($('#ewf')) $('#ewf').onclick = () => wochePlanen(tage.filter(t => t >= heute() && !(D.essen.find(x => x.id === t) || {}).gericht));
 }
 function essenForm(tag, top) {
   if (!window.GERICHTE) { gerichteLaden().then(() => essenForm(tag, top)); return; }
@@ -1063,13 +1227,9 @@ function schichtInfo(b) {
 function schichtAm(b, tag) { const i = schichtInfo(b); const k = i && i.tage[tag]; return k ? i.arten.find(a => a.k === k) || null : null; }
 const schichtLeute = () => alle().filter(b => schichtInfo(b));
 const zeitText = a => a.von ? a.von + '–' + a.bis : '';
-let schichtTimer = null;
 function schichtSpeichern(b, info) {
   const p = Object.assign({}, prof(b), { id: b, benutzer: b, schichtArten: info.arten, schichtTitel: info.titel, schichten: info.tage });
-  const i = D.profil.findIndex(x => x.id === b); if (i >= 0) D.profil[i] = p; else D.profil.push(p);
-  render();
-  clearTimeout(schichtTimer);
-  schichtTimer = setTimeout(async () => { const k = Object.assign({}, p); delete k.id; delete k._g; delete k._von; try { await api('setzen', { c: 'profil', id: b, o: k }); } catch (e) { toast('Nicht gespeichert: ' + e.message); laden(true); } }, 1200);
+  merken('profil', p, 1200); render();
 }
 const stunden = a => { if (!a || !a.von || !a.bis) return 0; const [h1, m1] = a.von.split(':').map(Number), [h2, m2] = a.bis.split(':').map(Number); let d = (h2 * 60 + m2) - (h1 * 60 + m1); if (d <= 0) d += 1440; return d / 60; };
 let sch = { wer: '', jahr: new Date().getFullYear(), mon: new Date().getMonth(), pinsel: '' };
@@ -1097,7 +1257,7 @@ function vSchicht(m, b) {
   </div></div>
   <h2>Im ${MON[mon]}</h2>
   <div class="summe">${info.arten.filter(a => zaehl[a.k]).map(a => `<span style="--c:${esc(a.c)}"><i></i>${esc(a.n)}: <b>${zaehl[a.k]}</b></span>`).join('') || '<span>Noch nichts eingetragen</span>'}${std ? `<span>≈ <b>${Math.round(std * 10) / 10}</b> Std.</span>` : ''}</div>
-  <h2>Nächste 14 Tage</h2><div class="card" style="padding:0 16px">${[...Array(14)].map((_, i) => { const s = plusTage(t0, i), a = schichtAm(b, s); return `<div class="dienst"><span class="code" style="--c:${a ? esc(a.c) : '#c7c7cc'}">${a ? esc(a.k) : '–'}</span><div class="t">${relTag(s)}, ${dDe(s)}<small>${a ? esc(a.n) + (a.von ? ' · ' + zeitText(a) + ' Uhr' : '') : 'nichts eingetragen'}</small></div></div>`; }).join('')}</div>
+  <h2>Nächste 14 Tage</h2><div class="card" style="padding:0 16px">${[...Array(14)].map((_, i) => { const s = plusTage(t0, i), a = schichtAm(b, s); return `<div class="dienst"><span class="code" style="--c:${a ? esc(a.c) : '#c7c7cc'}">${a ? esc(a.k) : '–'}</span><div class="t">${tagText(s)}<small>${a ? esc(a.n) + (a.von ? ' · ' + zeitText(a) + ' Uhr' : '') : 'nichts eingetragen'}</small></div></div>`; }).join('')}</div>
   ${darf ? `<div class="row" style="margin-top:16px"><button id="srh">🔁 Rhythmus eintragen</button><button id="sar">Dienste bearbeiten</button></div>` : ''}`;
   const geh = n => { sch.mon += n; if (sch.mon < 0) { sch.mon = 11; sch.jahr--; } if (sch.mon > 11) { sch.mon = 0; sch.jahr++; } render(); };
   $('#sv').onclick = () => geh(-1); $('#sn').onclick = () => geh(1);
@@ -1176,7 +1336,10 @@ function vIch(m) {
   $$('[data-th]', m).forEach(b => b.onclick = () => { localStorage.setItem('fw_theme', b.dataset.th); themaSetzen(); render(); }); sprachKnoepfe(m);
   $('#pbe2').onclick = () => profilForm(ICH.benutzer);
   $('#pwf').onsubmit = async ev => { ev.preventDefault(); try { const r = await api('passwort', { alt: $('#pa').value, neu: $('#pn').value }); TOKEN = r.token; localStorage.setItem('fw_token', TOKEN); toast('Passwort geändert ✓'); $('#pwf').reset(); } catch (er) { toast(er.message); } };
-  $('#ab').onclick = abmelden;
+  $('#ab').onclick = e => {
+    if (AUS.length && !e.target.dataset.sicher) { e.target.dataset.sicher = 1; e.target.textContent = AUS.length + ' Änderungen noch nicht gesendet. Trotzdem abmelden?'; senden(); return; }
+    abmelden();
+  };
   const osf = $('#osf'); if (osf) osf.onsubmit = async ev => { ev.preventDefault(); try { await api('pushSetzen', { app: $('#osa').value, key: $('#osk').value }); toast('Gespeichert. Schalte jetzt oben Push ein.'); await laden(true); render(); } catch (er) { toast(er.message); } };
 }
 
@@ -1214,7 +1377,7 @@ function demoStart() {
   A('Rasen mähen', '', null);
   A('Bad putzen', 'kim', 2, { wdh: 'woche', log: [{ wer: 'kim', am: vorH(160) }, { wer: 'kati', am: vorH(20) }] });
   ['Spaghetti Bolognese', 'Hähnchen-Curry', '', 'Pizza 🍕', 'Raclette', 'Kartoffelsalat mit Würstchen', ''].forEach((g, i) => { const mo = pd(t); mo.setDate(mo.getDate() - ((mo.getDay() + 6) % 7) + i); if (g) d.essen.push({ id: iso(mo), gericht: g, koch: ['kati', 'stephan', '', 'colin', 'kati', 'kati', ''][i] }); });
-  const geheim = { stephan: { sv: '12 210170 W 123', steuer: '12 345 678 901', kk: 'TK', ausweisBis: plusTage(t, 45), passBis: plusTage(t, 800) } };
+  const geheim = { stephan: { sv: '00 010100 X 000', steuer: '12 345 678 901', kk: 'TK', ausweisBis: plusTage(t, 45), passBis: plusTage(t, 800) } };
   localStorage.setItem('fw_demo', JSON.stringify({ d, geheim }));
 }
 function demoApi(a, q) {
@@ -1266,13 +1429,14 @@ function umfrageForm(p) {
 }
 /* ============ Gerichte-Sammlung ============ */
 let gSuche = '', gKueche = '', gMerk = '', gNurFav = false;
+const G_KURZ = 8; // je Küche zuerst nur so viele zeigen
 function gerichteLaden() {
   if (window.GERICHTE) return Promise.resolve();
   if (!gerichteLaden.p) gerichteLaden.p = new Promise((ok, err) => { const sc = document.createElement('script'); sc.src = 'gerichte.js?v=' + VERSION; sc.onload = ok; sc.onerror = () => { gerichteLaden.p = null; err(new Error('Gerichte konnten nicht geladen werden.')); }; document.head.append(sc); });
   return gerichteLaden.p;
 }
 const favListe = () => (D.essen.find(e => e.id === 'favoriten') || {}).liste || [];
-function favUmschalten(n) { const f = Object.assign({ id: 'favoriten', liste: [] }, D.essen.find(e => e.id === 'favoriten') || {}); f.liste = f.liste.includes(n) ? f.liste.filter(x => x !== n) : [...f.liste, n]; speichern('essen', f); }
+function favUmschalten(n) { const f = Object.assign({ id: 'favoriten', liste: [] }, D.essen.find(e => e.id === 'favoriten') || {}); f.liste = f.liste.includes(n) ? f.liste.filter(x => x !== n) : [...f.liste, n]; merken('essen', f, 800); return f.liste.includes(n); }
 function vGerichte(m, seg) {
   if (!window.GERICHTE) { m.innerHTML = seg + '<div class="empty"><span class="spin"></span> Gerichte werden geladen …</div>'; gerichteLaden().then(() => { if (seite()[1] === 'gerichte') render(); }).catch(e => toast(e.message)); return; }
   const fav = favListe(), q = gSuche.trim().toLowerCase();
@@ -1285,14 +1449,14 @@ function vGerichte(m, seg) {
   <div class="chips gscroll"><span class="chip txt ${!gKueche ? 'on' : ''}" data-gk="">Alle Küchen</span>${GERICHTE.map(([k, l]) => `<span class="chip txt ${gKueche === k ? 'on' : ''}" data-gk="${esc(k)}">${esc(k)} <span class="mut">${l.length}</span></span>`).join('')}</div>
   <div class="chips gscroll" style="margin:8px 0 14px"><span class="chip txt ${gNurFav ? 'on' : ''}" id="gfav">❤️ Favoriten${fav.length ? ' ' + fav.length : ''}</span>${GERICHT_MERKMALE.map(([k, t]) => `<span class="chip txt ${gMerk === k ? 'on' : ''}" data-gm="${k}">${t}</span>`).join('')}</div>
   <p class="mut sm" style="margin:0 0 10px">${anzahl === gesamt ? gesamt + ' Gerichte' : anzahl + ' von ' + gesamt + ' Gerichten'} · antippen und Tag wählen</p>
-  ${gruppen.map(([k, l]) => `<h2>${esc(k)}</h2><div class="card" style="padding:0 16px">${l.map(g => `<div class="gr" data-g="${esc(g[0])}"><div class="t"><b>${esc(g[0])}</b><small>${esc(g[1])}</small></div>${geplant.has(g[0]) ? '<span class="mut sm">📅</span>' : ''}<button class="ghost ic gf ${fav.includes(g[0]) ? 'on' : ''}" data-gf="${esc(g[0])}" aria-label="Favorit">${fav.includes(g[0]) ? '❤️' : '🤍'}</button></div>`).join('')}</div>`).join('') || '<div class="empty">Nichts gefunden. Probier ein anderes Wort.</div>'}`;
+  ${gruppen.map(([k, l]) => `<h2>${esc(k)}</h2><div class="card" style="padding:0 16px">${(gKueche || gNurFav ? l : l.slice(0, G_KURZ)).map(g => `<div class="gr" data-g="${esc(g[0])}"><div class="t"><b>${esc(g[0])}</b><small>${esc(g[1])}</small></div>${geplant.has(g[0]) ? '<span class="mut sm">📅</span>' : ''}<button class="ghost ic gf ${fav.includes(g[0]) ? 'on' : ''}" data-gf="${esc(g[0])}" aria-label="Favorit">${fav.includes(g[0]) ? '❤️' : '🤍'}</button></div>`).join('')}${!gKueche && !gNurFav && l.length > G_KURZ ? `<a class="gmehr" data-gk="${esc(k)}">Alle ${l.length} anzeigen</a>` : ''}</div>`).join('') || '<div class="empty">Nichts gefunden. Probier ein anderes Wort.</div>'}`;
   const su = $('#gsu');
   su.oninput = () => { clearTimeout(vGerichte.t); vGerichte.t = setTimeout(() => { gSuche = su.value; const pos = su.selectionStart; render(); const n = $('#gsu'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 250); };
   $('#gsf').onsubmit = e => { e.preventDefault(); su.blur(); };
   $$('[data-gk]', m).forEach(c => c.onclick = () => { gKueche = c.dataset.gk; render(); scrollTo(0, 0); });
   $$('[data-gm]', m).forEach(c => c.onclick = () => { gMerk = gMerk === c.dataset.gm ? '' : c.dataset.gm; render(); });
   $('#gfav').onclick = () => { gNurFav = !gNurFav; render(); };
-  $$('[data-gf]', m).forEach(b => b.onclick = e => { e.stopPropagation(); favUmschalten(b.dataset.gf); });
+  $$('[data-gf]', m).forEach(b => b.onclick = e => { e.stopPropagation(); const an = favUmschalten(b.dataset.gf); b.classList.toggle('on', an); b.textContent = an ? '❤️' : '🤍'; $('#gfav').textContent = '❤️ Favoriten' + (favListe().length ? ' ' + favListe().length : ''); if (gNurFav) render(); });
   const finde = n => GERICHTE.flatMap(k => k[1]).find(g => g[0] === n);
   $$('[data-g]', m).forEach(r => r.onclick = () => gerichtWaehlen(finde(r.dataset.g)));
   $('#gzuf').onclick = () => { const l = gruppen.flatMap(g => g[1]); if (l.length) gerichtWaehlen(l[Math.floor(Math.random() * l.length)], true); };
@@ -1322,6 +1486,97 @@ function gerichtWaehlen(g, zufall) {
       if (aufListe) { const da = D.einkauf.filter(x => !x.erledigt).map(x => x.text.toLowerCase()); const neu = z.split(/[,;\n]/).map(x => x.trim()).filter(x => x && !da.includes(x.toLowerCase())); if (neu.length) { einkaufNeu(neu.join(',')); msg += ', ' + neu.length + ' Zutaten sind auf der Einkaufsliste'; } }
       toast(msg + ' ✓', 3500);
     };
+  });
+}
+function zutatenAufListe(texte) {
+  const da = new Set(D.einkauf.filter(x => !x.erledigt).map(x => x.text.toLowerCase())), neu = [];
+  texte.join(',').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).forEach(x => { const k = x.toLowerCase(); if (!da.has(k)) { da.add(k); neu.push(x); } });
+  if (neu.length) einkaufNeu(neu.join(','));
+  return neu.length;
+}
+/* Vorschlag für alle freien Tage: abwechselnde Küchen, Lieblingsgerichte bevorzugt, nichts doppelt */
+async function wochePlanen(frei) {
+  try { await gerichteLaden(); } catch (e) { toast(e.message); return; }
+  let art = '';
+  const fav = new Set(favListe()), kuerzlich = new Set(D.essen.filter(e => e.gericht && Math.abs(tageBis(e.id)) < 15).map(e => e.gericht));
+  const pool = () => GERICHTE.flatMap(([k, l]) => l.filter(g => { const m = g[2].split(' '); return !kuerzlich.has(g[0]) && (art ? m.includes(art) : !m.includes('suess') && !m.includes('fest') && !m.includes('grill')); }).map(g => ({ k, g })));
+  const ziehen = plan => {
+    const da = new Set(plan.filter(Boolean).map(x => x.g[0])), kueche = {}; plan.filter(Boolean).forEach(x => kueche[x.k] = (kueche[x.k] || 0) + 1);
+    const l = pool().filter(x => !da.has(x.g[0])); if (!l.length) return null;
+    // erst Küche, dann Gericht losen, sonst gewinnt immer die längste Liste
+    const lieb = l.filter(x => fav.has(x.g[0])); if (lieb.length && Math.random() < .5) return lieb[Math.floor(Math.random() * lieb.length)];
+    const ks = [...new Set(l.map(x => x.k))], min = Math.min(...ks.map(k => kueche[k] || 0)), kk = ks.filter(k => (kueche[k] || 0) === min), k = kk[Math.floor(Math.random() * kk.length)], n = l.filter(x => x.k === k);
+    return n[Math.floor(Math.random() * n.length)];
+  };
+  const alles = () => frei.reduce(p => [...p, ziehen(p)], []);
+  let plan = alles();
+  modal('✨ Vorschlag für die Woche', `<div class="chips gscroll" id="wpa">${[['', 'Gemischt'], ['veg', '🥦 Vegetarisch'], ['schnell', '⚡ Schnell'], ['kinder', '🧒 Kinder mögen’s'], ['fisch', '🐟 Fisch']].map(([k, t]) => `<span class="chip txt ${k ? '' : 'on'}" data-wa="${k}">${t}</span>`).join('')}</div>
+   <div class="card" id="wpl" style="padding:0 14px;margin:12px 0"></div>
+   <label class="row nw" style="color:var(--ink)"><input type="checkbox" id="wpz"> 🛒 Alle Zutaten auf die Einkaufsliste setzen</label>
+   <div class="acts"><button class="links" id="wpn">🎲 Alle neu</button><button data-zu>Abbrechen</button><button class="pri" id="wpo">Übernehmen</button></div>`, md => {
+    const zeig = () => {
+      $('#wpl', md).innerHTML = frei.map((t, i) => `<div class="gr"><div class="t"><small>${tagText(t)}</small><b>${plan[i] ? esc(plan[i].g[0]) : 'Kein passendes Gericht'}</b></div><button class="ghost ic" data-wt="${i}" aria-label="Anderes Gericht">🔄</button></div>`).join('');
+      $$('[data-wt]', md).forEach(b => b.onclick = () => { const i = +b.dataset.wt; plan[i] = ziehen(plan) || plan[i]; zeig(); });
+    };
+    zeig();
+    $$('[data-wa]', md).forEach(c => c.onclick = () => { art = c.dataset.wa; $$('[data-wa]', md).forEach(x => x.classList.toggle('on', x === c)); plan = alles(); zeig(); });
+    $('#wpn', md).onclick = () => { plan = alles(); zeig(); };
+    $('#wpo', md).onclick = () => {
+      const mit = $('#wpz', md).checked; let n = 0;
+      frei.forEach((t, i) => { if (!plan[i]) return; n++; const g = plan[i].g, e = Object.assign({}, D.essen.find(x => x.id === t), { id: t, gericht: g[0], zutaten: g[1] }); if (mit) e.zutatenGesetzt = g[1]; merken('essen', e); });
+      const z = mit ? zutatenAufListe(plan.filter(Boolean).map(x => x.g[1])) : 0;
+      zu(); render(); toast(n + ' Tage geplant' + (z ? ', ' + z + ' Zutaten auf der Einkaufsliste' : '') + ' ✓', 3500);
+    };
+  });
+}
+/* ============ Suchen und schnell eintragen ============ */
+// „Zahnarzt Kim morgen um 15 Uhr“ → Titel, Datum, Uhrzeit, Personen
+function deuten(text) {
+  let r = ' ' + text + ' ', datum = '', zeit = ''; const t0 = heute();
+  const nimm = (re, f) => { const m = r.match(re); if (m && f(m) !== false) { r = r.replace(m[0], ' '); return true; } return false; };
+  const uhr = (h, mi) => { if (h > 23 || mi > 59) return false; zeit = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); };
+  nimm(/\s(?:um |ab )?(\d{1,2})[:.](\d{2}) ?uhr(?=\s)/i, m => uhr(+m[1], +m[2])) || nimm(/\s(?:um |ab )?(\d{1,2}):(\d{2})(?=\s)/i, m => uhr(+m[1], +m[2])) || nimm(/\s(?:um |ab )?(\d{1,2}) ?uhr(?=\s)/i, m => uhr(+m[1], 0));
+  const jahr = (t, mo, j) => { const js = j ? (+j < 100 ? 2000 + +j : +j) : pd(t0).getFullYear(); let d = new Date(js, mo, t); if (mo < 0 || mo > 11 || d.getMonth() !== mo) return false; if (!j && iso(d) < t0) d = new Date(js + 1, mo, t); datum = iso(d); };
+  nimm(/\s(?:am |den )?(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?=\s)/i, m => jahr(+m[1], m[2] - 1, m[3]))
+   || nimm(new RegExp('\\s(?:am |den )?(\\d{1,2})\\. ?(' + MON.join('|') + ')( \\d{4})?(?=\\s)', 'i'), m => jahr(+m[1], MON.findIndex(x => x.toLowerCase() === m[2].toLowerCase()), m[3] && m[3].trim()))
+   || nimm(/\sübermorgen(?=\s)/i, () => { datum = plusTage(t0, 2); }) || nimm(/\smorgen(?=\s)/i, () => { datum = plusTage(t0, 1); }) || nimm(/\sheute(?=\s)/i, () => { datum = t0; })
+   || nimm(/\sin (\d{1,3}) (tag|woche)(?:en|n)?(?=\s)/i, m => { datum = plusTage(t0, m[1] * (m[2].toLowerCase() === 'tag' ? 1 : 7)); })
+   || nimm(new RegExp('\\s(?:am |nächsten |kommenden )?(' + WTL.join('|') + ')(?=\\s)', 'i'), m => { const w = WTL.findIndex(x => x.toLowerCase() === m[1].toLowerCase()); datum = plusTage(t0, ((w - pd(t0).getDay() + 7) % 7) || 7); });
+  const wer = alle().filter(b => new RegExp('(^|[^\\p{L}])' + nameVon(b).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'iu').test(r));
+  return { titel: r.replace(/\s+/g, ' ').trim(), datum, zeit, wer };
+}
+function suchen() {
+  modal('Suchen oder eintragen', `<input id="sq" type="search" placeholder="z. B. Zahnarzt morgen 15 Uhr" autocomplete="off" enterkeyhint="search"><div id="serg"></div>`, md => {
+    const q = $('#sq', md), erg = $('#serg', md); let tun = [];
+    const zeile = (i, t, sub, f) => { tun.push(f); return `<a href="#" class="sz" data-s="${tun.length - 1}"><span class="ic">${i}</span><span class="t"><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></a>`; };
+    const geh = h => () => { zu(); location.hash = h; };
+    const zeig = () => {
+      const v = q.value.trim(), w = v.toLowerCase(); tun = []; let h = '';
+      const gr = (t, l) => { if (l.length) h += `<div class="kat">${t}</div><div class="card" style="padding:0 14px">${l.join('')}</div>`; };
+      if (!v) gr('Neu', [zeile('📅', 'Termin', '', () => terminForm({ datum: heute() })), zeile('✅', 'Aufgabe', '', () => aufForm({})), zeile('🛒', 'Einkaufsliste', '', geh('#einkauf')), zeile('📌', 'Zettel', '', () => zettelForm({})), zeile('📊', 'Umfrage', '', () => umfrageForm({})), zeile('📞', 'Wichtige Nummer', '', () => kontaktForm({}))]);
+      else {
+        const d = deuten(v), ohne = d.titel.replace(/\s*(?:für|fuer) [\p{L}]+$/iu, '') || d.titel;
+        const hat = (...x) => x.join(' ').toLowerCase().includes(w), l = [];
+        const tr = () => { const g = new Set(); return vorkommen(plusTage(heute(), -60), plusTage(heute(), 400)).filter(e => hat(e.t.titel, e.t.ort || '', e.t.notiz || '')).sort((a, b) => (a.tag < heute()) - (b.tag < heute()) || a.tag.localeCompare(b.tag)).filter(e => { const k = e.t.id || e.t.titel; return !g.has(k) && g.add(k); }).slice(0, 5); };
+        const neu = [zeile('📅', 'Termin: ' + d.titel, (d.datum ? tagText(d.datum) : 'Datum wählen') + (d.zeit ? ', ' + d.zeit + ' Uhr' : ''), () => terminForm({ titel: d.titel, datum: d.datum || heute(), zeit: d.zeit, wer: d.wer })),
+          zeile('✅', 'Aufgabe: ' + ohne, (d.wer[0] ? 'für ' + nameVon(d.wer[0]) : '') + (d.datum ? (d.wer[0] ? ', ' : '') + 'bis ' + tagText(d.datum) : ''), () => aufForm({ titel: ohne, bis: d.datum, fuer: d.wer[0] || '' })),
+          zeile('🛒', 'Auf die Einkaufsliste: ' + v, '', () => { einkaufNeu(v); toast('Steht auf der Einkaufsliste ✓'); }), zeile('📌', 'Zettel: ' + v, '', () => zettelForm({ text: v }))];
+        const zeitText2 = d.datum || d.zeit; // wer Datum oder Uhrzeit tippt, will eintragen: dann zuerst
+        if (zeitText2) gr('Eintragen', neu);
+        gr('Termine', tr().map(e => zeile('📅', e.t.titel, tagText(e.tag) + (e.t.zeit ? ', ' + e.t.zeit + ' Uhr' : ''), () => { const t = D.termine.find(x => x.id === e.t.id); t ? terminForm(t) : geh('#person/' + e.t.wer[0])(); })));
+        gr('Aufgaben', D.aufgaben.filter(a => hat(a.titel, a.notiz || '')).slice(0, 5).map(a => zeile(a.erledigt ? '☑️' : '✅', a.titel, a.fuer ? 'für ' + nameVon(a.fuer) : '', () => aufForm(a))));
+        gr('Einkauf', D.einkauf.filter(x => !x.erledigt && hat(x.text)).slice(0, 5).map(x => zeile('🛒', x.text, x.menge, geh('#einkauf'))));
+        gr('Pinnwand', D.pinnwand.filter(x => hat(x.text || '', (x.kommentare || []).map(k => k.text).join(' '))).slice(0, 5).map(x => zeile('📌', (x.text || '').slice(0, 80), nameVon(x.von), geh('#pinnwand'))));
+        gr('Familie', alle().filter(b => hat(nameVon(b))).map(b => zeile('👤', nameVon(b), '', geh('#person/' + b))));
+        gr('Nummern und Dokumente', D.dokumente.filter(x => hat(x.titel || '', x.notiz || '', x.tel || '')).slice(0, 5).map(x => x.art === 'kontakt' ? zeile('📞', x.titel, x.tel, () => kontaktForm(x)) : zeile('📄', x.titel || 'Dokument', nameVon(x.besitzer), geh('#person/' + x.besitzer))));
+        if (window.GERICHTE && w.length > 2) gr('Gerichte', GERICHTE.flatMap(k => k[1]).filter(g => hat(g[0])).slice(0, 5).map(g => zeile('🍽️', g[0], g[1], () => gerichtWaehlen(g))));
+        if (!zeitText2) gr('Neu eintragen', neu);
+      }
+      erg.innerHTML = h;
+      $$('[data-s]', erg).forEach(a => a.onclick = e => { e.preventDefault(); const f = tun[a.dataset.s]; zu(); f(); });
+    };
+    q.oninput = zeig; zeig(); q.focus();
+    gerichteLaden().then(() => { if (q.isConnected && q.value) zeig(); }).catch(() => {});
   });
 }
 /* ============ Rezepte: Zutaten merken ============ */
@@ -1380,7 +1635,7 @@ function kontaktForm(k) {
 function themaUmschalten() { const d = document.documentElement.dataset.theme === 'dark'; localStorage.setItem('fw_theme', d ? 'light' : 'dark'); themaSetzen(); render(); }
 const SPRACHE = () => localStorage.getItem('fw_lang') || 'de';
 function sprachSeg() { return `<div class="seg">${[['de', 'Deutsch'], ['pf', 'Pfälzisch']].map(([k, t]) => `<a data-lang="${k}" class="${SPRACHE() === k ? 'on' : ''}">${t}</a>`).join('')}</div>`; }
-function sprachKnoepfe(el) { $$('[data-lang]', el).forEach(b => b.onclick = () => { localStorage.setItem('fw_lang', b.dataset.lang); render(); if (b.dataset.lang === 'pf') toast('Ei gude, jetzt werd Pälzisch geschwätzt!'); }); }
+function sprachKnoepfe(el) { $$('[data-lang]', el).forEach(b => b.onclick = () => { localStorage.setItem('fw_lang', b.dataset.lang); rahmen = ['', '']; render(); if (b.dataset.lang === 'pf') toast('Ei gude, jetzt werd Pälzisch geschwätzt!'); }); }
 // Pfälzisch: ganze Texte (ohne Emoji davor) werden ersetzt, Eingaben der Familie bleiben, wie sie sind.
 const PF = {
  'Start': 'Start', 'Kalender': 'Kalenner', 'Schichten': 'Schichte', 'Einkauf': 'Eikaaf', 'Aufgaben': 'Uffgawe', 'Essen': 'Esse', 'Familie': 'Familje', 'Mehr': 'Meh',
@@ -1406,7 +1661,7 @@ const PF = {
  'Neues Passwort (mind. 6 Zeichen)': 'Neies Passwort (mindeschtens 6 Zeiche)', 'Ändern': 'Ännere', 'Abmelden': 'Abmelde', 'Auf diesem Gerät abmelden.': 'Uff dem Gerät abmelde.', 'Essensplan': 'Esseplan',
  'Mein Bereich': 'Mei Eck', 'Einstellungen': 'Eistellunge', 'Speichern': 'Speichere', 'Löschen': 'Lösche', 'Abbrechen': 'Loss gut sei', 'Hinzufügen': 'Dezu due', 'Bearbeiten': 'Bearbeide', 'Fertig': 'Fertisch', 'Zurück': 'Zurick',
  'Schließen': 'Zumache', 'Gespeichert ✓': 'Gespeichert ✓', 'Termin': 'Termin', 'Titel': 'Titel', 'Datum': 'Datum', 'Uhrzeit': 'Uhrzeit', 'Ort': 'Ort', 'Wer?': 'Wer?', 'Notiz': 'Notiz', 'Erledigte entfernen': 'Erledischtes wegmache',
- 'Heute': 'Heit', 'Morgen': 'Morje', 'heute': 'heit', 'morgen': 'morje', 'Gestern': 'Geschdert', 'Ja': 'Ei jo', 'Nein': 'Nä', 'Neu anmelden': 'Neu aamelde', 'Wichtige Nummern': 'Wischtische Nummere', 'Gerichte': 'Gerichte', 'Wochenplan': 'Wocheplan', 'Zufall': 'Zufall', 'Eintragen': 'Eitrache', 'An welchem Tag?': 'An welle Daach?', 'Wer kocht?': 'Wer kocht?', 'Alle Küchen': 'All Kische', 'Favoriten': 'Lieblinge', '＋ Kontakt': '＋ Kontakt', 'Anrufen': 'Aarufe', 'Fragen': 'Froche', 'Mehrere Antworten erlaubt': 'Mehrere Antworte erlaabt'
+ 'Heute': 'Heit', 'Morgen': 'Morje', 'heute': 'heit', 'morgen': 'morje', 'Gestern': 'Geschdert', 'Ja': 'Ei jo', 'Nein': 'Nä', 'Neu anmelden': 'Neu aamelde', 'Wichtige Nummern': 'Wischtische Nummere', 'Gerichte': 'Gerichte', 'Wochenplan': 'Wocheplan', 'Zufall': 'Zufall', 'Eintragen': 'Eitrache', 'An welchem Tag?': 'An welle Daach?', 'Wer kocht?': 'Wer kocht?', 'Alle Küchen': 'All Kische', 'Monat': 'Monat', 'Heute gibt’s': 'Heit gebbt’s', 'Noch offen': 'Noch offe', 'Nichts zu tun': 'Nix se due', 'Mein Dienst heute': 'Moin Dienscht heit', 'Rückgängig': 'Zurick demit', 'Gelöscht': 'Fort isses', 'Suchen oder eintragen': 'Suche odder eitrache', 'Woche automatisch planen': 'Die Woch fer misch plane', 'Gericht aussuchen': 'Esse aussuche', 'Vorschlag für die Woche': 'Vorschlaach fer die Woch', 'Übernehmen': 'So mache mer’s', 'Alle neu': 'All nei', 'Gemischt': 'Gemischt', 'Nichts eingetragen': 'Nix eigetrache', 'Favoriten': 'Lieblinge', '＋ Kontakt': '＋ Kontakt', 'Anrufen': 'Aarufe', 'Fragen': 'Froche', 'Mehrere Antworten erlaubt': 'Mehrere Antworte erlaabt'
 };
 const PF_WORT = [['Guten Morgen', 'Gude Morje'], ['Guten Tag', 'Gude'], ['Guten Abend', 'Gun Owend'], ['Gute Nacht', 'Gut Nacht'], ['Montag', 'Mondaach'], ['Dienstag', 'Dienschdaach'], ['Donnerstag', 'Donnerschdaach'], ['Freitag', 'Freidaach'], ['Samstag', 'Samschdaach'], ['Sonntag', 'Sunndaach'],
  ['Frühdienst', 'Frühdienscht'], ['Spätdienst', 'Spätdienscht'], ['Nachtdienst', 'Nachtdienscht'], ['Heute', 'Heit'], ['Morgen', 'Morje'], ['heute', 'heit'], ['Tagen', 'Daache'], ['Tage', 'Daache'], ['Jahre', 'Johr'],
@@ -1428,10 +1683,11 @@ function pfKnoten(root) {
 }
 new MutationObserver(ms => { if (SPRACHE() !== 'pf') return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) pfKnoten(n); else if (n.nodeType === 3 && n.parentElement) pfKnoten(n.parentElement); })); }).observe(document.body, { childList: true, subtree: true });
 themaSetzen(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themaSetzen);
+if (TOKEN && ICH) vomGeraet();
 render();
-if (TOKEN) laden(true);
-setInterval(() => { if (TOKEN && document.visibilityState === 'visible' && !$('.ov') && !document.activeElement.matches('input,textarea')) laden(true); }, 30000);
-document.addEventListener('visibilitychange', () => { if (TOKEN && document.visibilityState === 'visible') laden(true); });
+if (TOKEN) { laden(true); senden(); }
+setInterval(() => { if (TOKEN && document.visibilityState === 'visible' && darfStoeren()) laden(true); }, 30000);
+document.addEventListener('visibilitychange', () => { if (TOKEN && document.visibilityState === 'visible') { versuch = 0; senden(); laden(true); } });
 </script>
 </body>
 </html>
