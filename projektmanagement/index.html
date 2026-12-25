@@ -592,6 +592,9 @@ html[data-stil=ozean] .md .mfoot{position:static;background:none}
  #body table.stack :is(.m-x,td[data-l="Fällig"]){display:none}#body[data-v=rechnungen] table.stack th:nth-child(7){display:none}
 }
 @media(min-width:1500px){#body table.stack td.m-k{min-width:190px}}
+/* Stundensatz auswählen */
+.szw{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:-4px}.szw[hidden]{display:none}
+html[data-stil] .szw button{min-height:40px;padding:0 14px}html[data-stil] #modal .szw button[aria-pressed=true]{background:var(--a-tint,#0a84ff)!important;color:#fff!important}
 @media print{#tabs,#such,#entwb{display:none!important}}
 </style>
 </head>
@@ -928,16 +931,32 @@ function calc(b){
  if(!CALC){CALC=new Map();queueMicrotask(()=>{CALC=null})}
  let r=CALC.get(b);if(!r)CALC.set(b,r=calcNeu(b));return r;
 }
+// Stundensatz je Einsatz; ohne eigene Angabe gilt der Satz des Auftrags
+const zSatz=(z,b)=>z.satz===''||z.satz==null?(+b.satz||0):+z.satz||0;
+const stdWert=(l,b)=>l.reduce((s,z)=>s+r2((+z.std||0)*zSatz(z,b)),0);
+// Stunden als Belegpositionen: je Stundensatz eine Zeile
+function stdPos(b,c,text,beschr){
+ const zo=c.z.filter(t=>!t.abgerechnet),l=c.offStd?zo:c.z,m=new Map();
+ l.forEach(z=>{if(+z.std)m.set(zSatz(z,b),r2((m.get(zSatz(z,b))||0)+ +z.std))});
+ if(!m.size)m.set(+b.satz||0,0);
+ return [...m].sort((x,y)=>x[0]-y[0]).map(([p,n])=>({text,beschr,menge:n,einh:'Std',preis:p||''}));
+}
+// Sätze zur Auswahl: zuerst die dieses Kunden, dann die übrigen, jeweils die häufigsten
+function satzListe(b){
+ const m=new Map(),add=(v,k)=>{v=+v;if(v>0)m.set(v,(m.get(v)||0)+(k===b.kunde?1000:1))};
+ S.bestellungen.forEach(x=>add(x.satz,x.kunde));S.zeiten.forEach(z=>add(z.satz,by('bestellungen',z.bestellung)?.kunde));
+ return [...m].sort((x,y)=>y[1]-x[1]).slice(0,6).map(x=>x[0]).sort((x,y)=>x-y);
+}
 function calcNeu(b){
  const z=S.zeiten.filter(t=>t.bestellung===b.id),zo=z.filter(t=>!t.abgerechnet);
  const std=sum(z,'std'),offStd=sum(zo,'std');
  const erl=sum(z,'mengeErl'),mat=sum(z,'material'),anf=sum(z,'anfahrtSumme'),offMat=sum(zo,'material'),offAnf=sum(zo,'anfahrtSumme');
- const satz=+b.satz||0;
- const wert=(b.art==='stunden'?std*satz:(+b.pauschale||0))+mat+anf;
+ const lohn=stdWert(z,b);
+ const wert=(b.art==='stunden'?lohn:(+b.pauschale||0))+mat+anf;
  const rech=S.rechnungen.filter(r=>r.bestellung===b.id&&r.status!=='storniert'&&r.status!=='entwurf');
  const berechnet=sum(rech,'betrag');
- const offen=b.status==='abgerechnet'?0:Math.max(0,b.art==='stunden'?offStd*satz+offMat+offAnf:wert-berechnet);
- return {z,std,erl,ps:posStand(b,z),offStd,mat,anf,offMat,offAnf,wert,rech,berechnet,offen};
+ const offen=b.status==='abgerechnet'?0:Math.max(0,b.art==='stunden'?stdWert(zo,b)+offMat+offAnf:wert-berechnet);
+ return {z,std,lohn,erl,ps:posStand(b,z),offStd,mat,anf,offMat,offAnf,wert,rech,berechnet,offen};
 }
 const bar=(v,max)=>max?`<div class="bar" title="${num(v)} von ${num(max)} Std."><i class="${v>max?'over':''}" style="width:${Math.min(100,v/max*100)}%"></i></div>`:'';
 const artL=a=>a==='stunden'?'Stunden':'Pauschal';
@@ -1197,21 +1216,22 @@ function tagListe(b,c){
    const ma=z.team?.length?z.team.map(mname).join(' · '):(z.mitarbeiter?mname(z.mitarbeiter):'–');
    return `<tr data-tag="${esc(z.id)}" style="cursor:pointer"><td>${fdate(z.datum)}</td><td>${esc(ma)}</td><td>${esc(z.taetigkeit||'')}</td>${bPos(b).length?`<td>${bPos(b).map((p,i)=>[p,erlPos(z,p,i)]).filter(([,n])=>n).map(([p,n])=>`${num(n)} ${esc(p.einheit||'')}${bPos(b).length>1?' <small class="mut">'+esc(p.text)+'</small>':''}`).join('<br>')||'–'}</td>`:''}</tr>`}).join('')}</tbody></table>`;
  }
- const kopf=`<div class="ds" style="margin-bottom:10px"><div><b>${num(c.std)} Std.</b><span>Stunden gesamt</span></div><div><b>${eur(c.mat)}</b><span>Material</span></div><div><b>${eur(c.anf)}</b><span>Anfahrt</span></div></div>`;
+ const kopf=`<div class="ds" style="margin-bottom:10px"><div><b>${num(c.std)} Std.</b><span>Stunden gesamt</span></div><div><b>${eur(c.lohn)}</b><span>Wert der Stunden</span></div><div><b>${eur(c.mat)}</b><span>Material</span></div><div><b>${eur(c.anf)}</b><span>Anfahrt</span></div></div>`;
  if(!t.length)return kopf+'<p class="mut">Noch keine Stunden erfasst.</p>';
- return kopf+`<table class="stack"><thead><tr><th>Datum</th><th>Mitarbeiter</th><th>Zeit</th><th class="n">Stunden</th><th class="n">Material</th><th class="n">Anfahrt</th></tr></thead><tbody>${t.map(z=>{
+ return kopf+`<table class="stack"><thead><tr><th>Datum</th><th>Mitarbeiter</th><th>Zeit</th><th class="n">Stunden</th><th class="n">Preis / Std.</th><th class="n">Material</th><th class="n">Anfahrt</th></tr></thead><tbody>${t.map(z=>{
   const ma=z.team?.length?z.team.map(mname).join(' · '):(z.mitarbeiter?mname(z.mitarbeiter):'–');
   const zeit=z.von&&z.bis?`${esc(z.von)}–${esc(z.bis)}${+z.pause?` <small class="mut">(${num(z.pause)} Min. Pause)</small>`:''}`:'–';
   const st=z.pauschal?'<span class="pill">pauschal</span>':z.team?.length>1&&z.stdJe?`${num(z.std)}<small class="mut" style="display:block">${z.team.length} × ${num(z.stdJe)}</small>`:num(z.std);
-  return `<tr data-tag="${esc(z.id)}" style="cursor:pointer"><td>${fdate(z.datum)}${z.abgerechnet?' <span class="pill p-ok">abgerechnet</span>':''}</td><td>${esc(ma)}${z.taetigkeit?`<small class="mut" style="display:block">${esc(z.taetigkeit)}</small>`:''}</td><td>${zeit}</td><td class="n">${st}</td><td class="n">${+z.material?eur(z.material)+(z.matArt==='gesamt'?'<small class="mut" style="display:block">gesamt</small>':''):'–'}</td><td class="n">${+z.anfahrtSumme?eur(z.anfahrtSumme)+(z.anfahrtJeMa==='ja'&&z.team?.length>1?`<small class="mut" style="display:block">${z.team.length} × ${eur(z.anfahrt)}</small>`:''):'–'}</td></tr>`}).join('')}</tbody>
- <tfoot><tr><td colspan="3">Summe</td><td class="n">${num(c.std)}</td><td class="n">${eur(c.mat)}</td><td class="n">${eur(c.anf)}</td></tr></tfoot></table>`;
+  return `<tr data-tag="${esc(z.id)}" style="cursor:pointer"><td>${fdate(z.datum)}${z.abgerechnet?' <span class="pill p-ok">abgerechnet</span>':''}</td><td>${esc(ma)}${z.taetigkeit?`<small class="mut" style="display:block">${esc(z.taetigkeit)}</small>`:''}</td><td>${zeit}</td><td class="n">${st}</td><td class="n">${z.pauschal||!+z.std?'–':zSatz(z,b)?eur(zSatz(z,b)):'<span class="due">fehlt</span>'}</td><td class="n">${+z.material?eur(z.material)+(z.matArt==='gesamt'?'<small class="mut" style="display:block">gesamt</small>':''):'–'}</td><td class="n">${+z.anfahrtSumme?eur(z.anfahrtSumme)+(z.anfahrtJeMa==='ja'&&z.team?.length>1?`<small class="mut" style="display:block">${z.team.length} × ${eur(z.anfahrt)}</small>`:''):'–'}</td></tr>`}).join('')}</tbody>
+ <tfoot><tr><td colspan="3">Summe</td><td class="n">${num(c.std)}</td><td class="n">${eur(c.lohn)}</td><td class="n">${eur(c.mat)}</td><td class="n">${eur(c.anf)}</td></tr></tfoot></table>`;
 }
 function stdMaske(bid,tid){
  const b=by('bestellungen',bid);if(!b)return;
  const o=tid?{...(by('zeiten',tid)||{})}:{pauschal:b.art==='pauschal',datum:today(),team:[],von:'07:00',bis:'',pause:0,material:'',matArt:'tag',anfahrt:18,anfahrtJeMa:'ja'};
  if(!o.team&&o.mitarbeiter)o.team=[o.mitarbeiter];
  const sel=new Set(o.team||[]),ms=refOpts('mitarbeiter')();
- const PB=b.art==='pauschal';if(PB)o.pauschal=true;const PL=PB?bPos(b):[];
+ const PB=b.art==='pauschal';if(PB)o.pauschal=true;
+ const saetze=PB?[]:satzListe(b),satz0=tid?zSatz(o,b):+b.satz||0;const PL=PB?bPos(b):[];
  modal(`<h3>${PB?'Einsatz erfassen':'Stunden erfassen'}</h3>
  <p class="mut" style="margin:-8px 0 12px">${b.nr?'Nr. '+esc(b.nr)+' · ':''}${esc(b.titel)}</p>
  <form id="sf"><div class="fg">
@@ -1222,6 +1242,8 @@ function stdMaske(bid,tid){
  <label class="s_k">Anfang<input type="time" id="s_v" value="${esc(o.von||'')}" step="300"></label>
  <label class="s_k">Ende<input type="time" id="s_b" value="${esc(o.bis||'')}" step="300"></label>
  <label class="s_k">Pause (Min.)<input type="number" id="s_p" min="0" step="5" inputmode="numeric" value="${esc(o.pause||0)}"></label>
+ <label class="s_k">Preis pro Stunde (€, netto)<input type="number" id="s_sz" min="0" step="0.01" inputmode="decimal" value="${esc(satz0||'')}" placeholder="z. B. 28"></label>
+ ${saetze.length?`<div class="s_k szw" role="group" aria-label="Preis pro Stunde auswählen">${saetze.map(v=>`<button type="button" data-sz="${v}">${eur(v)}</button>`).join('')}</div>`:''}
  <label class="s_k">Materialkosten (€)<input type="number" id="s_m" min="0" step="0.01" inputmode="decimal" value="${esc(o.material||'')}"></label>
  <label class="s_k">Material gilt für<select id="s_ma2"><option value="tag"${o.matArt!=='gesamt'?' selected':''}>diesen Tag</option><option value="gesamt"${o.matArt==='gesamt'?' selected':''}>die ganze Bestellung</option></select></label>
  <label class="s_k">Anfahrtskosten / Tag (€)<input type="number" id="s_a" min="0" step="0.01" inputmode="decimal" value="${esc(o.anfahrt||'')}"></label>
@@ -1230,10 +1252,11 @@ function stdMaske(bid,tid){
  </div>
  <div class="ds" id="s_sum" style="margin-top:14px"></div>
  <div class="mfoot"><div>${tid?'<button type="button" id="s_del">Löschen</button>':''}</div><div class="acts"><button type="button" id="s_cx">Abbrechen</button><button class="pri" type="submit">Speichern</button></div></div></form>`);
- const fm=$('#sf'),lese=()=>({...o,bestellung:bid,art:'tag',pauschal:$('#s_pa').checked,datum:$('#s_d').value,team:[...fm.querySelectorAll('#s_ma input:checked')].map(x=>x.value),von:$('#s_v').value,bis:$('#s_b').value,pause:+$('#s_p').value||0,material:+$('#s_m').value||0,matArt:$('#s_ma2').value,anfahrt:+$('#s_a').value||0,anfahrtJeMa:$('#s_aj').value,taetigkeit:$('#s_t').value.trim(),...(PL.length?(()=>{const pe={};fm.querySelectorAll('#s_pos input[data-pid]').forEach(i=>pe[i.dataset.pid]=+i.value||0);return {posErl:pe,mengeErl:Object.values(pe).reduce((a,n)=>a+n,0)}})():{})});
+ const fm=$('#sf'),lese=()=>({...o,bestellung:bid,art:'tag',pauschal:$('#s_pa').checked,datum:$('#s_d').value,team:[...fm.querySelectorAll('#s_ma input:checked')].map(x=>x.value),von:$('#s_v').value,bis:$('#s_b').value,pause:+$('#s_p').value||0,material:+$('#s_m').value||0,matArt:$('#s_ma2').value,anfahrt:+$('#s_a').value||0,anfahrtJeMa:$('#s_aj').value,taetigkeit:$('#s_t').value.trim(),satz:PB?'':$('#s_sz').value===''?'':+$('#s_sz').value,...(PL.length?(()=>{const pe={};fm.querySelectorAll('#s_pos input[data-pid]').forEach(i=>pe[i.dataset.pid]=+i.value||0);return {posErl:pe,mengeErl:Object.values(pe).reduce((a,n)=>a+n,0)}})():{})});
  const zeig=()=>{const x=lese(),r=tagRechnen(x);$('#s_n').textContent=r.n?'('+r.n+' ausgewählt)':'';
-  fm.querySelectorAll('.s_k').forEach(l=>{l.hidden=PB;l.style.opacity=x.pauschal?.4:'';l.querySelectorAll('input,select').forEach(i=>i.disabled=x.pauschal)});$('#s_sum').style.opacity=x.pauschal?.4:'';$('#s_sum').hidden=PB;$('#s_sum').innerHTML=`<div><b>${num(r.std)} Std.</b><span>${r.n>1?r.n+' Mitarbeiter × '+num(r.je)+' Std.':r.n===1?'1 Mitarbeiter':'Stunden'}</span></div><div><b>${eur(x.material)}</b><span>Material</span></div><div><b>${eur(r.anfSumme)}</b><span>Anfahrt${x.anfahrtJeMa==='ja'&&r.n>1?' ('+r.n+' × '+eur(x.anfahrt)+')':''}</span></div>`};
+  fm.querySelectorAll('.s_k').forEach(l=>{l.hidden=PB;l.style.opacity=x.pauschal?.4:'';l.querySelectorAll('input,select,button').forEach(i=>i.disabled=x.pauschal)});fm.querySelectorAll('[data-sz]').forEach(k=>k.setAttribute('aria-pressed',String(+k.dataset.sz===x.satz)));$('#s_sum').style.opacity=x.pauschal?.4:'';$('#s_sum').hidden=PB;$('#s_sum').innerHTML=`<div><b>${num(r.std)} Std.</b><span>${r.n>1?r.n+' Mitarbeiter × '+num(r.je)+' Std.':r.n===1?'1 Mitarbeiter':'Stunden'}</span></div><div><b>${eur(r2(r.std*(+x.satz||0)))}</b><span>${+x.satz?num(r.std)+' Std. × '+eur(x.satz):'Preis pro Stunde fehlt'}</span></div><div><b>${eur(x.material)}</b><span>Material</span></div><div><b>${eur(r.anfSumme)}</b><span>Anfahrt${x.anfahrtJeMa==='ja'&&r.n>1?' ('+r.n+' × '+eur(x.anfahrt)+')':''}</span></div>`};
  fm.addEventListener('input',zeig);fm.addEventListener('change',zeig);zeig();
+ fm.addEventListener('click',e=>{const k=e.target.closest('[data-sz]');if(k){$('#s_sz').value=k.dataset.sz;zeig()}});
  $('#s_q').addEventListener('input',()=>{const q=$('#s_q').value.trim().toLowerCase();fm.querySelectorAll('#s_ma>label').forEach(l=>l.hidden=!!q&&!l.textContent.toLowerCase().includes(q)&&!l.querySelector('input').checked)});
  $('#s_q').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
  const zur=()=>setTimeout(()=>showOrder(bid),30);
@@ -1243,16 +1266,20 @@ function stdMaske(bid,tid){
  fm.onsubmit=async e=>{
   e.preventDefault();if(laeuft)return;const x=lese(),r=tagRechnen(x);
   if(!x.datum){toast('Bitte ein Datum angeben.');return}
-  if(x.pauschal){if(!x.team.length){toast('Bitte mindestens einen Mitarbeiter auswählen.');return}Object.assign(x,{von:'',bis:'',pause:0,material:0,anfahrt:0})}
+  if(x.pauschal){if(!x.team.length){toast('Bitte mindestens einen Mitarbeiter auswählen.');return}Object.assign(x,{von:'',bis:'',pause:0,material:0,anfahrt:0,satz:''})}
   else{
   if((x.von||x.bis)&&x.bis&&!x.team.length){toast('Bitte mindestens einen Mitarbeiter auswählen.');return}
   if(x.team.length&&!(r.je>0)){toast('Bitte Anfang und Ende angeben.');return}
-  if(!r.std&&!x.material&&!x.anfahrt){toast('Bitte Stunden, Material oder Anfahrt eintragen.');return}}
+  if(!r.std&&!x.material&&!x.anfahrt){toast('Bitte Stunden, Material oder Anfahrt eintragen.');return}
+  if(x.satz!==''&&x.satz===(+b.satz||0))x.satz='';}   // gleicher Satz wie im Auftrag: folgt dem Auftrag
   const gleich=S.zeiten.find(z=>z.id!==tid&&z.bestellung===bid&&z.datum===x.datum&&(z.von||'')===x.von&&(z.bis||'')===x.bis&&[...(z.team||[])].sort().join()===[...x.team].sort().join());
   if(gleich){toast('Dieser Einsatz ist für den Tag schon erfasst.');return}
   const body={...x,mitarbeiter:x.team[0]||'',stdJe:r.je,std:r.std,anfahrtSumme:r.anfSumme,abgerechnet:!!o.abgerechnet,geaendert:Date.now()};delete body.id;if(!tid)body.erstellt=Date.now();
   laeuft=true;const sb=fm.querySelector('button[type=submit]');sb.disabled=true;sb.textContent='Speichert …';
-  if(await save('zeiten',tid||nid(),body)){toast(x.pauschal?'Einsatz gespeichert (pauschal)':num(r.std)+' Std. gespeichert');zur()}else{laeuft=false;sb.disabled=false;sb.textContent='Speichern'}
+  if(await save('zeiten',tid||nid(),body)){
+   // Auftrag hat noch keinen Satz: den ersten eingegebenen übernehmen, damit er beim nächsten Mal vorausgefüllt ist
+   const b2=by('bestellungen',bid);if(+x.satz&&b2&&!+b2.satz){const bd={...b2,satz:+x.satz,geaendert:Date.now()};delete bd.id;await save('bestellungen',bid,bd)}
+   toast(x.pauschal?'Einsatz gespeichert (pauschal)':num(r.std)+' Std. gespeichert');zur()}else{laeuft=false;sb.disabled=false;sb.textContent='Speichern'}
  };
 }
 /* ---------- Positionen einer Bestellung (pauschal) ---------- */
@@ -2200,6 +2227,7 @@ function neuerLieferschein(b){
  let pos;
  if(b.pos?.length)pos=b.pos.map(p=>({text:p.text,beschr:'',menge:+p.menge||0,einh:p.einheit||'',preis:+p.preis||''}));
  else if(an?.pos?.length)pos=an.pos.map(p=>({...p}));
+ else if(b.art==='stunden')pos=stdPos(b,c,b.titel||'Leistung','');
  else pos=[{text:b.titel||'Leistung',beschr:'',menge:b.art==='stunden'?r2(c.offStd||c.std):1,einh:b.art==='stunden'?'Std':'pauschal',preis:b.art==='stunden'?(+b.satz||''):(+b.pauschale||'')}];
  docEditor(null,{kunde:b.kunde,titel:b.titel,bestellung:b.id,ref:b.nr||'',ldatum:today(),pos},'LS');
 }
@@ -2352,7 +2380,7 @@ function neueRechnungAus(src,typ){
  if(typ==='angebot'){const a=src;docEditor(null,{kunde:a.kunde,titel:a.titel,pos:(a.pos||[]).map(p=>({...p})),ust:a.ust,bestellung:S.bestellungen.find(b=>b.angebot===a.id)?.id||''},'RE');return}
  const b=src,c=calc(b),an=by('angebote',b.angebot);
  let pos;
- if(b.art==='stunden')pos=[{text:'Arbeitsstunden',beschr:b.titel||'',menge:r2(c.offStd||c.std),einh:'Std',preis:+b.satz||''}];
+ if(b.art==='stunden')pos=stdPos(b,c,'Arbeitsstunden',b.titel||'');
  else if(c.ps.length&&c.ps.some(p=>+p.preis>0))pos=c.ps.map(p=>({text:p.text,beschr:'',menge:p.erlOffen||+p.menge||0,einh:p.einheit||'',preis:+p.preis||''}));
  else if(an?.pos?.length)pos=an.pos.map(p=>({...p}));
  else pos=[{text:b.titel||'Leistung',beschr:'',menge:1,einh:'pauschal',preis:+b.pauschale||''}];
