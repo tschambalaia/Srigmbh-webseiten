@@ -3521,6 +3521,24 @@ document.addEventListener('click',async e=>{
 
 // iPhone/iPad und Safari laden die App im Hintergrund oft neu. Dann soll sie dort weitermachen,
 // wo man war: zuletzt geöffneter Menüpunkt und die offene Detailansicht (für 4 Stunden gemerkt).
+/* ---------- PDF eines Belegs ansehen (gleiches Aussehen wie Druck und E-Mail-Anhang) ---------- */
+const LP_TYP={lieferscheine:'LS',rechnungen:'RE',auftraege:'AB'};
+async function pdfAnzeigen(vw,blob){const lib=await loadPdfLib();const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+ if(!vw.isConnected)return;vw.innerHTML='';const w=Math.max(280,vw.clientWidth||700),dpr=Math.min(2,window.devicePixelRatio||1);
+ for(let n=1;n<=doc.numPages;n++){if(!vw.isConnected)return;const pg=await doc.getPage(n),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/v0.width*dpr});
+  const cv=document.createElement('canvas');cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);cv.style.width='100%';vw.append(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise}}
+async function belegPdfAnsehen(kind,id){const a=by(kind,id),typ=LP_TYP[kind];if(!a||!typ)return;const name=belegName(a,typ)+'.pdf';
+ modal(`<h3 style="overflow-wrap:anywhere">${esc(name)}</h3><div class="acts" style="margin:-4px 0 12px"><button id="vb">← Zurück</button>${dl?'<button class="pri" id="vd" disabled>Herunterladen</button>':''}</div><div id="vw" class="pdfv"><p class="mut">PDF wird erstellt …</p></div>`);
+ $('#vb').onclick=()=>LP_ZEIG[kind](id);
+ try{const r=await api({a:'pdfErzeugen',html:await belegPDFhtml(a,typ)});if(!r.ok)throw new Error(r.fehler);
+  const blob=new Blob([vonB64(r.b64)],{type:'application/pdf'});
+  if($('#vd')){$('#vd').disabled=false;$('#vd').onclick=async()=>{try{await dl.save({filename:name,data:blob})}catch(e){if(e?.code!=='declined')toast('Download nicht möglich.')}}}
+  const vw=$('#vw');if(vw)await pdfAnzeigen(vw,blob);
+ }catch(e){if($('#vw'))$('#vw').innerHTML='<p class="mut">Das PDF konnte nicht erstellt werden. Über „Drucken / als PDF speichern“ geht es trotzdem.</p>'}}
+// Bestell-PDF des Kunden zu einem Beleg oder Auftrag
+function bestellPdfZu(kind,rec){const b=kind==='bestellungen'?rec:by('bestellungen',rec?.bestellung);if(!b)return null;
+ const f=(b.dateien||[]).map((d,i)=>({d,i})).filter(x=>/\.pdf$/i.test(x.d.name||'')||/pdf/i.test(x.d.mime||''));if(!f.length)return null;
+ const t=f.find(x=>b.nr&&String(x.d.name).includes(String(b.nr).trim()))||f[0];return {bid:b.id,i:t.i}}
 /* ---------- Schnellmenü: lange auf eine Zeile drücken (oder Rechtsklick) ---------- */
 // Das Menü nutzt die Knöpfe der Detailansicht. So gelten dieselben Regeln (z. B. festgeschriebene Rechnungen nicht löschbar).
 const LP_ZEIG={lieferscheine:showDelivery,rechnungen:showInvoice,bestellungen:showOrder,auftraege:showAuftrag};
@@ -3542,11 +3560,13 @@ function lpMenue(kind,id){const zeig=LP_ZEIG[kind],rec=by(kind,id);if(!zeig||!re
  const titel=kind==='lieferscheine'?'Lieferschein':kind==='rechnungen'?'Rechnung':kind==='auftraege'?'Auftragsbestätigung':'Auftrag';
  const ov=document.createElement('div');ov.className='lpov';
  ov.innerHTML=`<div class="lpsh" role="menu"><h3>${titel} ${esc(rec.nr||'Entwurf')}<small>${esc([rec.titel,by('kunden',rec.kunde)?.name].filter(Boolean).join(' · '))}</small></h3>
- <button data-lp="ansehen">Ansehen</button>${items.map(x=>`<button data-lp="${esc(x.k)}"${LP_LOESCH[x.k]?' class="lpdel"':''}>${esc(x.t)}</button>`).join('')}<button data-lp="abbr">Abbrechen</button></div>`;
+ <button data-lp="ansehen">Ansehen</button>${LP_TYP[kind]?'<button data-lp="pdf">PDF ansehen</button>':''}${bestellPdfZu(kind,rec)?'<button data-lp="bpdf">Bestellung des Kunden (PDF)</button>':''}${items.map(x=>`<button data-lp="${esc(x.k)}"${LP_LOESCH[x.k]?' class="lpdel"':''}>${esc(x.t)}</button>`).join('')}<button data-lp="abbr">Abbrechen</button></div>`;
  document.body.append(ov);
  ov.addEventListener('click',async e=>{if(e.target===ov){lpSchliessen(true);return}const b=e.target.closest('[data-lp]');if(!b)return;const k=b.dataset.lp;
   if(k==='abbr'){lpSchliessen(true);return}
   if(k==='ansehen'){lpSchliessen(false);return}
+  if(k==='pdf'){lpSchliessen(false);belegPdfAnsehen(kind,id);return}
+  if(k==='bpdf'){lpSchliessen(false);const x=bestellPdfZu(kind,rec);if(x)viewDoc('bestellungen',x.bid,x.i);return}
   if(LP_LOESCH[k]&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Wirklich löschen? Nochmal tippen';return}
   lpSchliessen(false);
   if(k==='#loesch'){edit('bestellungen',id);const d=$('#del');if(d){d.click();d.click()}return}
