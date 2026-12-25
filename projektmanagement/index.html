@@ -1476,6 +1476,7 @@ function showOrder(id){
  ${b.mitErinnerung||(b.erinnerungen||[]).length?`<h2>Erinnerungen</h2>
  <div id="erin">${erinList(b)}</div>`:''}
  <div class="acts" style="margin:14px 0 20px"><button class="pri" id="oe">Bearbeiten</button>${writable?(S.auftraege.some(x=>x.bestellung===b.id)?'<button id="oab">Auftragsbestätigung ansehen</button>':'<button id="oab">Auftragsbestätigung schreiben</button>')+'<button class="pri" id="olsm">📦 Lieferschein per Mail senden</button><button id="ols">Lieferschein nur schreiben</button><button id="ore">Rechnung schreiben</button>':''}</div>
+ ${!(b.pos||[]).length&&!+b.menge&&writable&&(b.dateien||[]).some(d=>/\.pdf$/i.test(d.name||'')||/pdf/i.test(d.mime||''))?`<div class="acts" style="margin:6px 0 2px"><button id="opdf">Positionen aus der Bestell-PDF übernehmen</button><span class="mut" style="font-size:14px">In diesem Auftrag sind noch keine Positionen gespeichert. Dann kann ein Lieferschein auch nur die Stunden vorschlagen.</span></div>`:''}
  ${S.lieferscheine.some(l=>l.bestellung===id)?(()=>{const r=auftragRest(b).filter(p=>p.voll);return r.length?`<h2>Noch zu liefern</h2><table class="stack ptab"><thead><tr><th>Position</th><th class="n">Auftrag</th><th class="n">geliefert</th><th class="n">offen</th></tr></thead><tbody>${r.map(p=>`<tr><td>${esc(p.text)}</td><td class="n">${num(p.voll)} ${esc(p.einh)}</td><td class="n">${num(p.geliefert)} ${esc(p.einh)}</td><td class="n"${p.voll-p.geliefert<0?' style="color:var(--redink,#d33)"':''}><strong>${num(r2(p.voll-p.geliefert))} ${esc(p.einh)}</strong></td></tr>`).join('')}</tbody></table>`:''})():''}
  ${S.lieferscheine.some(l=>l.bestellung===id)?`<h2>Lieferscheine</h2>${S.lieferscheine.filter(l=>l.bestellung===id).sort((x,y)=>String(y.ldatum).localeCompare(x.ldatum)).map(l=>`<div class="row" data-lsv="${esc(l.id)}"><div><strong>${esc(l.nr||'Entwurf')}</strong><small>${fdate(l.ldatum)}${l.titel?' · '+esc(l.titel):''}</small></div><div class="n">${lsSigPill(l)}</div></div>`).join('')}`:''}
  ${S.rechnungen.some(r=>r.bestellung===id)?`<h2>Rechnungen</h2>${S.rechnungen.filter(r=>r.bestellung===id).map(r=>`<div class="row" data-inv="${esc(r.id)}"><div><strong>${esc(r.nr||'Entwurf')}</strong><small>${fdate(r.datum)}${r.titel?' · '+esc(r.titel):''}</small></div><div class="n">${pill('rechnungen',r.status,r)}<small>${eur(r.betrag)}</small></div></div>`).join('')}`:''}
@@ -1484,7 +1485,7 @@ function showOrder(id){
  ${ast&&writable?`<div class="acts drop" id="dropz" style="margin:8px 0 20px"><label class="btn" style="cursor:pointer"><input type="file" id="up" multiple hidden>Datei hochladen</label><span class="mut dz">oder Dateien hierher ziehen</span><span class="mut" id="upst"></span></div>`:'<p class="mut" style="margin-bottom:20px">Hochladen ist in dieser Ansicht nicht verfügbar.</p>'}
  <div class="mfoot"><div></div><button id="cx">Schließen</button></div>`);
  $('#cx').onclick=closeModal;
- $('#oe').onclick=()=>edit('bestellungen',id);if($('#ore'))$('#ore').onclick=()=>neueRechnungAus(b,'bestellung');if($('#ols'))$('#ols').onclick=()=>neuerLieferschein(b);if($('#olsm'))$('#olsm').onclick=()=>{LS_NACH_SENDEN=b.id;neuerLieferschein(b)};if($('#oab'))$('#oab').onclick=()=>{const x=S.auftraege.find(y=>y.bestellung===b.id);x?showAuftrag(x.id):abAusBestellung(b)};document.querySelectorAll('#modal [data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv));document.querySelectorAll('#modal [data-lsv]').forEach(x=>x.onclick=()=>showDelivery(x.dataset.lsv));
+ $('#oe').onclick=()=>edit('bestellungen',id);if($('#ore'))$('#ore').onclick=()=>neueRechnungAus(b,'bestellung');if($('#ols'))$('#ols').onclick=()=>neuerLieferschein(b);if($('#opdf'))$('#opdf').onclick=()=>posAusPdf(b);if($('#olsm'))$('#olsm').onclick=()=>{LS_NACH_SENDEN=b.id;neuerLieferschein(b)};if($('#oab'))$('#oab').onclick=()=>{const x=S.auftraege.find(y=>y.bestellung===b.id);x?showAuftrag(x.id):abAusBestellung(b)};document.querySelectorAll('#modal [data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv));document.querySelectorAll('#modal [data-lsv]').forEach(x=>x.onclick=()=>showDelivery(x.dataset.lsv));
  bindDocs('bestellungen',id);bindErin(id);if($('#sth'))$('#sth').onclick=()=>stdMaske(id);document.querySelectorAll('#modal [data-tag]').forEach(x=>x.onclick=e=>{e.stopPropagation();stdMaske(id,x.dataset.tag)});if($('#wkn'))$('#wkn').onclick=()=>edit('wiederkehrend',null,{bestellung:id},{done:async()=>setTimeout(()=>showOrder(id),50)});
  if($('#oa'))$('#oa').onclick=()=>showOffer(a.id);
 if($('#oz'))$('#oz').onclick=()=>edit('zeiten',null,{bestellung:id});
@@ -2313,6 +2314,18 @@ function lsZuRechnung(id){
  $('#cx').onclick=()=>showDelivery(id);
  $('#lgo').onclick=()=>go([...document.querySelectorAll('#modal .team input:checked')].map(x=>x.value));
 }
+// Positionen einer bereits angehängten Bestell-PDF in den Auftrag übernehmen (Lieferscheine bleiben, wie sie sind)
+async function posAusPdf(b){const d=(b.dateien||[]).find(d=>/\.pdf$/i.test(d.name||'')||/pdf/i.test(d.mime||''));if(!d)return;
+ const bt=$('#opdf');if(bt){bt.disabled=true;bt.textContent='PDF wird gelesen …'}
+ try{const r=await api({a:'datei',id:d.id});if(!r.ok)throw new Error(r.fehler);
+  const text=await pdfZuText(new Blob([vonB64(r.b64)],{type:'application/pdf'}));
+  const p=bestellPdfLesen(text,S.kunden,d.name);const pos=(p.pos||[]).map((x,i)=>({id:'p'+(i+1),text:x.text||'',menge:x.menge||'',einheit:x.einheit||'',preis:x.preis||''}));
+  if(!pos.length){toast('In der PDF wurden keine Positionen gefunden. Bitte über „Bearbeiten“ eintragen.');if(bt){bt.disabled=false;bt.textContent='Positionen aus der Bestell-PDF übernehmen'}return}
+  const body={...b,pos};delete body.id;
+  if(!+b.budget){const v=r2(pos.filter(x=>istStd(x.einheit)).reduce((s2,x)=>s2+(+x.menge||0),0));if(v)body.budget=v}
+  if(await save('bestellungen',b.id,body)){toast(pos.length+' Position'+(pos.length===1?'':'en')+' übernommen.');showOrder(b.id)}
+  else if(bt){bt.disabled=false;bt.textContent='Positionen aus der Bestell-PDF übernehmen'}
+ }catch(e){toast('Die PDF konnte nicht gelesen werden.');if(bt){bt.disabled=false;bt.textContent='Positionen aus der Bestell-PDF übernehmen'}}}
 function neuerLieferschein(b){
  const rest=auftragRest(b);let pos=rest.filter(p=>p.menge>0||!p.voll);
  if(!pos.some(p=>p.voll)){pos=rest;if(S.lieferscheine.some(l=>l.bestellung===b.id))toast('Alle Mengen dieses Auftrags stehen schon auf Lieferscheinen.')}
