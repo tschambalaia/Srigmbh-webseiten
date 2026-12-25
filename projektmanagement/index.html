@@ -1431,8 +1431,11 @@ const ezSumme=l=>r2((l||[]).reduce((s2,e)=>s2+ezRechnen(e).ges,0));
 const lsStd=l=>(l.einsaetze||[]).length?ezSumme(l.einsaetze):r2((l.pos||[]).filter(p=>istStd(p.einh)).reduce((s2,p)=>s2+(+p.menge||0),0));
 // Grundpositionen des Auftrags (volle Mengen); apos merkt sich, zu welcher Auftragsposition eine Lieferscheinzeile gehört
 const istStd=e=>/^(std|stunde|h$)/i.test(String(e||'').trim());
-function auftragPos(b){const c=calc(b),an=by('angebote',b.angebot);let pos;const v=+b.budget||0,bp=bPos(b);
- if(bp.length)pos=bp.map((p,i)=>({text:p.text,beschr:'',menge:+String(p.menge??'').replace(',','.')||0,einh:p.einheit||p.einh||'',preis:+p.preis||'',apos:p.id||('p'+(i+1))}));
+// Auftragsbestätigung zum Auftrag (die neueste mit Positionen)
+const abZu=b=>S.auftraege.filter(x=>x.bestellung===b.id&&(x.pos||[]).length&&!/storn/i.test(x.status||'')).sort((x,y)=>String(y.datum||'').localeCompare(x.datum||''))[0];
+function auftragPos(b){const c=calc(b),an=by('angebote',b.angebot),ab=abZu(b);let pos;const v=+b.budget||0,bp=bPos(b);
+ if(ab)pos=ab.pos.map((p,i)=>({text:p.text,beschr:p.beschr||'',menge:+String(p.menge??'').replace(',','.')||0,einh:p.einh||p.einheit||'',preis:+p.preis||'',apos:'p'+(i+1)}));
+ else if(bp.length)pos=bp.map((p,i)=>({text:p.text,beschr:'',menge:+String(p.menge??'').replace(',','.')||0,einh:p.einheit||p.einh||'',preis:+p.preis||'',apos:p.id||('p'+(i+1))}));
  else if(an?.pos?.length)pos=an.pos.map((p,i)=>({...p,apos:'a'+(i+1)}));
  else if(b.art==='stunden')pos=stdPos(b,c,b.titel||'Leistung','').map((p,i)=>({...p,apos:'s'+(i+1)}));
  else pos=[{text:b.titel||'Leistung',beschr:'',menge:1,einh:'pauschal',preis:+b.pauschale||'',apos:'p1'}];
@@ -1476,7 +1479,7 @@ function showOrder(id){
  ${b.mitErinnerung||(b.erinnerungen||[]).length?`<h2>Erinnerungen</h2>
  <div id="erin">${erinList(b)}</div>`:''}
  <div class="acts" style="margin:14px 0 20px"><button class="pri" id="oe">Bearbeiten</button>${writable?(S.auftraege.some(x=>x.bestellung===b.id)?'<button id="oab">Auftragsbestätigung ansehen</button>':'<button id="oab">Auftragsbestätigung schreiben</button>')+'<button class="pri" id="olsm">📦 Lieferschein per Mail senden</button><button id="ols">Lieferschein nur schreiben</button><button id="ore">Rechnung schreiben</button>':''}</div>
- ${!(b.pos||[]).length&&!+b.menge&&writable&&(b.dateien||[]).some(d=>/\.pdf$/i.test(d.name||'')||/pdf/i.test(d.mime||''))?`<div class="acts" style="margin:6px 0 2px"><button id="opdf">Positionen aus der Bestell-PDF übernehmen</button><span class="mut" style="font-size:14px">In diesem Auftrag sind noch keine Positionen gespeichert. Dann kann ein Lieferschein auch nur die Stunden vorschlagen.</span></div>`:''}
+ ${!(b.pos||[]).length&&!+b.menge&&!abZu(b)&&writable&&(b.dateien||[]).some(d=>/\.pdf$/i.test(d.name||'')||/pdf/i.test(d.mime||''))?`<div class="acts" style="margin:6px 0 2px"><button id="opdf">Positionen aus der Bestell-PDF übernehmen</button><span class="mut" style="font-size:14px">In diesem Auftrag sind noch keine Positionen gespeichert. Dann kann ein Lieferschein auch nur die Stunden vorschlagen.</span></div>`:''}
  ${S.lieferscheine.some(l=>l.bestellung===id)?(()=>{const r=auftragRest(b).filter(p=>p.voll);return r.length?`<h2>Noch zu liefern</h2><table class="stack ptab"><thead><tr><th>Position</th><th class="n">Auftrag</th><th class="n">geliefert</th><th class="n">offen</th></tr></thead><tbody>${r.map(p=>`<tr><td>${esc(p.text)}</td><td class="n">${num(p.voll)} ${esc(p.einh)}</td><td class="n">${num(p.geliefert)} ${esc(p.einh)}</td><td class="n"${p.voll-p.geliefert<0?' style="color:var(--redink,#d33)"':''}><strong>${num(r2(p.voll-p.geliefert))} ${esc(p.einh)}</strong></td></tr>`).join('')}</tbody></table>`:''})():''}
  ${S.lieferscheine.some(l=>l.bestellung===id)?`<h2>Lieferscheine</h2>${S.lieferscheine.filter(l=>l.bestellung===id).sort((x,y)=>String(y.ldatum).localeCompare(x.ldatum)).map(l=>`<div class="row" data-lsv="${esc(l.id)}"><div><strong>${esc(l.nr||'Entwurf')}</strong><small>${fdate(l.ldatum)}${l.titel?' · '+esc(l.titel):''}</small></div><div class="n">${lsSigPill(l)}</div></div>`).join('')}`:''}
  ${S.rechnungen.some(r=>r.bestellung===id)?`<h2>Rechnungen</h2>${S.rechnungen.filter(r=>r.bestellung===id).map(r=>`<div class="row" data-inv="${esc(r.id)}"><div><strong>${esc(r.nr||'Entwurf')}</strong><small>${fdate(r.datum)}${r.titel?' · '+esc(r.titel):''}</small></div><div class="n">${pill('rechnungen',r.status,r)}<small>${eur(r.betrag)}</small></div></div>`).join('')}`:''}
@@ -2326,11 +2329,11 @@ async function posAusPdf(b){const d=(b.dateien||[]).find(d=>/\.pdf$/i.test(d.nam
   if(await save('bestellungen',b.id,body)){toast(pos.length+' Position'+(pos.length===1?'':'en')+' übernommen.');showOrder(b.id)}
   else if(bt){bt.disabled=false;bt.textContent='Positionen aus der Bestell-PDF übernehmen'}
  }catch(e){toast('Die PDF konnte nicht gelesen werden.');if(bt){bt.disabled=false;bt.textContent='Positionen aus der Bestell-PDF übernehmen'}}}
-function neuerLieferschein(b){
+function neuerLieferschein(b,abId){
  const rest=auftragRest(b);let pos=rest.filter(p=>p.menge>0||!p.voll);
  if(!pos.some(p=>p.voll)){pos=rest;if(S.lieferscheine.some(l=>l.bestellung===b.id))toast('Alle Mengen dieses Auftrags stehen schon auf Lieferscheinen.')}
  pos=pos.map(({voll,geliefert,...p})=>p);
- docEditor(null,{kunde:b.kunde,titel:b.titel,bestellung:b.id,ref:b.nr||'',ldatum:today(),pos,einsaetze:[{datum:today(),anz:(b.team||[]).length||1,von:'',bis:'',namen:(b.team||[]).map(mname).filter(x=>x!=='–').join(', ')}]},'LS');
+ docEditor(null,{kunde:b.kunde,titel:b.titel,bestellung:b.id,ref:b.nr||'',...(abId?{auftrag:abId}:{}),ldatum:today(),pos,einsaetze:[{datum:today(),anz:(b.team||[]).length||1,von:'',bis:'',namen:(b.team||[]).map(mname).filter(x=>x!=='–').join(', ')}]},'LS');
 }
 /* ---------- Aufträge (Auftragsbestätigungen) ---------- */
 function abPos(b){
@@ -2378,7 +2381,7 @@ function showAuftrag(id){
  const pos=()=>(a.pos||[]).map(p=>({...p}));
  on('#bpr',()=>druck(a,'AB'));on('#bse',()=>sendDialog(a,'AB',null,()=>showAuftrag(id)));
  on('#bed',()=>docEditor(id,null,'AB'));on('#bcp',()=>docEditor(null,{...a,angebot:'',versand:[]},'AB'));
- on('#bls',()=>docEditor(null,{kunde:a.kunde,titel:a.titel,bestellung:a.bestellung||'',ref:a.ref||'',auftrag:id,ldatum:today(),pos:pos()},'LS'));
+ on('#bls',()=>{const bb=a.bestellung&&by('bestellungen',a.bestellung);if(bb)return neuerLieferschein(bb,id);docEditor(null,{kunde:a.kunde,titel:a.titel,bestellung:a.bestellung||'',ref:a.ref||'',auftrag:id,ldatum:today(),pos:pos()},'LS')});
  on('#bre',()=>docEditor(null,{kunde:a.kunde,titel:a.titel,bestellung:a.bestellung||'',ref:a.ref||'',auftrag:id,ust:a.ust,lvon:today(),einleitung:(FI().einlRe||'')+'\n\nGemäß unserer Auftragsbestätigung '+a.nr+' vom '+fdate(a.datum)+'.',pos:pos()},'RE'));
  on('#bdel',async()=>{const b=$('#bdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';b.classList.add('blk');return}await del('auftraege',id);closeModal();toast('Auftragsbestätigung gelöscht')});
 }
