@@ -460,6 +460,7 @@ html[data-stil=apple] .nurpc{background:color-mix(in srgb,var(--a-orange) 12%,va
 .hnfarben button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:var(--f)!important;border:2px solid transparent;box-shadow:0 0 0 1px rgba(127,127,127,.4)}
 .hnfarben button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--a-blue,#0a84ff)}
 .hnsp{flex:1}
+.due{color:#d70015}html[data-theme=dark] .due{color:#ff6b60}
 #modal .hnseg button[aria-pressed=true]{background:var(--a-blue,#0a84ff)!important;color:#fff!important}
 #modal .hnfarben button[data-f]{background:var(--f)!important;background-image:none!important}
 #modal .hnfarben button[data-f][aria-pressed=true]{border-color:#fff!important;box-shadow:0 0 0 2.5px var(--a-blue,#0a84ff)!important}
@@ -598,7 +599,7 @@ html[data-stil=ozean] .md .mfoot{position:static;background:none}
 <header><div class="hw">
 <div class="brand"><img src="logo.jpg" alt="SR Industrieservice"><span>Projekte<small>SR-Industrieservice GmbH</small></span></div>
 <nav id="nav">
-<a href="#uebersicht">Übersicht</a><a href="#kalender">Kalender</a><a href="#angebote">Angebote</a><a href="#auftraege">Aufträge</a><a href="#lieferscheine">Lieferscheine</a><a href="#rechnungen">Rechnungen</a><a href="#artikel">Artikel</a><a href="#kunden">Kunden</a><a href="#mitarbeiter">Mitarbeiter</a><a href="#anwesend">Im Einsatz</a>
+<a href="#uebersicht">Übersicht</a><a href="#kalender">Kalender</a><a href="#angebote">Angebote</a><a href="#auftraege">Aufträge</a><a href="#lieferscheine">Lieferscheine</a><a href="#rechnungen">Rechnungen</a><a href="#artikel">Artikel</a><a href="#kunden">Kunden</a><a href="#mitarbeiter">Mitarbeiter</a><a href="#anwesend">Im Einsatz</a><a href="#kob" id="navKob" hidden>KOB-Stunden</a>
 </nav>
 <div class="usr" id="usr" hidden><button id="suchb" type="button" title="Alles durchsuchen (Strg+K)" aria-label="Alles durchsuchen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button id="me" title="Konto" aria-label="Konto"></button></div>
 </div></header>
@@ -2170,7 +2171,7 @@ function showDelivery(id){
  document.querySelectorAll('#modal [data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv));
  const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
  on('#lpr',()=>druck(a,'LS'));on('#lse',()=>sendDialog(a,'LS',null,()=>showDelivery(id)));
- on('#led',()=>docEditor(id,null,'LS'));on('#lcp',()=>docEditor(null,{...a,status:'offen',rechnung:'',versand:[],ldatum:today()},'LS'));
+ on('#led',()=>docEditor(id,null,'LS'));on('#lcp',()=>docEditor(null,{...a,status:'offen',rechnung:'',versand:[],ldatum:today(),lvon:'',kob:''},'LS'));
  on('#lre',()=>lsZuRechnung(id));
  on('#ldel',async()=>{const b=$('#ldel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';b.classList.add('blk');return}await del('lieferscheine',id);closeModal();toast('Lieferschein gelöscht')});
 }
@@ -2182,7 +2183,7 @@ function lsZuRechnung(id){
   const mehr=list.length>1;
   const preisVon=p=>p.preis!==''&&p.preis!=null?+p.preis:(by('artikel',p.art)?.preis??'');
   const pos=list.flatMap(l=>(l.pos||[]).map(p=>({...p,preis:preisVon(p),beschr:mehr?['Lieferschein '+l.nr+' vom '+fdate(l.ldatum),p.beschr].filter(Boolean).join('\n'):p.beschr})));
-  const ds=list.map(l=>l.ldatum).filter(Boolean).sort();
+  const ds=list.flatMap(l=>[l.lvon,l.ldatum]).filter(Boolean).sort();
   const fi=FI();
   docEditor(null,{kunde:ls.kunde,titel:mehr?'Sammelrechnung':ls.titel,bestellung:mehr?'':ls.bestellung||'',auftrag:mehr?'':ls.auftrag||'',ref:mehr?'':ls.ref||'',lvon:ds[0]||today(),lbis:ds.length>1&&ds[ds.length-1]!==ds[0]?ds[ds.length-1]:'',
    einleitung:(fi.einlRe||'')+(mehr?'':'\n\nGemäß Lieferschein '+ls.nr+' vom '+fdate(ls.ldatum)+'.'),pos,ls:list.map(l=>l.id)},'RE');
@@ -2450,6 +2451,114 @@ IMP.artikel=[['nr','Artikelnr.',/art.*n(r|ummer)|^n(r|ummer)/i],['name','Bezeich
 
 let raf=0;
 delete V.zeiten;
+/* ---------- KOB-Stunden: Woche aus der Stundenerfassung KOB in Lieferscheine übernehmen ---------- */
+const KOB_KUNDE='k-kob-medical-devices-deutschland-gmbh';
+const KOB_AB='2026-W51';   // Wochen davor sind noch über Orgamax abgerechnet
+const KOB_EA={tex:'Texturierung reinigen',bw:'Baumwollballen reinigen',gum:'Gummiland reinigen',zettel:'Stundenzettel / Wochenbericht',abspr:'Absprachen Einzelaufträge',einw:'Einweisungen'};
+let K={def:[],wochen:null,wo:'',fehler:'',laedt:false,zeit:0};
+const kobZuord=()=>{const z=by('einstellungen','kob')?.zuordnung;return Array.isArray(z)&&z.length?z:K.def};
+const kobKuerzel=s=>String(s||'').split(/[,;\n]+/).map(x=>x.trim().toUpperCase().replace(/\s+/g,' ')).filter(Boolean);
+const kobKW=w=>'KW '+(+w.slice(6))+' '+w.slice(0,4);
+async function kobLaden(force){
+ if(!db||!ADM()||K.laedt||(!force&&Date.now()-K.zeit<120000))return;
+ K.laedt=true;
+ try{const r=await api({a:'kobWochen'});if(r.ok){K.wochen=r.wochen;K.def=r.vorgabe||[];K.fehler='';if(!K.wo||!r.wochen.some(w=>w.woche===K.wo))K.wo=r.wochen[0]?.woche||''}else K.fehler=r.fehler==='unbekannt'?'In Apps Script fehlt noch der KOB-Teil (Datei KobStunden und die Zeile in Code.gs).':r.fehler}
+ catch(e){K.fehler='keine Verbindung'}
+ K.zeit=Date.now();K.laedt=false;if(view==='kob')refresh();
+}
+// Stunden einer Woche auf Bestellungen und Positionen verteilen
+function kobRechnen(w,zu){
+ const m={};zu.forEach((z,i)=>kobKuerzel(z.k).forEach(k=>{if(!(k in m))m[k]=i}));
+ const pos=new Map(),offen=new Map(),luecken=[],tage=[];let std=0;
+ const add=(key,o,h)=>{const x=pos.get(key)||{...o,std:0,kz:new Set()};x.std=r2(x.std+h);pos.set(key,x);return x};
+ Object.keys(w.tage).sort().forEach(ds=>(w.tage[ds]||[]).forEach(p=>{
+  if(p.abs)return;tage.push(ds);
+  const br=Math.max(0,(p.bis-p.von)/60),soll=r2(br-(br>6?.5:0)),ist=r2((p.t||[]).reduce((s,t)=>s+(+t.h||0),0));
+  if(Math.abs(soll-ist)>.01)luecken.push({n:p.n,ds,soll,ist});
+  (p.t||[]).forEach(t=>{const h=+t.h||0;if(!h)return;std=r2(std+h);const k=String(t.k||'').toUpperCase();
+   const nr=String(t.nr||'').trim(),was=t.d==='sonst'?(t.txt||'Sonstiges'):KOB_EA[t.d]||'';
+   if(k==='EA 1'&&nr){const b=S.bestellungen.find(b=>String(b.nr||'').trim()===nr);
+    add('ea|'+nr+'|'+was,{ref:nr,text:'Arbeitsstunden'+(was?' für '+was:''),preis:+b?.satz||'',titel:b?.titel||''},h).kz.add('EA 1');return}
+   if(k in m){const z=zu[m[k]];if(String(z.ref||'').trim()){add(m[k],{...z,ref:String(z.ref).trim(),ord:m[k]},h).kz.add(k);return}}
+   const l=(t.k||'ohne Kürzel')+(was?' – '+was:'')+(k==='EA 1'?' (Auftragsnummer fehlt)':'');offen.set(l,r2((offen.get(l)||0)+h));
+  });
+ }));
+ const g=new Map();[...pos.values()].sort((a,b)=>(a.ord??99)-(b.ord??99)).forEach(p=>{if(!g.has(p.ref))g.set(p.ref,[]);g.get(p.ref).push(p)});
+ tage.sort();
+ return {gruppen:[...g].map(([ref,pos])=>({ref,pos,std:r2(sum(pos,'std')),netto:r2(pos.reduce((s,p)=>s+r2(p.std*(+p.preis||0)),0))})),offen:[...offen],luecken,std,von:tage[0]||'',bis:tage[tage.length-1]||''};
+}
+const kobLS=(woche,ref)=>S.lieferscheine.find(l=>l.kob===woche+'|'+ref);
+// schon gelieferte Stunden einer Position (gleiche Bestellnummer, gleicher Text), ohne den Lieferschein dieser Woche
+const kobGeliefert=(p,woche)=>r2(S.lieferscheine.filter(l=>String(l.ref||'').trim()===p.ref&&l.kob!==woche+'|'+p.ref).reduce((s,l)=>s+(l.pos||[]).filter(x=>String(x.text||'').trim()===p.text).reduce((q,x)=>q+(+x.menge||0),0),0));
+V.kob={
+ shell:()=>`<div class="top"><div><h1>KOB-Stunden</h1><div class="sub">Wochen aus der Stundenerfassung KOB prüfen und als Lieferscheine übernehmen</div></div><div class="acts"><button data-kobz>Kürzel zuordnen</button><button data-kobr>Aktualisieren</button></div></div>
+ <div class="filters"><select id="kobw" aria-label="Woche"></select></div>`,
+ body(){
+  if(!ADM())return '<p class="mut">Diese Seite ist nur für Admins.</p>';
+  kobLaden();
+  if(!K.wochen)return K.fehler?`<div class="note">Die Stundenerfassung KOB ist gerade nicht erreichbar (${esc(K.fehler)}).</div>`:'<p class="mut">Wird geladen …</p>';
+  if(!K.wochen.length)return '<p class="mut">In der Stundenerfassung KOB ist noch keine Woche gespeichert.</p>';
+  const sel=$('#kobw');if(sel){const h=K.wochen.map(w=>`<option value="${esc(w.woche)}">${kobKW(w.woche)}</option>`).join('');if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h;sel.value=K.wo}K.wo=sel.value||K.wo}
+  const w=K.wochen.find(x=>x.woche===K.wo);if(!w)return '';
+  const R=kobRechnen(w,kobZuord()),alt=w.woche<KOB_AB,netto=r2(sum(R.gruppen,'netto'));
+  const neu=R.gruppen.filter(g=>!kobLS(w.woche,g.ref));
+  return `<div class="kpis"><div class="kpi"><span>Stunden</span><b>${num(R.std)}</b><span>${R.von?fdate(R.von)+' bis '+fdate(R.bis):'noch nichts verteilt'}</span></div><div class="kpi"><span>Netto</span><b>${eur(netto)}</b><span>zugeordnete Stunden</span></div><div class="kpi"><span>Bestellungen</span><b>${R.gruppen.length}</b><span>je ein Lieferschein</span></div></div>
+  ${K.fehler?`<div class="note">Stand ${new Date(K.zeit).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}: ${esc(K.fehler)}</div>`:''}
+  ${alt?`<div class="note">${kobKW(w.woche)} wurde noch über Orgamax abgerechnet. Hier nur zum Nachsehen.</div>`:''}
+  ${R.luecken.length?`<div class="note"><strong>Stunden nicht vollständig verteilt:</strong> ${R.luecken.slice(0,8).map(l=>esc(l.n)+' am '+fdate(l.ds)+' ('+num(l.ist)+' von '+num(l.soll)+' Std.)').join(', ')}${R.luecken.length>8?' und '+(R.luecken.length-8)+' weitere':''}</div>`:''}
+  ${R.offen.length?`<div class="note"><strong>Ohne Bestellung, kommt auf keinen Lieferschein:</strong> ${R.offen.map(([l,h])=>esc(l)+' '+num(h)+' Std.').join(', ')}</div>`:''}
+  ${R.gruppen.map(g=>{const ls=kobLS(w.woche,g.ref),ls0=ls?r2(sum(ls.pos||[],'menge')):0,b=S.bestellungen.find(x=>String(x.nr||'').trim()===g.ref);
+   return `<h2>Bestellung ${esc(g.ref)}${b?' <small class="mut">'+esc(b.titel)+'</small>':''}</h2>
+   <table class="stack"><thead><tr><th>Leistung</th><th>Kürzel</th><th class="n">Stunden</th><th class="n">Satz</th><th class="n">Netto</th></tr></thead><tbody>${g.pos.map(p=>{const mx=alt?0:+p.max,da=mx?kobGeliefert(p,w.woche):0,ueber=mx?r2(da+p.std-mx):0;
+    return `<tr><td>${esc(p.text)}${ueber>0?`<small class="due" style="display:block">Bestellmenge ${num(p.max)} Std. wird um ${num(ueber)} Std. überschritten (bisher ${num(da)} Std.)</small>`:mx?`<small class="mut" style="display:block">danach ${num(da+p.std)} von ${num(p.max)} Std. verbraucht</small>`:''}</td><td>${esc([...p.kz].join(', '))}</td><td class="n">${num(p.std)}</td><td class="n">${+p.preis?eur(p.preis):'<span class="due">fehlt</span>'}</td><td class="n">${eur(r2(p.std*(+p.preis||0)))}</td></tr>`}).join('')}</tbody><tfoot><tr><td colspan="2">Summe</td><td class="n">${num(g.std)}</td><td></td><td class="n">${eur(g.netto)}</td></tr></tfoot></table>
+   ${ls?`<p>Lieferschein <button class="lnk" data-kobls="${esc(ls.id)}">${esc(ls.nr)}</button> ${pill('lieferscheine',ls.status)}${Math.abs(ls0-g.std)>.01?` <span class="due">Achtung: Dort stehen ${num(ls0)} Std., in der Stundenerfassung inzwischen ${num(g.std)} Std.</span>`:''}</p>`:''}`}).join('')||'<p class="mut">Für diese Woche sind noch keine Stunden auf Kürzel verteilt.</p>'}
+  ${!alt&&neu.length&&writable?`<div class="acts" style="margin:18px 0"><button class="pri" data-koban>${neu.length===1?'1 Lieferschein':neu.length+' Lieferscheine'} für ${kobKW(w.woche)} anlegen</button></div><p class="mut">Danach wie gewohnt: Lieferschein öffnen und „Rechnung erstellen“.</p>`:''}`;
+ }
+};
+let kobBusy=false;
+async function kobAnlegen(){
+ if(kobBusy)return;kobBusy=true;
+ try{
+  K.zeit=0;await kobLaden(true);if(K.fehler){toast('Stundenerfassung nicht erreichbar: '+K.fehler);return}
+  const w=K.wochen.find(x=>x.woche===K.wo);if(!w||w.woche<KOB_AB)return;
+  if(!by('kunden',KOB_KUNDE)){toast('Kunde KOB Medical Devices nicht gefunden.');return}
+  const R=kobRechnen(w,kobZuord()),fi=FI();let n=0;
+  for(const g of R.gruppen){
+   if(kobLS(w.woche,g.ref))continue;
+   const nr=await neueNr('LS');if(!nr)break;
+   const body={status:'offen',nr,kunde:KOB_KUNDE,titel:g.pos[0].titel||g.pos[0].text,bestellung:S.bestellungen.find(b=>String(b.nr||'').trim()===g.ref)?.id||'',ref:g.ref,
+    lvon:R.von,ldatum:R.bis,ausf:'in der KW '+(+w.woche.slice(6))+' '+w.woche.slice(0,4),lieferadr:'',einleitung:fi.einlLs||'',schluss:fi.schlLs||'',notiz:'Aus der Stundenerfassung KOB übernommen',
+    pos:g.pos.map(p=>({...(p.art?{art:p.art}:{}),text:p.text,beschr:'',menge:p.std,einh:'Std',preis:+p.preis||''})),kob:w.woche+'|'+g.ref,betrag:0,dateien:[],versand:[],erstellt:Date.now(),geaendert:Date.now()};
+   if(!await save('lieferscheine','kob-'+w.woche+'-'+g.ref.replace(/[^\w-]+/g,'_').slice(0,50),body))break;
+   n++;
+  }
+  if(n)toast(n===1?'1 Lieferschein angelegt':n+' Lieferscheine angelegt');
+ }finally{kobBusy=false}
+}
+function kobZuordDlg(){
+ if(!K.wochen){toast('Die Stundenerfassung KOB ist noch nicht geladen.');return}
+ let l=kobZuord().map(z=>({...z}));
+ const zeile=(z,i)=>`<div class="fg" data-i="${i}" style="border-bottom:1px solid var(--line,rgba(127,127,127,.3));padding-bottom:12px;margin-bottom:12px"><label class="w">Leistung<input data-f="text" value="${esc(z.text)}"></label><label class="w">Kürzel (mit Komma getrennt)<input data-f="k" value="${esc(z.k)}"></label><label>Bestellnr.<input data-f="ref" value="${esc(z.ref)}"></label><label>Satz €<input data-f="preis" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(z.preis)}"></label><label>Bestellmenge Std. (optional)<input data-f="max" type="number" step="0.5" min="0" inputmode="decimal" value="${esc(z.max)}"></label><div style="align-self:end"><button type="button" data-weg>Entfernen</button></div></div>`;
+ modal(`<h3>Kürzel zuordnen</h3><p class="mut" style="margin-top:-8px">Welches Kürzel gehört zu welcher KOB-Bestellung? EA 1 läuft automatisch über die eingetippte Auftragsnummer.</p><div id="kzl"></div><button type="button" id="kzn">+ Leistung</button><div class="mfoot"><button type="button" id="cx">Abbrechen</button><button type="button" class="pri" id="kzs">Speichern</button></div>`);
+ const box=$('#kzl'),draw=()=>{box.innerHTML=l.map(zeile).join('')};draw();
+ box.addEventListener('input',e=>{const i=+e.target.closest('[data-i]').dataset.i,f=e.target.dataset.f;l[i][f]=e.target.type==='number'?(e.target.value===''?'':+e.target.value):e.target.value;if(f==='text')delete l[i].art});
+ box.addEventListener('click',e=>{if(e.target.closest('[data-weg]')){l.splice(+e.target.closest('[data-i]').dataset.i,1);draw()}});
+ $('#kzn').onclick=()=>{l.push({k:'',ref:'',text:'',preis:'',max:''});draw()};
+ $('#cx').onclick=closeModal;
+ $('#kzs').onclick=async()=>{
+  l=l.map(z=>({...z,ref:String(z.ref||'').trim(),text:String(z.text||'').trim()})).filter(z=>z.text||kobKuerzel(z.k).length);
+  const alle=l.flatMap(z=>kobKuerzel(z.k)),dop=alle.find((k,i)=>alle.indexOf(k)!==i);
+  if(dop){toast('Kürzel '+dop+' ist doppelt vergeben.');return}
+  if(l.some(z=>!z.text)){toast('Bitte jede Leistung benennen.');return}
+  const bd={...(by('einstellungen','kob')||{}),zuordnung:l,geaendert:Date.now()};delete bd.id;
+  if(await save('einstellungen','kob',bd)){closeModal();toast('Zuordnung gespeichert')}
+ };
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kobz],[data-kobr],[data-koban],[data-kobls]');if(!t)return;
+ if(t.dataset.kobz!==undefined)kobZuordDlg();else if(t.dataset.kobr!==undefined)kobLaden(true);
+ else if(t.dataset.kobls)showDelivery(t.dataset.kobls);
+ else{t.disabled=true;kobAnlegen().finally(()=>{t.disabled=false;refresh()})}});
+
 /* ---------- Kalender: was wird wann gereinigt ---------- */
 const KAL={m:today().slice(0,7)};
 function kalMonat(d){const [y,m]=KAL.m.split('-').map(Number);const x=new Date(y,m-1+d,1);KAL.m=x.getFullYear()+'-'+p2(x.getMonth()+1)}
@@ -3190,7 +3299,7 @@ document.addEventListener('click',e=>{document.querySelectorAll('.amenu .aml:not
 document.addEventListener('click',e=>{if(e.target.closest('[data-mehrz]')){ZMAX+=ZEILEN*3;refresh()}});
 // Handy: „Mehr“ in der unteren Leiste
 $('#tabm').onclick=()=>{
- const l=[...document.querySelectorAll('#nav a')].filter(a=>!document.querySelector(`#tabs a[href="${a.getAttribute('href')}"]`));
+ const l=[...document.querySelectorAll('#nav a')].filter(a=>!a.hidden&&!document.querySelector(`#tabs a[href="${a.getAttribute('href')}"]`));
  modal(`<h3>Mehr</h3><div class="mehrl">${l.map(a=>`<a class="row" href="${a.getAttribute('href')}"><strong>${esc(a.textContent)}</strong><em aria-hidden="true">›</em></a>`).join('')}<button type="button" class="row" id="mkto"><strong>Konto und Darstellung</strong><em aria-hidden="true">›</em></button></div><div class="mfoot"><div></div><button id="cx">Schließen</button></div>`);
  $('#cx').onclick=()=>closeModal();$('#mkto').onclick=()=>$('#me').click();
  document.querySelectorAll('.mehrl a').forEach(a=>a.onclick=()=>closeModal());
@@ -3349,7 +3458,7 @@ async function laden(erst){
   if(!FRISCH){FRISCH=true;FRISCHZEIT=Date.now()}
   ME={benutzer:r.benutzer,name:r.name,rolle:r.rolle};window.PM_USER=r.benutzer;if(window.OneSignalDeferred)OneSignalDeferred.push(async OS=>{try{await OS.login(r.benutzer)}catch(e){}});writable=r.rolle!=='lesen';
   ls.set('me',JSON.stringify(ME));
-  meZeigen(r.rolle==='lesen');sprKnopf(!!r.sprache);
+  $('#navKob').hidden=!ADM();meZeigen(r.rolle==='lesen');sprKnopf(!!r.sprache);
   st.hidden=true;refresh();try{kundenChips()}catch(e){}standMerken();wiederOeffnen();entwurfAnbieten();
  }catch(e){if(erst||!FRISCH){st.hidden=false;st.textContent=S.kunden.length?'Keine Verbindung zum Server. Sie sehen den zuletzt geladenen Stand, Speichern geht erst wieder mit Verbindung.':'Keine Verbindung zum Server. Bitte später neu laden.'}}
  finally{laedt=false;if(nochmal){nochmal=false;if(db)laden()}}
