@@ -2055,6 +2055,8 @@ const isoKW=iso=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+3-(d.g
 function kwText(a,typ){const v=typ==='LS'?(a.lvon||a.ldatum):a.lvon,b=typ==='LS'?a.ldatum:(a.lbis||a.lvon);if(!v)return '';const k1=isoKW(v),k2=isoKW(b||v);return k1===k2?'in der KW '+k1:'in der KW '+k1+' bis '+k2}
 function belegHTML(a,typ,x,logo){
  x=x||{};const FD=vorlageVon(a,typ)==='fahrdienst'&&!x.ohneFD&&typ!=='MA';
+ // Lieferschein mit Arbeitszeiten: die Stunden-Position zeigt immer die Summe der Arbeitszeiten
+ if(typ==='LS'&&(a.einsaetze||[]).length){const sp=(a.pos||[]).filter(p=>istStd(p.einh));if(sp.length===1){const t=ezSumme(a.einsaetze);a={...a,pos:a.pos.map(p=>p===sp[0]?{...p,menge:t}:p)}}}
  const f=FI(),k=by('kunden',a.kunde)||{},t=tot(a),RE=typ==='RE',LS=typ==='LS',MA=typ==='MA',AB=typ==='AB',AN=typ==='AN';
  const abs=[f.name,f.strasse,[f.plz,f.ort2||f.ort].filter(Boolean).join(' ')].filter(Boolean).join(' - ');
  const col=l=>l.filter(Boolean).map(esc).join('<br>');
