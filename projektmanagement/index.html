@@ -692,7 +692,7 @@ const F={
   {k:'stundenpreise',l:'Vereinbarte Stundenpreise (netto)',t:'stdp'},
   {k:'zielTage',l:'Zahlungsziel in Tagen (leer = Standard aus den Firmendaten)',t:'num',step:'1'},{k:'skonto',l:'Skonto % (leer = kein Skonto)',t:'num'},{k:'skontoTage',l:'Skonto innerhalb Tage',t:'num',step:'1'},
   {k:'auftraggeber',l:'Auftraggeber / Sachbearbeiter (ein Name pro Zeile)',t:'area'},
-  {k:'vorlageLS',l:'Vorlage für Lieferscheine',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'Standard aus den Firmendaten',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},{k:'vorlageRE',l:'Vorlage für Rechnungen und Auftragsbestätigungen',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'Standard aus den Firmendaten',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},
+  {k:'kst',l:'Kostenstelle / Kommission (Vorgabe für Belege)'},{k:'vorlageLS',l:'Vorlage für Lieferscheine',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'Standard aus den Firmendaten',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},{k:'vorlageRE',l:'Vorlage für Rechnungen und Auftragsbestätigungen',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'Standard aus den Firmendaten',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},
   {k:'notiz',l:'Notiz',t:'area'}]},
  angebote:{one:'Angebot',fields:[
   {k:'nr',l:'Angebotsnr. (Orgamax)'},{k:'datum',l:'Datum',t:'date',def:today},
@@ -713,7 +713,7 @@ const F={
   {k:'budget',l:'Stundenvorgabe laut Bestellung (Std.)',t:'num'},
   {k:'start',l:'Beginn',t:'date'},{k:'ende',l:'Termin / Ende',t:'date'},
   {k:'team',l:'Eingesetzte Mitarbeiter',t:'team',w:1},
-  {k:'vorlageLS',l:'Vorlage für Lieferscheine',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'wie beim Kunden',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},{k:'vorlageRE',l:'Vorlage für Rechnungen',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'wie beim Kunden',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},
+  {k:'kst',l:'Kostenstelle / Kommission (leer = wie beim Kunden)'},{k:'vorlageLS',l:'Vorlage für Lieferscheine',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'wie beim Kunden',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},{k:'vorlageRE',l:'Vorlage für Rechnungen',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'wie beim Kunden',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},
   {k:'notiz',l:'Notiz (z. B. aus OneNote)',t:'area'}]},
  zeiten:{one:'Zeiteintrag',fields:[
   {k:'datum',l:'Datum',t:'date',def:today,req:1},{k:'mitarbeiter',l:'Mitarbeiter',t:'ref',ref:'mitarbeiter',req:1},
@@ -1460,7 +1460,7 @@ function auftragRest(b,ohne){const ls=S.lieferscheine.filter(l=>l.bestellung===b
 function auftragStd(bid,ohne){const b=by('bestellungen',bid);const ls=S.lieferscheine.filter(l=>l.bestellung===bid&&l.id!==ohne);const ver=r2(ls.reduce((s2,l)=>s2+lsStd(l),0));const v=+b?.budget||r2((b?.pos||[]).filter(p=>/^(std|stunde)/i.test(String(p.einheit||p.einh||''))).reduce((s2,p)=>s2+(+p.menge||0),0));return {vorgabe:v,verbraucht:ver,rest:r2(v-ver),anzahl:ls.length}}
 const ezName=n=>esc(String(n||'').trim());
 function ezTabelle(l,intern){const E=l.einsaetze||[];if(!E.length)return '';
- return `<table class="stack ptab"><thead><tr><th>Datum</th><th class="n">Mitarbeiter</th><th>von – bis</th><th class="n">Pause je MA</th><th class="n">Std. je MA</th><th class="n">Stunden</th>${intern?'<th>Namen (intern)</th>':''}</tr></thead><tbody>${E.map(e=>{const r=ezRechnen(e);return `<tr><td>${fdate(e.datum)}</td><td class="n">${num(e.anz)}</td><td>${esc(e.von||'')} – ${esc(e.bis||'')}</td><td class="n">${r.pause?'0,5 Std.':'–'}</td><td class="n">${num(r.je)}</td><td class="n">${num(r.ges)}</td>${intern?`<td>${ezName(e.namen)}</td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="5">Gesamt</td><td class="n"><strong>${num(ezSumme(E))} Std.</strong></td>${intern?'<td></td>':''}</tr></tfoot></table>`}
+ return `<table class="stack ptab"><thead><tr><th>Datum</th><th class="n">Mitarbeiter</th><th>von – bis</th><th class="n">Std. je MA</th><th class="n">Stunden</th>${intern?'<th>Namen (intern)</th>':''}</tr></thead><tbody>${E.map(e=>{const r=ezRechnen(e);return `<tr><td>${fdate(e.datum)}</td><td class="n">${num(e.anz)}</td><td>${esc(e.von||'')} – ${esc(e.bis||'')}</td><td class="n">${num(r.je)}</td><td class="n">${num(r.ges)}</td>${intern?`<td>${ezName(e.namen)}</td>`:''}</tr>`}).join('')}</tbody><tfoot><tr><td colspan="4">Gesamt</td><td class="n"><strong>${num(ezSumme(E))} Std.</strong></td>${intern?'<td></td>':''}</tr></tfoot></table>`}
 function showOrder(id){
  const b=by('bestellungen',id);if(!b)return;
  const c=calc(b),k=by('kunden',b.kunde),a=by('angebote',b.angebot);
@@ -1792,7 +1792,7 @@ function docEditor(id,from,typ,entw){
  <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Leistung am / ab *<input type="date" id="d_lvon" value="${esc(a.lvon)}" required></label>
  <label>Leistung bis (bei Zeitraum)<input type="date" id="d_lbis" value="${esc(a.lbis)}"></label>
- <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label><label>Kostenstelle / Kommission (optional)<input id="d_kst" value="${esc(a.kst||'')}" placeholder="z. B. 457900"></label>
+ <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label><label>Kostenstelle / Kommission (optional)<input id="d_kst" value="${esc(a.kst||'')}" placeholder="${esc((a.bestellung&&by('bestellungen',a.bestellung)?.kst)||by('kunden',a.kunde)?.kst||'z. B. 457900')}"></label>
  <label class="w">Ausführungszeit (optional, sonst aus dem Leistungsdatum)<input id="d_ausf" value="${esc(a.ausf)}" placeholder="z. B. in der KW 43 - 48  oder  im Monat Oktober und November 2026"></label>
  <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel??'')}"></label>
  <label>Skonto % (optional)<input type="number" id="d_sk" step="0.01" min="0" value="${esc(a.skonto??'')}"></label>
@@ -1800,13 +1800,13 @@ function docEditor(id,from,typ,entw){
  <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Lieferscheinnr.<input id="d_nr" value="${esc(a.nr||'')}" placeholder="leer = ${esc(vorschauNr('LS'))}"></label>
  <label>Liefer- / Leistungsdatum<input type="date" id="d_ldat" value="${esc(a.ldatum)}"></label>
- <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label><label>Kostenstelle / Kommission (optional)<input id="d_kst" value="${esc(a.kst||'')}" placeholder="z. B. 457900"></label>
+ <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label><label>Kostenstelle / Kommission (optional)<input id="d_kst" value="${esc(a.kst||'')}" placeholder="${esc((a.bestellung&&by('bestellungen',a.bestellung)?.kst)||by('kunden',a.kunde)?.kst||'z. B. 457900')}"></label>
  <label class="w">Ausführungszeit (optional)<input id="d_ausf" value="${esc(a.ausf)}" placeholder="z. B. in der KW 45"></label>
  <label class="w">Abweichende Lieferanschrift (optional, leer = Lieferanschrift aus dem Kundenstamm)<textarea id="d_ladr" rows="2">${esc(a.lieferadr)}</textarea></label>
  <div class="w" id="ezBox"><h2 style="margin:10px 0 4px">Arbeitszeiten</h2><p class="mut" style="margin:0 0 8px;font-size:14px">Je Tag: Anzahl Mitarbeiter und Uhrzeit. Über 6 Stunden werden je Person 30 Minuten Pause abgezogen. Die Namen erscheinen nicht auf dem Lieferschein.</p><div id="ezL"></div><div class="acts" style="margin-top:6px"><button type="button" id="ezAdd">+ Arbeitstag</button></div><p id="ezSum" style="margin:8px 0 0"></p></div>`:AB?`
  <label>Zum Auftrag<select id="d_best"><option value="">– keine –</option>${refOpts('bestellungen')().map(([i,t])=>`<option value="${esc(i)}"${i===a.bestellung?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
  <label>Datum<input type="date" id="d_datum" value="${esc(a.datum)}"></label>
- <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label><label>Kostenstelle / Kommission (optional)<input id="d_kst" value="${esc(a.kst||'')}" placeholder="z. B. 457900"></label>
+ <label>Ihre Bestellnr. / Referenz<input id="d_ref" value="${esc(a.ref)}"></label><label>Kostenstelle / Kommission (optional)<input id="d_kst" value="${esc(a.kst||'')}" placeholder="${esc((a.bestellung&&by('bestellungen',a.bestellung)?.kst)||by('kunden',a.kunde)?.kst||'z. B. 457900')}"></label>
  <label>Liefertermin (z. B. Datum oder KW)<input id="d_termin" value="${esc(a.termin)}"></label>
  <label>Status<select id="d_status">${['offen','in Arbeit','erledigt'].map(o=>`<option${o===a.status?' selected':''}>${o}</option>`).join('')}</select></label>
  <label>Zahlungsziel (Tage)<input type="number" id="d_ziel" step="1" min="0" value="${esc(a.ziel??'')}"></label>
@@ -1849,7 +1849,7 @@ function docEditor(id,from,typ,entw){
   <label style="grid-column:span 2">Namen (nur intern)<input data-k="namen" value="${esc(e.namen||'')}" placeholder="z. B. Müller, Schmidt"></label>
   <div><span class="mut" data-ezs style="display:block;font-size:13px"></span><button type="button" class="sm" data-ezrm aria-label="Arbeitstag entfernen">✕</button></div></div>`).join('')||'<p class="mut">Noch keine Arbeitszeiten eingetragen.</p>';
   ezSum()};
- const ezSum=()=>{const L=$('#ezL');if(!L)return;L.querySelectorAll('[data-ez]').forEach(r=>{const e=ez[+r.dataset.ez],x=ezRechnen(e);r.querySelector('[data-ezs]').textContent=x.ges?num(x.je)+' Std. je MA'+(x.pause?' (−0,5 Pause)':'')+' = '+num(x.ges)+' Std.':''});
+ const ezSum=()=>{const L=$('#ezL');if(!L)return;L.querySelectorAll('[data-ez]').forEach(r=>{const e=ez[+r.dataset.ez],x=ezRechnen(e);r.querySelector('[data-ezs]').textContent=x.ges?num(x.je)+' Std. je MA = '+num(x.ges)+' Std.':''});
   const t=ezSumme(ez),bid=$('#d_best')?.value,h=bid?auftragStd(bid,id):null;
   $('#ezSum').innerHTML=`<strong>Gesamt: ${num(t)} Std.</strong>${h&&h.vorgabe?` · Vorgabe ${num(h.vorgabe)} Std., auf anderen Lieferscheinen ${num(h.verbraucht)} Std., <span style="${h.rest-t<0?'color:var(--redink,#d33)':''}">danach frei ${num(r2(h.rest-t))} Std.</span>`:''}`};
  if(LS){const L=$('#ezL');
@@ -1975,14 +1975,14 @@ const BELEG_CSS=`.beleg{font:8pt/1.3 Arial,Helvetica,sans-serif;color:#000}
 .beleg.v-modern .b-logo{width:100%;max-width:none;margin:0}
 .beleg.v-modern .b-firm{padding-left:3mm}
 .beleg.v-modern table.b-info td.b-c4{width:27%!important;padding:3mm!important}
-.beleg.v-modern table.b-info{margin-top:10mm}
+.beleg.v-modern table.b-info{margin-top:8mm}
 .beleg.v-modern table.b-info>tbody>tr>td{border-left:1.2pt solid var(--vl);padding-left:2.5mm}
 .beleg.v-modern table.b-info td.b-c4{border-left:0;background:var(--vl)}
 .beleg.v-modern .b-titel{color:var(--vc);font-size:17pt;letter-spacing:-.01em;line-height:1.1;margin-bottom:1.5mm;text-transform:none}
 .beleg.v-modern .b-nr{color:#1b1f24;font-size:9pt}
 .beleg.v-modern .b-bet{font-size:11pt;color:var(--vc);margin:6mm 0 2mm}
 .beleg.v-modern table.b-pos th{background:var(--vc)!important;color:#fff!important;font-weight:bold!important;font-size:7pt!important;letter-spacing:.04em!important;text-transform:uppercase!important;padding:1.8mm 4px 1.6mm!important;border:0!important}
-.beleg.v-modern table.b-pos td{padding:2mm 4px 1.8mm;border-bottom:.4pt solid #d6dde6}
+.beleg.v-modern table.b-pos td{padding:1.7mm 4px 1.5mm;border-bottom:.4pt solid #d6dde6}
 .beleg.v-modern table.b-pos tbody tr:nth-child(even) td{background:#f6f8fb}
 .beleg.v-modern .b-hr{border-top:0;margin:1mm 0 0}
 .beleg.v-modern table.b-sum td{padding:1.4mm 4px 0}
@@ -2009,6 +2009,13 @@ const BELEG_CSS=`.beleg{font:8pt/1.3 Arial,Helvetica,sans-serif;color:#000}
 .beleg.v-kompakt table.b-unt{margin-top:2mm}.beleg.v-kompakt table.b-unt td{padding-top:10mm}
 .beleg.v-kompakt table.b-fuss td{font-size:6.5pt;padding-top:1.5mm}
 .beleg .b-kst{color:#000080;white-space:nowrap}
+.beleg table.b-bk{width:auto}.beleg table.b-bk td{padding:0 4mm 0 0!important;border:0!important;background:none!important}
+.beleg table.b-pos.b-ez{margin-top:5mm}
+.beleg .b-fwrap{break-inside:avoid;page-break-inside:avoid}
+.beleg .b-fds{color:#000080;font-weight:bold;font-size:8pt;margin-top:1mm}.beleg.v-modern .b-fds{color:var(--vc);font-size:9pt;margin-top:3mm}
+.beleg table.b-bk td{white-space:nowrap}
+.beleg.v-modern table.b-unt td{padding-top:12mm}
+.beleg.v-modern table.b-pos.b-ez td{padding:1.4mm 4px 1.2mm}
 .beleg.v-fahrdienst table.b-pos td{padding-top:4mm}`;
 const MAHN=[null,{t:'Zahlungserinnerung',a:'sicher haben Sie im Tagesgeschäft übersehen, dass die folgende Rechnung noch offen ist:'},{t:'1. Mahnung',a:'leider konnten wir zu der folgenden Rechnung trotz unserer Zahlungserinnerung noch keinen Zahlungseingang feststellen:'},{t:'2. Mahnung',a:'trotz Zahlungserinnerung und Mahnung ist die folgende Rechnung weiterhin offen:'}];
 const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -2042,6 +2049,7 @@ function zahlBed(a){const z=+a.ziel||0;return (+a.skonto>0?`${+a.skontoTage||0} 
 const VORL={klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt',fahrdienst:'Fahrdienst mit Kostenstellen'};
 const vKey=typ=>typ==='LS'?'vorlageLS':'vorlageRE';
 function vorlageErbt(a,typ){if(typ==='AN')return 'klassisch';const k=vKey(typ),b=a.bestellung?by('bestellungen',a.bestellung):null,kd=by('kunden',a.kunde)||{};return [b?.[k],kd[k],FI()[k]].find(v=>VORL[v])||'klassisch'}
+function vKlasse(a,typ){const v=vorlageVon(a,typ);return v==='fahrdienst'?'v-modern v-fahrdienst':'v-'+v}
 function vorlageVon(a,typ){return typ!=='AN'&&VORL[a.vorlage]?a.vorlage:vorlageErbt(a,typ)}
 const isoKW=iso=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+3-(d.getDay()+6)%7);const j=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-j)/864e5-3+(j.getDay()+6)%7)/7)};
 function kwText(a,typ){const v=typ==='LS'?(a.lvon||a.ldatum):a.lvon,b=typ==='LS'?a.ldatum:(a.lbis||a.lvon);if(!v)return '';const k1=isoKW(v),k2=isoKW(b||v);return k1===k2?'in der KW '+k1:'in der KW '+k1+' bis '+k2}
@@ -2060,7 +2068,9 @@ function belegHTML(a,typ,x,logo){
  const ausf=(RE||LS||AB)&&!MA?ausfText(a,typ):'';
  const datum=MA?today():LS?a.ldatum:RE?(a.fest?a.datum:''):a.datum;
  const L=(l,v)=>`<div class="b-l">${esc(l)}</div><div class="b-g">${v}</div>`;
- const c1=(a.ref||!MA&&!AN?L('Bestellung','Nr: '+esc(a.ref||'')):'')+(!FD&&a.kst&&!MA?`<div style="margin-top:2.5mm">${L('Kostenstelle','Nr: '+esc(a.kst))}</div>`:'');
+ const kstV=String(a.kst||best?.kst||k.kst||'').trim();
+ const c1b=a.ref||!MA&&!AN?L('Bestellung','Nr: '+esc(a.ref||'')):'';
+ const c1=!FD&&kstV&&!MA&&!AN?`<table class="b-bk"><tr><td>${c1b}</td><td>${L('Kostenstelle','Nr: '+esc(kstV))}</td></tr></table>`:c1b;
  const c2=(ag?L('Auftraggeber',esc(ag)):'');
  const c3=(MA?'':AN?(String(k.lieferadresse||'').trim()?L('Leistungsort',br(lief)):''):L('Lieferanschrift',br(lief)))+(lsNr.length?`<div style="margin-top:2.5mm">${L('Lieferschein:',lsNr.map(esc).join(', '))}</div>`:'')+(AB&&a.termin?`<div style="margin-top:2.5mm">${L('Liefertermin',esc(a.termin))}</div>`:'')+(a.angebot&&!AN&&by('angebote',a.angebot)?.nr?`<div style="margin-top:2.5mm">${L('Unser Angebot',esc(by('angebote',a.angebot).nr))}</div>`:'');
  const asp=f.aspName||f.aspTel||f.aspMail?`<div class="b-l" style="margin-top:1mm">Ansprechpartner</div><div class="b-g">${col([f.aspName])}${f.aspTel?'<br>Tel:&nbsp;&nbsp;&nbsp;&nbsp;'+esc(f.aspTel):''}${f.aspMail?'<br>Email:&nbsp;'+esc(f.aspMail):''}</div>`:'';
@@ -2070,19 +2080,20 @@ function belegHTML(a,typ,x,logo){
  ${asp}`;
  const anLief=AN&&String(k.lieferadresse||'').trim()?`<div style="padding-left:3mm">${L('Lieferanschrift',br(lief))}</div>`:'';
  const fdSatz=FD?esc(String(a.ausf||'').trim()||kwText(a,typ))+', gemäß der nachfolgenden Aufstellung durchgeführt':'';
- const info=FD?`<table class="b-info"><tr><td style="width:22%">${c1}</td><td style="width:26%">${L('Kostenstelle/Kommission','Nr: '+esc(a.kst||''))}</td><td style="width:22%">${c2}</td><td style="width:30%" rowspan="2">${c4}</td></tr>
- <tr><td colspan="3" style="text-align:center"><div class="b-l" style="font-size:8pt;margin-top:1mm">${esc(a.leistung||'Fahrdienst')} wurde für Sie ${fdSatz}</div>${lsNr.length?`<div class="b-g" style="margin-top:2mm">Lieferschein: ${lsNr.map(esc).join(', ')}</div>`:''}</td></tr></table>`
- :AN?`<table class="b-info" style="margin-top:7mm"><tr><td style="width:62%">${anLief}${c2?`<div style="padding-left:3mm;margin-top:2.5mm">${c2}</div>`:''}</td><td>${c4}</td></tr></table>`:`<table class="b-info"><tr><td style="width:25%">${c1}</td><td style="width:14%">${c2}</td><td style="width:34%" rowspan="2">${c3}</td><td class="b-c4" style="width:27%" rowspan="2">${c4}</td></tr>
+ const info=FD?`<table class="b-info"><tr><td style="width:22%">${c1}</td><td style="width:26%">${L('Kostenstelle/Kommission','Nr: '+esc(kstV))}</td><td style="width:22%">${c2}</td><td class="b-c4" style="width:30%" rowspan="2">${c4}</td></tr>
+ <tr><td colspan="3" style="text-align:center"><div class="b-fds">${esc(a.leistung||'Fahrdienst')} wurde für Sie ${fdSatz}</div>${lsNr.length?`<div class="b-g" style="margin-top:2mm">Lieferschein: ${lsNr.map(esc).join(', ')}</div>`:''}</td></tr></table>`
+ :AN?`<table class="b-info" style="margin-top:7mm"><tr><td style="width:62%">${anLief}${c2?`<div style="padding-left:3mm;margin-top:2.5mm">${c2}</div>`:''}</td><td>${c4}</td></tr></table>`:`<table class="b-info"><tr><td style="width:${c1.includes('b-bk')?33:25}%">${c1}</td><td style="width:14%">${c2}</td><td style="width:${c1.includes('b-bk')?26:34}%" rowspan="2">${c3}</td><td class="b-c4" style="width:27%" rowspan="2">${c4}</td></tr>
  <tr><td colspan="2">${ausf?L(AB?'Ausführung':'Ausführungszeit',(LS?'Folgende Lieferungen und Leistungen wurden für Sie ':AB?'Die folgenden Arbeiten führen wir für Sie ':'Folgende Arbeiten wurden für Sie ')+'<b style="color:#000">'+esc(ausf)+'</b>'+(AB?' aus':' ausgeführt')):''}</td></tr></table>`;
  const pnr=i=>AN?String(i+1):String(i+1).padStart(3,'0'),anr=p=>esc(p.art?(by('artikel',p.art)?.nr||''):(p.artnr||''));
  const artSp=!AN||(a.pos||[]).some(p=>anr(p));
  const ptext=p=>`${esc(p.text)}${p.beschr?`<div class="b-bs">${br(p.beschr)}</div>`:''}`;
- const ezT=LS&&(a.einsaetze||[]).length?`<table class="b-pos"><thead><tr><th style="width:16%">Datum</th><th class="n" style="width:14%">Mitarbeiter</th><th style="width:12%;padding-left:18px">von</th><th style="width:12%">bis</th><th class="n" style="width:14%">Pause je MA</th><th class="n" style="width:14%">Std. je MA</th><th class="n">Stunden</th></tr></thead><tbody>${a.einsaetze.map(e=>{const r=ezRechnen(e);return `<tr><td>${fdate(e.datum)}</td><td class="n">${num(e.anz)}</td><td style="padding-left:18px">${esc(e.von)} Uhr</td><td>${esc(e.bis)} Uhr</td><td class="n">${r.pause?'0,5 Std.':'–'}</td><td class="n">${num(r.je)}</td><td class="n">${num(r.ges)}</td></tr>`}).join('')}</tbody></table><div class="b-hr"></div><table class="b-sum"><tr class="g"><td style="width:55%"></td><td>Stunden gesamt</td><td class="n">${num(ezSumme(a.einsaetze))} Std.</td></tr></table>`:'';
+ const ezT=LS&&(a.einsaetze||[]).length?`<table class="b-pos b-ez"><thead><tr><th style="width:22%">Arbeitszeiten am</th><th class="n" style="width:16%">Mitarbeiter</th><th style="width:16%;padding-left:18px">von</th><th style="width:16%">bis</th><th class="n" style="width:15%">Std. je MA</th><th class="n">Stunden</th></tr></thead><tbody>${a.einsaetze.map(e=>{const r=ezRechnen(e);return `<tr><td>${fdate(e.datum)}</td><td class="n">${num(e.anz)}</td><td style="padding-left:18px">${esc(e.von)} Uhr</td><td>${esc(e.bis)} Uhr</td><td class="n">${num(r.je)}</td><td class="n">${num(r.ges)}</td></tr>`}).join('')}</tbody></table><div class="b-hr"></div><table class="b-sum"><tr class="g"><td style="width:55%"></td><td>Stunden gesamt</td><td class="n">${num(ezSumme(a.einsaetze))} Std.</td></tr></table>`:'';
+ const kstSp=(a.pos||[]).some(p=>String(p.kst||'').trim());
  const kstZ=p=>esc(String(p.kst||'').trim()).replace(/\s+/g,'&nbsp;&nbsp;&nbsp;&nbsp;');
- const posT=FD?(LS?ezT:'')+`<table class="b-pos"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:10%">Anzahl</th><th style="width:10%">Artikelnr.</th><th>Bezeichnung</th><th style="width:19%">Kostenstelle</th>${LS?'':'<th class="n" style="width:11%">Einzelpreis</th><th class="n" style="width:12%">Gesamtpreis</th>'}</tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)} ${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td><td class="b-kst">${kstZ(p)}</td>${LS?'':`<td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td>`}</tr>`).join('')}</tbody></table>`+(LS?'':`<div class="b-hr"></div><table class="b-sum"><tr><td style="width:55%"></td><td>Nettobetrag</td><td class="n">${eur(t.netto)}</td></tr><tr><td></td><td>${a.ust==='13b'?'Umsatzsteuer 0 %':'Mehrwertsteuer '+ustRate(a.ust)+'%'}</td><td class="n">${eur(t.ust)}</td></tr><tr class="g"><td></td><td>${RE&&a.storno?'Gutschriftsbetrag':'Gesamtsumme'}</td><td class="n">${eur(t.brutto)}</td></tr></table>`)
+ const posT=FD?`<table class="b-pos"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:10%">Anzahl</th><th style="width:10%">Artikelnr.</th><th>Bezeichnung</th><th style="width:19%">Kostenstelle</th>${LS?'':'<th class="n" style="width:11%">Einzelpreis</th><th class="n" style="width:12%">Gesamtpreis</th>'}</tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)} ${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td><td class="b-kst">${kstZ(p)}</td>${LS?'':`<td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td>`}</tr>`).join('')}</tbody></table>`+(LS?ezT:`<div class="b-hr"></div><table class="b-sum"><tr><td style="width:55%"></td><td>Nettobetrag</td><td class="n">${eur(t.netto)}</td></tr><tr><td></td><td>${a.ust==='13b'?'Umsatzsteuer 0 %':'Mehrwertsteuer '+ustRate(a.ust)+'%'}</td><td class="n">${eur(t.ust)}</td></tr><tr class="g"><td></td><td>${RE&&a.storno?'Gutschriftsbetrag':'Gesamtsumme'}</td><td class="n">${eur(t.brutto)}</td></tr></table>`)
  :LS
-  ?ezT+`<table class="b-pos"><thead><tr><th style="width:7%">Pos.</th><th class="n" style="width:8%">Anzahl</th><th style="width:8%">Einheit</th><th style="width:13%">Artikelnr.</th><th>Bezeichnung</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td></tr>`).join('')}</tbody></table>`
-  :`<table class="b-pos${AN?' an':''}"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:7%">Anzahl</th><th style="width:7%">Einheit</th>${artSp?'<th style="width:12%">Artikelnr.</th>':''}<th>Bezeichnung</th><th class="n" style="width:12%">Einzelpreis</th><th class="n" style="width:13%">Gesamtpreis</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td>${artSp?`<td>${anr(p)}</td>`:''}<td class="b-t">${ptext(p)}</td><td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td></tr>`).join('')}</tbody></table>
+  ?`<table class="b-pos"><thead><tr><th style="width:7%">Pos.</th><th class="n" style="width:8%">Anzahl</th><th style="width:8%">Einheit</th><th style="width:13%">Artikelnr.</th><th>Bezeichnung</th>${kstSp?'<th style="width:19%">Kostenstelle</th>':''}</tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td>${kstSp?`<td class="b-kst">${kstZ(p)}</td>`:''}</tr>`).join('')}</tbody></table>`+ezT
+  :`<table class="b-pos${AN?' an':''}"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:7%">Anzahl</th><th style="width:7%">Einheit</th>${artSp?'<th style="width:12%">Artikelnr.</th>':''}<th>Bezeichnung</th>${kstSp?'<th style="width:16%">Kostenstelle</th>':''}<th class="n" style="width:12%">Einzelpreis</th><th class="n" style="width:13%">Gesamtpreis</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td>${artSp?`<td>${anr(p)}</td>`:''}<td class="b-t">${ptext(p)}</td>${kstSp?`<td class="b-kst">${kstZ(p)}</td>`:''}<td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td></tr>`).join('')}</tbody></table>
   <div class="b-hr"></div><table class="b-sum${AN?' an':''}"><tr><td style="width:55%"></td><td>Nettobetrag</td><td class="n">${eur(t.netto)}</td></tr><tr><td></td><td>${a.ust==='13b'?'Umsatzsteuer 0 %':'Mehrwertsteuer '+ustRate(a.ust)+'%'}</td><td class="n">${eur(t.ust)}</td></tr><tr class="g"><td></td><td>${RE&&a.storno?'Gutschriftsbetrag':'Gesamtsumme'}</td><td class="n">${eur(t.brutto)}</td></tr></table>`;
  let body;
  if(MA){
@@ -2119,7 +2130,7 @@ const belegName=(a,typ,x)=>{const k=by('kunden',a.kunde)||{};const art=typ==='MA
 function druck(a,typ,x){
  let el=$('#print');if(!el){el=document.createElement('div');el.id='print';document.body.append(el)}
  if(!$('#belegcss')){const st=document.createElement('style');st.id='belegcss';st.textContent='@media print{html,body,#print{background:#fff!important;background-image:none!important}}@media print{@page{@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:7pt Arial,sans-serif;color:#000;vertical-align:top}}'+BELEG_CSS.replace(/\.beleg/g,'#print .beleg')+' #print .beleg .b-fwrap{position:fixed;left:0;right:0;bottom:0;background:#fff} #print .beleg .b-fwrap .b-hr2{margin-top:0} #print .beleg table.b-wrap>tbody>tr>td,#print .beleg table.b-wrap>tfoot>tr>td{padding:0} #print .beleg,#print .beleg table,#print .beleg td,#print .beleg th{overflow:visible!important} #print .beleg{padding:0 1.5mm} #print .beleg th{font:normal 7.5pt/1.3 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#000!important;background:none!important;padding:0 2px 1.5mm 3px!important} #print .beleg td{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:0!important}}';document.head.append(st)}
- {const h=belegHTML(a,typ,x,'beleg-logo.jpg'),i=h.lastIndexOf('<div class="b-fwrap">');el.innerHTML=`<div class="beleg v-${vorlageVon(a,typ)}"><table class="b-wrap"><tbody><tr><td>${h.slice(0,i)}</td></tr></tbody><tfoot><tr><td style="height:24mm"></td></tr></tfoot></table>${h.slice(i)}</div>`}
+ {const h=belegHTML(a,typ,x,'beleg-logo.jpg'),i=h.lastIndexOf('<div class="b-fwrap">');el.innerHTML=`<div class="beleg ${vKlasse(a,typ)}"><table class="b-wrap"><tbody><tr><td>${h.slice(0,i)}</td></tr></tbody><tfoot><tr><td style="height:24mm"></td></tr></tfoot></table>${h.slice(i)}</div>`}
  el.classList.toggle('entwurf',typ==='RE'&&!a.fest);
  const alt=document.title;
  document.title=belegName(a,typ,x);
@@ -2139,7 +2150,7 @@ async function fussAbstand(html,kl){const PX=96/25.4,SEITE=271,RESERVE=10;
  const h1=d.getElementById('m1').getBoundingClientRect().height/PX,h2=d.getElementById('m2').getBoundingClientRect().height/PX;fr.remove();
  const rest=SEITE-(h1%SEITE)-h2-RESERVE;return rest>0?Math.floor(rest):0}
 async function belegPDFhtml(a,typ,x){
- const kl='v-'+vorlageVon(a,typ);let h=belegHTML(a,typ,x,await logoData());
+ const kl=vKlasse(a,typ);let h=belegHTML(a,typ,x,await logoData());
  try{const m=await fussAbstand(h,kl),i=h.lastIndexOf('<div class="b-fwrap">');if(m&&i>0)h=h.slice(0,i)+`<div style="height:${m}mm"></div>`+h.slice(i)}catch(e){}
  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm 16mm 14mm 20mm}body{margin:0}${BELEG_CSS}</style></head><body><div class="beleg ${kl}">${h}</div></body></html>`;
 }
