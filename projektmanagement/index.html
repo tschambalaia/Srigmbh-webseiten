@@ -691,7 +691,9 @@ const F={
   {k:'lieferadresse',l:'Lieferanschrift / Leistungsort, falls abweichend (ganze Anschrift, z. B. Werk 2, Straße, PLZ Ort)',t:'area'},
   {k:'stundenpreise',l:'Vereinbarte Stundenpreise (netto)',t:'stdp'},
   {k:'zielTage',l:'Zahlungsziel in Tagen (leer = Standard aus den Firmendaten)',t:'num',step:'1'},{k:'skonto',l:'Skonto % (leer = kein Skonto)',t:'num'},{k:'skontoTage',l:'Skonto innerhalb Tage',t:'num',step:'1'},
-  {k:'auftraggeber',l:'Auftraggeber / Sachbearbeiter (ein Name pro Zeile)',t:'area'},{k:'notiz',l:'Notiz',t:'area'}]},
+  {k:'auftraggeber',l:'Auftraggeber / Sachbearbeiter (ein Name pro Zeile)',t:'area'},
+  {k:'vorlageLS',l:'Vorlage für Lieferscheine',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'Standard aus den Firmendaten',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},{k:'vorlageRE',l:'Vorlage für Rechnungen und Auftragsbestätigungen',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'Standard aus den Firmendaten',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},
+  {k:'notiz',l:'Notiz',t:'area'}]},
  angebote:{one:'Angebot',fields:[
   {k:'nr',l:'Angebotsnr. (Orgamax)'},{k:'datum',l:'Datum',t:'date',def:today},
   {k:'kunde',l:'Kunde',t:'ref',ref:'kunden',req:1},{k:'titel',l:'Betreff',req:1,w:1},
@@ -711,6 +713,7 @@ const F={
   {k:'budget',l:'Stundenvorgabe laut Bestellung (Std.)',t:'num'},
   {k:'start',l:'Beginn',t:'date'},{k:'ende',l:'Termin / Ende',t:'date'},
   {k:'team',l:'Eingesetzte Mitarbeiter',t:'team',w:1},
+  {k:'vorlageLS',l:'Vorlage für Lieferscheine',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'wie beim Kunden',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},{k:'vorlageRE',l:'Vorlage für Rechnungen',t:'sel',opts:['','klassisch','modern','kompakt','fahrdienst'],lab:{fahrdienst:'Fahrdienst mit Kostenstellen','':'wie beim Kunden',klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt'}},
   {k:'notiz',l:'Notiz (z. B. aus OneNote)',t:'area'}]},
  zeiten:{one:'Zeiteintrag',fields:[
   {k:'datum',l:'Datum',t:'date',def:today,req:1},{k:'mitarbeiter',l:'Mitarbeiter',t:'ref',ref:'mitarbeiter',req:1},
@@ -1687,6 +1690,7 @@ const DEF_EINL='Sehr geehrte Damen und Herren,\n\nvielen Dank für Ihre Anfrage.
 const DEF_SCHL='Wir würden uns über Ihren Auftrag freuen. Bei Fragen sind wir gerne für Sie da.\n\nMit freundlichen Grüßen\nSR-Industrieservice GmbH';
 const DEF_EINL_RE='Sehr geehrte Damen und Herren,\n\nfür die erbrachten Leistungen stellen wir Ihnen in Rechnung:';
 const DEF_SCHL_RE='Vielen Dank für Ihren Auftrag.\n\nMit freundlichen Grüßen\nSR-Industrieservice GmbH';
+const VORL_LAB={klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt',fahrdienst:'Fahrdienst mit Kostenstellen'};
 F.firma={one:'Firmendaten',fields:[
  {t:'h',l:'Anschrift (Briefkopf)'},
  {k:'name',l:'Firmenname',def:()=>'SR-Industrieservice GmbH'},{k:'strasse',l:'Straße und Hausnummer',def:()=>'Fritz-Golsen-Straße 19'},
@@ -1708,6 +1712,8 @@ F.firma={one:'Firmendaten',fields:[
  {k:'skonto',l:'Standard-Skonto % (leer = kein Skonto)',t:'num'},{k:'skontoTage',l:'Skonto innerhalb Tage',t:'num',step:'1'},
  {t:'h',l:'Standardtexte für Lieferscheine'},
  {k:'einlLs',l:'Einleitung',t:'area'},{k:'schlLs',l:'Schlusstext',t:'area',def:()=>''},
+ {t:'h',l:'Belegvorlagen (Standard, beim Kunden oder Auftrag änderbar)'},
+ {k:'vorlageLS',l:'Lieferscheine',t:'sel',opts:['klassisch','modern','kompakt','fahrdienst'],lab:VORL_LAB},{k:'vorlageRE',l:'Rechnungen, Auftragsbestätigungen, Mahnungen',t:'sel',opts:['klassisch','modern','kompakt','fahrdienst'],lab:VORL_LAB},
  {t:'h',l:'Mahngebühren'},
  {k:'mahn1',l:'Zahlungserinnerung €',t:'num',def:()=>0},{k:'mahn2',l:'1. Mahnung €',t:'num',def:()=>10},{k:'mahn3',l:'2. Mahnung €',t:'num',def:()=>15},
  {t:'h',l:'Standardtexte für Auftragsbestätigungen'},
@@ -1830,6 +1836,7 @@ function docEditor(id,from,typ,entw){
  <label>Umsatzsteuer<select id="d_ust">${Object.entries(USTL).map(([k,l])=>`<option value="${k}"${k===a.ust?' selected':''}>${esc(l)}</option>`).join('')}</select></label>
  ${RE||AB?'':`<label>Abrechnung bei Auftrag<select id="d_abr"><option value="pauschal"${a.art!=='stunden'?' selected':''}>Pauschal</option><option value="stunden"${a.art==='stunden'?' selected':''}>Nach Stunden</option></select></label>`}</div>
  <div class="dsum" id="dsum"${LS?' hidden':''}></div>
+ ${LS||RE||AB?`<div class="fg" style="margin-top:10px"><label>Kostenstelle/Kommission (optional)<input id="d_kst" value="${esc(a.kst||'')}"></label><label>Vorlage<select id="d_vorl"><option value="">Automatisch (${esc(VORL[vorlageErbt(a,typ)])})</option>${Object.entries(VORL).map(([k,l])=>`<option value="${k}"${a.vorlage===k?' selected':''}>${esc(l)}</option>`).join('')}</select></label></div>`:''}
  <div class="fg"><label class="w">Schlusstext<textarea id="d_schl" rows="4">${esc(a.schluss)}</textarea></label>
  <label class="w">Interne Notiz (erscheint nicht ${AB?'in der':'im'} ${C.one})<textarea id="d_notiz" rows="2">${esc(a.notiz)}</textarea></label></div>
  <div class="mfoot"><div></div><div class="acts"><button type="button" id="cx">Abbrechen</button><button class="pri" type="submit" id="dsave">${RE?'Entwurf speichern':'Speichern'}</button></div></div></form>`);
@@ -1853,10 +1860,11 @@ function docEditor(id,from,typ,entw){
  const ust=()=>$('#d_ust').value;
  const sumUp=()=>{const t=tot({pos,ust:ust()});$('#dsum').innerHTML=`<div><span>Netto</span><b>${eur(t.netto)}</b></div><div><span>USt ${ustRate(ust())} %</span><b>${eur(t.ust)}</b></div><div class="g"><span>Gesamt</span><b>${eur(t.brutto)}</b></div>`;
   pl.querySelectorAll('[data-pt]').forEach(el=>{const p=pos[+el.dataset.pt];el.textContent=p?eur(r2((+p.menge||0)*(+p.preis||0))):''})};
+ const kstAn=()=>{const v=$('#d_vorl')?.value||vorlageErbt({...a,kunde:$('#d_kunde')?.value||a.kunde,bestellung:$('#d_best')?.value||a.bestellung},typ);return v==='fahrdienst'||pos.some(p=>p.kst)};
  const draw=()=>{
   pl.innerHTML=pos.length?pos.map((p,i)=>`<div class="pos" data-i="${i}">
   <div class="pn">${i+1}</div>
-  <div class="pt"><input data-f="text" value="${esc(p.text)}" placeholder="Bezeichnung" aria-label="Bezeichnung"><textarea data-f="beschr" rows="1" placeholder="Beschreibung (optional)" aria-label="Beschreibung">${esc(p.beschr)}</textarea></div>
+  <div class="pt"><input data-f="text" value="${esc(p.text)}" placeholder="Bezeichnung" aria-label="Bezeichnung"><textarea data-f="beschr" rows="1" placeholder="Beschreibung (optional)" aria-label="Beschreibung">${esc(p.beschr)}</textarea>${kstAn()?`<input data-f="kst" value="${esc(p.kst||'')}" placeholder="Kostenstelle (z. B. 457900 5832)" aria-label="Kostenstelle" style="font-size:14px">`:''}</div>
   <label><span>Menge</span><input data-f="menge" type="number" step="0.01" inputmode="decimal" value="${esc(p.menge)}"></label>
   <label><span>Einheit</span><input data-f="einh" list="einhl" value="${esc(p.einh)}"></label>
   <label><span>${LS?'Preis € (intern)':'Einzelpreis €'}</span><input data-f="preis" type="number" step="0.01" inputmode="decimal" value="${esc(p.preis)}"></label>
@@ -1870,7 +1878,7 @@ function docEditor(id,from,typ,entw){
   if(b.dataset.rm!==undefined)pos.splice(i,1);
   else if(b.dataset.mv){const j=i+(+b.dataset.mv);if(j<0||j>=pos.length)return;[pos[i],pos[j]]=[pos[j],pos[i]]}
   draw()});
- $('#d_ust').onchange=sumUp;
+ $('#d_ust').onchange=sumUp;if($('#d_vorl'))$('#d_vorl').addEventListener('change',draw);
  if(!LS)$('#d_kunde').addEventListener('change',()=>{const z=kundeZahl($('#d_kunde').value);$('#d_ziel').value=z.ziel;$('#d_sk').value=z.skonto;$('#d_skt').value=z.skontoTage});
  const spz=()=>{const l=kPreise($('#d_kunde').value),d=$('#d_sp');d.style.display=l.length?'':'none';d.innerHTML=l.length?'<span class="mut">Vereinbarte Stundenpreise:</span>'+stdpKnoepfe(l):''};
  $('#d_kunde').addEventListener('change',spz);spz();
@@ -1905,7 +1913,7 @@ function docEditor(id,from,typ,entw){
   if(!RE&&!AB){nr=$('#d_nr').value.trim();if(nr&&S[C.c].some(x=>x.id!==id&&String(x.nr||'').trim()===nr)){toast('Die '+(LS?'Lieferschein':'Angebots')+'nummer '+nr+' ist schon vergeben.');bt.disabled=false;bt.textContent=lab;return}}
   if(!RE&&!nr)nr=await neueNr(LS?'LS':AB?'AB':'AN');
   if(!RE&&!nr){bt.disabled=false;bt.textContent=lab;return}
-  const body={...a,kunde,titel,ust:ust(),einleitung:$('#d_einl').value,schluss:$('#d_schl').value,notiz:$('#d_notiz').value.trim(),pos:p,geaendert:Date.now()};
+  const body={...a,kunde,titel,ust:ust(),...($('#d_vorl')?{vorlage:$('#d_vorl').value,kst:$('#d_kst').value.trim()}:{}),einleitung:$('#d_einl').value,schluss:$('#d_schl').value,notiz:$('#d_notiz').value.trim(),pos:p,geaendert:Date.now()};
   if(RE)Object.assign(body,{status:'entwurf',bestellung:$('#d_best').value,lvon:$('#d_lvon').value,lbis:$('#d_lbis').value,ref:$('#d_ref').value.trim(),ausf:$('#d_ausf').value.trim()});
   else if(LS){Object.assign(body,{nr,status:a.status||'offen',bestellung:$('#d_best').value,ldatum:$('#d_ldat').value||today(),ref:$('#d_ref').value.trim(),ausf:$('#d_ausf').value.trim(),lieferadr:$('#d_ladr').value.trim(),einsaetze:ezOk.map(e=>({datum:e.datum,anz:+e.anz,von:e.von,bis:e.bis,namen:String(e.namen||'').trim()})),stdGes:ezOk.length?ezSumme(ezOk):''});if(ezOk.length){const ds=ezOk.map(e=>e.datum).sort();body.lvon=ds[0]!==ds[ds.length-1]?ds[0]:(body.lvon||'');body.ldatum=ds[ds.length-1]}delete body.ust}
   else if(AB)Object.assign(body,{nr,datum:$('#d_datum').value||today(),status:$('#d_status').value,bestellung:$('#d_best').value,ref:$('#d_ref').value.trim(),termin:$('#d_termin').value.trim()});
@@ -1957,7 +1965,46 @@ const BELEG_CSS=`.beleg{font:8pt/1.3 Arial,Helvetica,sans-serif;color:#000}
 .beleg table.b-sum.an td{padding:1.6mm 4px 0}.beleg table.b-sum.an tr.g td:not(:first-child){background:#000080;color:#fff;padding:2mm 4px;font-size:9pt}
 .beleg table.b-kond{margin:4mm 0 3mm;width:auto}.beleg table.b-kond td{padding:0 4mm 1.4mm 3px;font-size:8.5pt}.beleg table.b-kond td.b-l{white-space:nowrap}
 .beleg .b-auftrag{margin-top:8mm;border:.8pt solid #000080;border-radius:2mm;padding:3mm 4mm 3mm;page-break-inside:avoid;break-inside:avoid}.beleg .b-auftrag p{margin:1.5mm 0 0;font-size:8.5pt}.beleg .b-auftrag table.b-unt{margin-top:0}.beleg .b-auftrag table.b-unt td{padding-top:13mm}.beleg .b-hin{font-size:7.5pt!important;color:#808080}
-.beleg table.b-fuss{page-break-inside:avoid;break-inside:avoid}.beleg table.b-fuss td{font-size:7pt;line-height:1.3;padding:2.5mm 3mm 0 3px}.beleg table.b-fuss .b-l{font-size:7.5pt}`;
+.beleg table.b-fuss{page-break-inside:avoid;break-inside:avoid}.beleg table.b-fuss td{font-size:7pt;line-height:1.3;padding:2.5mm 3mm 0 3px}.beleg table.b-fuss .b-l{font-size:7.5pt}
+/* Vorlage „Modern“: kräftiger Titel, dunkelblaue Tabellenköpfe, Summenband */
+.beleg.v-modern{--vc:#1d3557;--vl:#eef2f7;color:#1b1f24}
+.beleg.v-modern .b-l{color:var(--vc);font-weight:bold;font-size:6.5pt;letter-spacing:.06em;text-transform:uppercase}
+.beleg.v-modern .b-g{color:#4a5563}
+.beleg.v-modern table.b-info{margin-top:10mm}
+.beleg.v-modern table.b-info>tbody>tr>td{border-left:1.2pt solid var(--vl);padding-left:2.5mm}
+.beleg.v-modern table.b-info td.b-c4{border-left:0;background:var(--vl);padding:3mm 3mm 3mm 4mm}
+.beleg.v-modern .b-titel{color:var(--vc);font-size:17pt;letter-spacing:-.01em;line-height:1.1;margin-bottom:1.5mm;text-transform:none}
+.beleg.v-modern .b-nr{color:#1b1f24;font-size:9pt}
+.beleg.v-modern .b-bet{font-size:11pt;color:var(--vc);margin:6mm 0 2mm}
+.beleg.v-modern table.b-pos th{background:var(--vc)!important;color:#fff!important;font-weight:bold!important;font-size:7pt!important;letter-spacing:.04em!important;text-transform:uppercase!important;padding:1.8mm 4px 1.6mm!important;border:0!important}
+.beleg.v-modern table.b-pos td{padding:2mm 4px 1.8mm;border-bottom:.4pt solid #d6dde6}
+.beleg.v-modern table.b-pos tbody tr:nth-child(even) td{background:#f6f8fb}
+.beleg.v-modern .b-hr{border-top:0;margin:1mm 0 0}
+.beleg.v-modern table.b-sum td{padding:1.4mm 4px 0}
+.beleg.v-modern table.b-sum tr.g td:not(:first-child){background:var(--vc);color:#fff;padding:2.2mm 4px;font-size:9.5pt}
+.beleg.v-modern table.b-unt div{border-top:.8pt solid var(--vc)}
+.beleg.v-modern .b-hr2{border-top:2.2pt solid var(--vc)}
+.beleg.v-modern table.b-fuss .b-l{font-size:6.5pt}
+/* Vorlage „Kompakt“: kleine Abstände, schlanke Linien, viele Positionen auf einer Seite */
+.beleg.v-kompakt{font-size:7.5pt}
+.beleg.v-kompakt .b-l{color:#000;font-weight:bold}
+.beleg.v-kompakt .b-g{color:#333}
+.beleg.v-kompakt .b-abs{margin:2mm 0 2mm}
+.beleg.v-kompakt table.b-info{margin-top:6mm}.beleg.v-kompakt table.b-info td{padding-bottom:1.5mm}
+.beleg.v-kompakt .b-titel{color:#000;font-size:12pt;text-transform:uppercase;letter-spacing:.08em}
+.beleg.v-kompakt .b-nr{color:#000;font-size:8.5pt}
+.beleg.v-kompakt .b-bet{margin:3mm 0 1mm;font-size:8.5pt}
+.beleg.v-kompakt .b-tx{margin:0 0 1.5mm;font-size:8pt}
+.beleg.v-kompakt table.b-pos{margin-top:2mm}
+.beleg.v-kompakt table.b-pos th{border-bottom:.6pt solid #000!important;border-top:.6pt solid #000!important;padding:1mm 2px .8mm!important;font-weight:bold!important;font-size:7pt!important}
+.beleg.v-kompakt table.b-pos td{padding:1.1mm 2px .6mm;font-size:7.5pt;border-bottom:.3pt solid #c8c8c8}.beleg.v-kompakt table.b-pos td.b-t{font-size:8pt}
+.beleg.v-kompakt .b-bs{font-size:7.5pt;color:#333}
+.beleg.v-kompakt .b-hr{border-top:.6pt solid #000;margin-top:1mm}.beleg.v-kompakt .b-hr2{border-top:.6pt solid #000;margin-top:6mm}
+.beleg.v-kompakt table.b-sum td{padding:1mm 2px 0}
+.beleg.v-kompakt table.b-unt{margin-top:2mm}.beleg.v-kompakt table.b-unt td{padding-top:10mm}
+.beleg.v-kompakt table.b-fuss td{font-size:6.5pt;padding-top:1.5mm}
+.beleg .b-kst{color:#000080;white-space:nowrap}
+.beleg.v-fahrdienst table.b-pos td{padding-top:4mm}`;
 const MAHN=[null,{t:'Zahlungserinnerung',a:'sicher haben Sie im Tagesgeschäft übersehen, dass die folgende Rechnung noch offen ist:'},{t:'1. Mahnung',a:'leider konnten wir zu der folgenden Rechnung trotz unserer Zahlungserinnerung noch keinen Zahlungseingang feststellen:'},{t:'2. Mahnung',a:'trotz Zahlungserinnerung und Mahnung ist die folgende Rechnung weiterhin offen:'}];
 const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 // „Folgende Arbeiten wurden für Sie … ausgeführt“ – aus dem Leistungszeitraum, wenn kein eigener Text eingetragen ist
@@ -1986,8 +2033,15 @@ function angebotKoerper(a,k,f,t,posT){
  <p class="b-tx">${br(sch)}</p>${gruss}`;
 }
 function zahlBed(a){const z=+a.ziel||0;return (+a.skonto>0?`${+a.skontoTage||0} Tage ${num(a.skonto)} % oder `:'')+(z>0?z+' Tage netto':'sofort ohne Abzug')}
+// Belegvorlage: Beleg selbst → Auftrag → Kunde → Firmendaten → Klassisch. Lieferscheine und Rechnungen getrennt (AB und Mahnung wie Rechnung)
+const VORL={klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt',fahrdienst:'Fahrdienst mit Kostenstellen'};
+const vKey=typ=>typ==='LS'?'vorlageLS':'vorlageRE';
+function vorlageErbt(a,typ){if(typ==='AN')return 'klassisch';const k=vKey(typ),b=a.bestellung?by('bestellungen',a.bestellung):null,kd=by('kunden',a.kunde)||{};return [b?.[k],kd[k],FI()[k]].find(v=>VORL[v])||'klassisch'}
+function vorlageVon(a,typ){return typ!=='AN'&&VORL[a.vorlage]?a.vorlage:vorlageErbt(a,typ)}
+const isoKW=iso=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+3-(d.getDay()+6)%7);const j=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-j)/864e5-3+(j.getDay()+6)%7)/7)};
+function kwText(a,typ){const v=typ==='LS'?(a.lvon||a.ldatum):a.lvon,b=typ==='LS'?a.ldatum:(a.lbis||a.lvon);if(!v)return '';const k1=isoKW(v),k2=isoKW(b||v);return k1===k2?'in der KW '+k1:'in der KW '+k1+' bis '+k2}
 function belegHTML(a,typ,x,logo){
- x=x||{};
+ x=x||{};const FD=vorlageVon(a,typ)==='fahrdienst'&&!x.ohneFD&&typ!=='MA';
  const f=FI(),k=by('kunden',a.kunde)||{},t=tot(a),RE=typ==='RE',LS=typ==='LS',MA=typ==='MA',AB=typ==='AB',AN=typ==='AN';
  const abs=[f.name,f.strasse,[f.plz,f.ort2||f.ort].filter(Boolean).join(' ')].filter(Boolean).join(' - ');
  const col=l=>l.filter(Boolean).map(esc).join('<br>');
@@ -2002,7 +2056,7 @@ function belegHTML(a,typ,x,logo){
  const datum=MA?today():LS?a.ldatum:RE?(a.fest?a.datum:''):a.datum;
  const L=(l,v)=>`<div class="b-l">${esc(l)}</div><div class="b-g">${v}</div>`;
  const c1=a.ref||!MA&&!AN?L('Bestellung','Nr: '+esc(a.ref||'')):'';
- const c2=ag?L('Auftraggeber',esc(ag)):'';
+ const c2=(ag?L('Auftraggeber',esc(ag)):'')+(!FD&&a.kst?`<div style="margin-top:2.5mm">${L('Kostenstelle',esc(a.kst))}</div>`:'');
  const c3=(MA?'':AN?(String(k.lieferadresse||'').trim()?L('Leistungsort',br(lief)):''):L('Lieferanschrift',br(lief)))+(lsNr.length?`<div style="margin-top:2.5mm">${L('Lieferschein:',lsNr.map(esc).join(', '))}</div>`:'')+(AB&&a.termin?`<div style="margin-top:2.5mm">${L('Liefertermin',esc(a.termin))}</div>`:'')+(a.angebot&&!AN&&by('angebote',a.angebot)?.nr?`<div style="margin-top:2.5mm">${L('Unser Angebot',esc(by('angebote',a.angebot).nr))}</div>`:'');
  const asp=f.aspName||f.aspTel||f.aspMail?`<div class="b-l" style="margin-top:1mm">Ansprechpartner</div><div class="b-g">${col([f.aspName])}${f.aspTel?'<br>Tel:&nbsp;&nbsp;&nbsp;&nbsp;'+esc(f.aspTel):''}${f.aspMail?'<br>Email:&nbsp;'+esc(f.aspMail):''}</div>`:'';
  const c4=`<div class="b-titel">${esc(art)}</div><div class="b-nr">${MA?'Zur Rechnung: '+esc(a.nr):'Nummer:&nbsp;&nbsp;'+esc(nr||'–')}<br>Datum:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${datum?fdate(datum):'–'}</div>
@@ -2010,13 +2064,18 @@ function belegHTML(a,typ,x,logo){
  ${RE&&k.ustid?`<div class="b-l" style="margin-top:1mm">Ihre USt-IdNr.</div><div class="b-g">${esc(k.ustid)}</div>`:''}
  ${asp}`;
  const anLief=AN&&String(k.lieferadresse||'').trim()?`<div style="padding-left:3mm">${L('Lieferanschrift',br(lief))}</div>`:'';
- const info=AN?`<table class="b-info" style="margin-top:7mm"><tr><td style="width:62%">${anLief}${c2?`<div style="padding-left:3mm;margin-top:2.5mm">${c2}</div>`:''}</td><td>${c4}</td></tr></table>`:`<table class="b-info"><tr><td style="width:25%">${c1}</td><td style="width:14%">${c2}</td><td style="width:34%" rowspan="2">${c3}</td><td style="width:27%" rowspan="2">${c4}</td></tr>
+ const fdSatz=FD?esc(String(a.ausf||'').trim()||kwText(a,typ))+', gemäß der nachfolgenden Aufstellung durchgeführt':'';
+ const info=FD?`<table class="b-info"><tr><td style="width:22%">${c1}</td><td style="width:26%">${L('Kostenstelle/Kommission','Nr: '+esc(a.kst||''))}</td><td style="width:22%">${c2}</td><td style="width:30%" rowspan="2">${c4}</td></tr>
+ <tr><td colspan="3" style="text-align:center"><div class="b-l" style="font-size:8pt;margin-top:1mm">${esc(a.leistung||'Fahrdienst')} wurde für Sie ${fdSatz}</div>${lsNr.length?`<div class="b-g" style="margin-top:2mm">Lieferschein: ${lsNr.map(esc).join(', ')}</div>`:''}</td></tr></table>`
+ :AN?`<table class="b-info" style="margin-top:7mm"><tr><td style="width:62%">${anLief}${c2?`<div style="padding-left:3mm;margin-top:2.5mm">${c2}</div>`:''}</td><td>${c4}</td></tr></table>`:`<table class="b-info"><tr><td style="width:25%">${c1}</td><td style="width:14%">${c2}</td><td style="width:34%" rowspan="2">${c3}</td><td class="b-c4" style="width:27%" rowspan="2">${c4}</td></tr>
  <tr><td colspan="2">${ausf?L(AB?'Ausführung':'Ausführungszeit',(LS?'Folgende Lieferungen und Leistungen wurden für Sie ':AB?'Die folgenden Arbeiten führen wir für Sie ':'Folgende Arbeiten wurden für Sie ')+'<b style="color:#000">'+esc(ausf)+'</b>'+(AB?' aus':' ausgeführt')):''}</td></tr></table>`;
  const pnr=i=>AN?String(i+1):String(i+1).padStart(3,'0'),anr=p=>esc(p.art?(by('artikel',p.art)?.nr||''):(p.artnr||''));
  const artSp=!AN||(a.pos||[]).some(p=>anr(p));
  const ptext=p=>`${esc(p.text)}${p.beschr?`<div class="b-bs">${br(p.beschr)}</div>`:''}`;
  const ezT=LS&&(a.einsaetze||[]).length?`<table class="b-pos"><thead><tr><th style="width:16%">Datum</th><th class="n" style="width:14%">Mitarbeiter</th><th style="width:12%;padding-left:18px">von</th><th style="width:12%">bis</th><th class="n" style="width:14%">Pause je MA</th><th class="n" style="width:14%">Std. je MA</th><th class="n">Stunden</th></tr></thead><tbody>${a.einsaetze.map(e=>{const r=ezRechnen(e);return `<tr><td>${fdate(e.datum)}</td><td class="n">${num(e.anz)}</td><td style="padding-left:18px">${esc(e.von)} Uhr</td><td>${esc(e.bis)} Uhr</td><td class="n">${r.pause?'0,5 Std.':'–'}</td><td class="n">${num(r.je)}</td><td class="n">${num(r.ges)}</td></tr>`}).join('')}</tbody></table><div class="b-hr"></div><table class="b-sum"><tr class="g"><td style="width:55%"></td><td>Stunden gesamt</td><td class="n">${num(ezSumme(a.einsaetze))} Std.</td></tr></table>`:'';
- const posT=LS
+ const kstZ=p=>esc(String(p.kst||'').trim()).replace(/\s+/g,'&nbsp;&nbsp;&nbsp;&nbsp;');
+ const posT=FD?(LS?ezT:'')+`<table class="b-pos"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:10%">Anzahl</th><th style="width:10%">Artikelnr.</th><th>Bezeichnung</th><th style="width:19%">Kostenstelle</th>${LS?'':'<th class="n" style="width:11%">Einzelpreis</th><th class="n" style="width:12%">Gesamtpreis</th>'}</tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)} ${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td><td class="b-kst">${kstZ(p)}</td>${LS?'':`<td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td>`}</tr>`).join('')}</tbody></table>`+(LS?'':`<div class="b-hr"></div><table class="b-sum"><tr><td style="width:55%"></td><td>Nettobetrag</td><td class="n">${eur(t.netto)}</td></tr><tr><td></td><td>${a.ust==='13b'?'Umsatzsteuer 0 %':'Mehrwertsteuer '+ustRate(a.ust)+'%'}</td><td class="n">${eur(t.ust)}</td></tr><tr class="g"><td></td><td>${RE&&a.storno?'Gutschriftsbetrag':'Gesamtsumme'}</td><td class="n">${eur(t.brutto)}</td></tr></table>`)
+ :LS
   ?ezT+`<table class="b-pos"><thead><tr><th style="width:7%">Pos.</th><th class="n" style="width:8%">Anzahl</th><th style="width:8%">Einheit</th><th style="width:13%">Artikelnr.</th><th>Bezeichnung</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td><td>${anr(p)}</td><td class="b-t">${ptext(p)}</td></tr>`).join('')}</tbody></table>`
   :`<table class="b-pos${AN?' an':''}"><thead><tr><th style="width:6%">Pos.</th><th class="n" style="width:7%">Anzahl</th><th style="width:7%">Einheit</th>${artSp?'<th style="width:12%">Artikelnr.</th>':''}<th>Bezeichnung</th><th class="n" style="width:12%">Einzelpreis</th><th class="n" style="width:13%">Gesamtpreis</th></tr></thead><tbody>${(a.pos||[]).map((p,i)=>`<tr><td>${pnr(i)}</td><td class="n">${num(p.menge)}</td><td>${esc(p.einh)}</td>${artSp?`<td>${anr(p)}</td>`:''}<td class="b-t">${ptext(p)}</td><td class="n">${eur(p.preis)}</td><td class="n">${eur(r2((+p.menge||0)*(+p.preis||0)))}</td></tr>`).join('')}</tbody></table>
   <div class="b-hr"></div><table class="b-sum${AN?' an':''}"><tr><td style="width:55%"></td><td>Nettobetrag</td><td class="n">${eur(t.netto)}</td></tr><tr><td></td><td>${a.ust==='13b'?'Umsatzsteuer 0 %':'Mehrwertsteuer '+ustRate(a.ust)+'%'}</td><td class="n">${eur(t.ust)}</td></tr><tr class="g"><td></td><td>${RE&&a.storno?'Gutschriftsbetrag':'Gesamtsumme'}</td><td class="n">${eur(t.brutto)}</td></tr></table>`;
@@ -2046,7 +2105,7 @@ function belegHTML(a,typ,x,logo){
  <tr><td><div class="b-abs">${esc(abs)}</div><div class="b-em">${esc(k.name)}${k.kontakt&&!ag?'<br>'+esc(k.kontakt):''}${k.adresse?'<br>'+br(k.adresse).replace(/<br>(?=[^<]*$)/,'<br><br>'):''}</div></td>
  <td style="padding-top:4mm"><div class="b-firm"><b>${esc(f.name)}</b><span class="b-g"><br>${col([f.strasse,[f.plz,f.ort].filter(Boolean).join(' '),f.tel&&'fon  '+f.tel,f.fax&&'fax  '+f.fax])}<br><br>${col([f.email,f.web])}</span></div></td></tr></table>
  ${info}
- ${a.titel&&!MA&&!(a.pos||[]).some(p=>p.text===a.titel)?`<p class="b-bet">${esc(a.titel)}</p>`:''}
+ ${a.titel&&!MA&&!FD&&!(a.pos||[]).some(p=>p.text===a.titel)?`<p class="b-bet">${esc(a.titel)}</p>`:''}
  ${body}
  <div class="b-fwrap">${fuss}</div>`;
 }
@@ -2055,7 +2114,7 @@ const belegName=(a,typ,x)=>{const k=by('kunden',a.kunde)||{};const art=typ==='MA
 function druck(a,typ,x){
  let el=$('#print');if(!el){el=document.createElement('div');el.id='print';document.body.append(el)}
  if(!$('#belegcss')){const st=document.createElement('style');st.id='belegcss';st.textContent='@media print{html,body,#print{background:#fff!important;background-image:none!important}}@media print{@page{@bottom-right{content:"Seite " counter(page) " von " counter(pages);font:7pt Arial,sans-serif;color:#000;vertical-align:top}}'+BELEG_CSS.replace(/\.beleg/g,'#print .beleg')+' #print .beleg .b-fwrap{position:fixed;left:0;right:0;bottom:0;background:#fff} #print .beleg .b-fwrap .b-hr2{margin-top:0} #print .beleg table.b-wrap>tbody>tr>td,#print .beleg table.b-wrap>tfoot>tr>td{padding:0} #print .beleg,#print .beleg table,#print .beleg td,#print .beleg th{overflow:visible!important} #print .beleg{padding:0 1.5mm} #print .beleg th{font:normal 7.5pt/1.3 Arial,Helvetica,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#000!important;background:none!important;padding:0 2px 1.5mm 3px!important} #print .beleg td{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:0!important}}';document.head.append(st)}
- {const h=belegHTML(a,typ,x,'beleg-logo.jpg'),i=h.lastIndexOf('<div class="b-fwrap">');el.innerHTML=`<div class="beleg"><table class="b-wrap"><tbody><tr><td>${h.slice(0,i)}</td></tr></tbody><tfoot><tr><td style="height:24mm"></td></tr></tfoot></table>${h.slice(i)}</div>`}
+ {const h=belegHTML(a,typ,x,'beleg-logo.jpg'),i=h.lastIndexOf('<div class="b-fwrap">');el.innerHTML=`<div class="beleg v-${vorlageVon(a,typ)}"><table class="b-wrap"><tbody><tr><td>${h.slice(0,i)}</td></tr></tbody><tfoot><tr><td style="height:24mm"></td></tr></tfoot></table>${h.slice(i)}</div>`}
  el.classList.toggle('entwurf',typ==='RE'&&!a.fest);
  const alt=document.title;
  document.title=belegName(a,typ,x);
@@ -2066,7 +2125,7 @@ function druck(a,typ,x){
 let LOGO64='';
 async function logoData(){if(LOGO64)return LOGO64;try{const b=await (await fetch('beleg-logo.jpg')).blob();LOGO64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){}return LOGO64}
 async function belegPDFhtml(a,typ,x){
- return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm 16mm 14mm 20mm}body{margin:0}${BELEG_CSS}</style></head><body><div class="beleg">${belegHTML(a,typ,x,await logoData())}</div></body></html>`;
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm 16mm 14mm 20mm}body{margin:0}${BELEG_CSS}</style></head><body><div class="beleg v-${vorlageVon(a,typ)}">${belegHTML(a,typ,x,await logoData())}</div></body></html>`;
 }
 /* ---------- Versand per E-Mail ---------- */
 const COLL={AN:'angebote',RE:'rechnungen',LS:'lieferscheine',MA:'rechnungen',AB:'auftraege'};
