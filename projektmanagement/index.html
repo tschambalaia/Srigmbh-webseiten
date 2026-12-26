@@ -1713,7 +1713,7 @@ F.firma={one:'Firmendaten',fields:[
  {t:'h',l:'Standardtexte für Lieferscheine'},
  {k:'einlLs',l:'Einleitung',t:'area'},{k:'schlLs',l:'Schlusstext',t:'area',def:()=>''},
  {t:'h',l:'Belegvorlagen (Standard, beim Kunden oder Auftrag änderbar)'},
- {k:'vorlageLS',l:'Lieferscheine',t:'sel',opts:['klassisch','modern','kompakt','fahrdienst'],lab:VORL_LAB},{k:'vorlageRE',l:'Rechnungen, Auftragsbestätigungen, Mahnungen',t:'sel',opts:['klassisch','modern','kompakt','fahrdienst'],lab:VORL_LAB},
+ {k:'vorlageLS',l:'Lieferscheine',t:'sel',opts:['klassisch','modern','kompakt','fahrdienst'],lab:VORL_LAB,def:()=>'modern'},{k:'vorlageRE',l:'Rechnungen, Auftragsbestätigungen, Mahnungen',t:'sel',opts:['klassisch','modern','kompakt','fahrdienst'],lab:VORL_LAB,def:()=>'modern'},
  {t:'h',l:'Mahngebühren'},
  {k:'mahn1',l:'Zahlungserinnerung €',t:'num',def:()=>0},{k:'mahn2',l:'1. Mahnung €',t:'num',def:()=>10},{k:'mahn3',l:'2. Mahnung €',t:'num',def:()=>15},
  {t:'h',l:'Standardtexte für Auftragsbestätigungen'},
@@ -2048,7 +2048,7 @@ function zahlBed(a){const z=+a.ziel||0;return (+a.skonto>0?`${+a.skontoTage||0} 
 // Belegvorlage: Beleg selbst → Auftrag → Kunde → Firmendaten → Klassisch. Lieferscheine und Rechnungen getrennt (AB und Mahnung wie Rechnung)
 const VORL={klassisch:'Klassisch (wie Orgamax)',modern:'Modern',kompakt:'Kompakt',fahrdienst:'Fahrdienst mit Kostenstellen'};
 const vKey=typ=>typ==='LS'?'vorlageLS':'vorlageRE';
-function vorlageErbt(a,typ){if(typ==='AN')return 'klassisch';const k=vKey(typ),b=a.bestellung?by('bestellungen',a.bestellung):null,kd=by('kunden',a.kunde)||{};return [b?.[k],kd[k],FI()[k]].find(v=>VORL[v])||'klassisch'}
+function vorlageErbt(a,typ){if(typ==='AN')return 'klassisch';const k=vKey(typ),b=a.bestellung?by('bestellungen',a.bestellung):null,kd=by('kunden',a.kunde)||{};return [b?.[k],kd[k],FI()[k]].find(v=>VORL[v])||'modern'}
 function vKlasse(a,typ){const v=vorlageVon(a,typ);return v==='fahrdienst'?'v-modern v-fahrdienst':'v-'+v}
 function vorlageVon(a,typ){return typ!=='AN'&&VORL[a.vorlage]?a.vorlage:vorlageErbt(a,typ)}
 const isoKW=iso=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+3-(d.getDay()+6)%7);const j=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-j)/864e5-3+(j.getDay()+6)%7)/7)};
