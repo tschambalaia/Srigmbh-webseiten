@@ -1697,7 +1697,7 @@ F.firma={one:'Firmendaten',fields:[
  {k:'plz',l:'PLZ',def:()=>'67308'},{k:'ort',l:'Ort',def:()=>'Zellertal-Zell'},
  {k:'tel',l:'Telefon (Pflicht für E-Rechnung)',def:()=>'+49 (0)6355 96 59 55'},{k:'fax',l:'Fax',def:()=>'+49 (0)6355 96 59 54'},{k:'absender',l:'Absenderadresse für Belege per E-Mail (muss in Gmail unter „Senden als“ stehen)',def:()=>'windolf@srigmbh.de'},{k:'email',l:'E-Mail (Pflicht für E-Rechnung)',def:()=>'info@srigmbh.de'},{k:'web',l:'Internet',def:()=>'www.srigmbh.de'},
  {t:'h',l:'Ansprechpartner auf den Belegen'},
- {k:'aspName',l:'Name',def:()=>'Stephan Windolf'},{k:'aspTel',l:'Telefon',def:()=>'(06352) 70 700 809'},{k:'aspMail',l:'E-Mail',def:()=>'windolf@srigmbh.de'},
+ {k:'aspName',l:'Name',def:()=>'Stephan Windolf'},{k:'signatur',l:'E-Mail-Signatur (leer = aus Name, Firma, Anschrift, Telefon und E-Mail)',t:'area'},{k:'aspTel',l:'Telefon',def:()=>'(06352) 70 700 809'},{k:'aspMail',l:'E-Mail',def:()=>'windolf@srigmbh.de'},
  {t:'h',l:'Pflichtangaben (Fußzeile)'},
  {k:'gf',l:'Geschäftsführer',def:()=>'Steffen Rahm'},{k:'register',l:'Registergericht und HRB-Nr.',def:()=>'Kaiserslautern HRB 11942'},
  {k:'ustid',l:'USt-IdNr.',def:()=>'DE208 299 415'},{k:'steuernr',l:'Steuernummer',def:()=>'44/133/50347'},{k:'finanzamt',l:'Finanzamt',def:()=>'Finanzamt Worms/Kirchheimbolanden'},
@@ -2158,11 +2158,16 @@ async function belegPDFhtml(a,typ,x){
 }
 /* ---------- Versand per E-Mail ---------- */
 const COLL={AN:'angebote',RE:'rechnungen',LS:'lieferscheine',MA:'rechnungen',AB:'auftraege'};
+// Anrede: Auftraggeber des Belegs oder Auftrags, sonst Ansprechpartner des Kunden. Nur mit „Herr“ oder „Frau“ davor wird persönlich angeredet.
+function mailAnrede(a,k){const b=a.bestellung?by('bestellungen',a.bestellung):null;
+ const kand=[a.auftraggeber,b?.auftraggeber,k.kontakt].map(x=>String(x||'').trim()).find(x=>/^(Frau|Herr)\s+\S/.test(x));return anredeAus({kontakt:kand||''})}
+function mailSignatur(f){const eig=String(f.signatur||'').trim();if(eig)return /mit freundlichen gr/i.test(eig)?eig:'Mit freundlichen Grüßen\n\n'+eig;
+ return ['Mit freundlichen Grüßen','',f.aspName,f.name,[f.strasse,[f.plz,f.ort].filter(Boolean).join(' ')].filter(Boolean).join(' · '),f.aspTel?'Tel. '+f.aspTel:(f.tel?'Tel. '+f.tel:''),[f.aspMail||f.email,f.web].filter(Boolean).join(' · ')].filter((x,i)=>x||i===1).join('\n')}
 function sendDialog(a,typ,x,zurueck){
  const k=by('kunden',a.kunde)||{},f=FI(),t=tot(a);
  const art=typ==='MA'?MAHN[x?.stufe||1].t:typ==='AB'?'Auftragsbestätigung':typ==='LS'?'Lieferschein':typ==='RE'?(a.storno?'Stornorechnung':'Rechnung'):'Angebot';
  const betreff=typ==='MA'?art+' zu Rechnung '+a.nr:art+' '+a.nr+(a.titel?' – '+a.titel:'');
- const text=`Sehr geehrte Damen und Herren,\n\n${typ==='MA'?'anbei erhalten Sie unsere '+art+' zur Rechnung '+a.nr+'.':typ==='RE'?'anbei erhalten Sie unsere '+art+' '+a.nr+' über '+eur(t.brutto)+'.'+(a.storno||!a.fest?'':' Es handelt sich um eine ZUGFeRD-E-Rechnung (PDF mit eingebetteten Rechnungsdaten nach EN 16931).'+(reLsSigniert(a).length?' Der unterschriebene Lieferschein ist in derselben PDF-Datei hinten angehängt.':'')):typ==='LS'?'anbei erhalten Sie unseren Lieferschein '+a.nr+'. Bitte senden Sie ihn uns unterschrieben zurück, gern als Scan oder Foto per E-Mail.':typ==='AB'?'vielen Dank für Ihren Auftrag. Anbei erhalten Sie unsere Auftragsbestätigung '+a.nr+'.':'anbei erhalten Sie unser Angebot '+a.nr+'.'}\n\nMit freundlichen Grüßen\n${f.name||''}${f.tel?'\nTel. '+f.tel:''}`;
+ const text=`${mailAnrede(a,k)}\n\n${typ==='MA'?'anbei erhalten Sie unsere '+art+' zur Rechnung '+a.nr+'.':typ==='RE'?'anbei erhalten Sie unsere '+art+' '+a.nr+' über '+eur(t.brutto)+'.'+(a.storno||!a.fest?'':' Es handelt sich um eine ZUGFeRD-E-Rechnung (PDF mit eingebetteten Rechnungsdaten nach EN 16931).'+(reLsSigniert(a).length?' Der unterschriebene Lieferschein ist in derselben PDF-Datei hinten angehängt.':'')):typ==='LS'?'anbei erhalten Sie unseren Lieferschein '+a.nr+'. Bitte senden Sie ihn uns unterschrieben zurück, gern als Scan oder Foto per E-Mail.':typ==='AB'?'vielen Dank für Ihren Auftrag. Anbei erhalten Sie unsere Auftragsbestätigung '+a.nr+'.':'anbei erhalten Sie unser Angebot '+a.nr+'.'}\n\n${mailSignatur(f)}`;
  modal(`<h3>Per E-Mail senden</h3>
  <p class="mut" style="margin-top:-8px">Die E-Mail geht von Ihrem Google-Konto aus. Antworten kommen an ${esc(f.email||'Ihre Adresse')}. Anhang: ${esc(belegName(a,typ,x))}.pdf${typ==='RE'&&a.fest?' als ZUGFeRD-E-Rechnung'+(reLsSigniert(a).length?', mit dem unterschriebenen Lieferschein in derselben Datei':'')+((by('kunden',a.kunde)||{}).leitweg?', dazu die XRechnung (XML) wegen der Leitweg-ID':''):''}.</p>
  <form id="sf"><div class="fg"><label class="w">An *<input id="s_an" type="email" required value="${esc(k.email||'')}"></label>
