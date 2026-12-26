@@ -1142,7 +1142,7 @@ async function viewDoc(c,id,i){
  if(!isPdf){vw.innerHTML='<p class="mut">Für diese Datei gibt es keine Vorschau. Bitte „Herunterladen“ nutzen.</p>';return}
  try{
   const lib=await loadPdfLib();
-  const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await blob.arrayBuffer())}).promise;
   if(!$('#vw'))return;
   vw.innerHTML='';
   const w=Math.max(280,vw.clientWidth||700),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1383,7 +1383,7 @@ function bestellPdfLesen(text,kunden,dateiname){
 /* ---------- Bestellung aus Kunden-PDF anlegen ---------- */
 async function pdfZuText(file){
  const lib=await loadPdfLib();
- const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await file.arrayBuffer())}).promise;
  let out='';
  for(let n=1;n<=doc.numPages;n++){
   const pg=await doc.getPage(n),tc=await pg.getTextContent();
@@ -2275,7 +2275,7 @@ const offenBetrag=r=>{if(r.pos)return tot(r).brutto;if(r.brutto!==''&&r.brutto!=
 const AMT=/-?\d{1,3}(?:\.\d{3})+,\d{2}|-?\d+,\d{2}|-?\d+\.\d{2}(?!\d)/g;
 const amts=t=>(String(t).match(AMT)||[]).map(x=>/,\d{2}$/.test(x)?+x.replace(/\./g,'').replace(',','.'):+x);
 async function pdfZeilen(file){
- const lib=await loadPdfLib();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const out=[];
+ const lib=await loadPdfLib();const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await file.arrayBuffer())}).promise;const out=[];
  for(let n=1;n<=doc.numPages;n++){const tc=await (await doc.getPage(n)).getTextContent();const rows={};
   for(const it of tc.items){const y=Math.round(it.transform[5]/3);(rows[y]=rows[y]||[]).push([it.transform[4],it.str])}
   Object.keys(rows).sort((a,b)=>b-a).forEach(y=>out.push(rows[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim()))}
@@ -3611,7 +3611,7 @@ document.addEventListener('click',async e=>{
 // wo man war: zuletzt geöffneter Menüpunkt und die offene Detailansicht (für 4 Stunden gemerkt).
 /* ---------- PDF eines Belegs ansehen (gleiches Aussehen wie Druck und E-Mail-Anhang) ---------- */
 const LP_TYP={lieferscheine:'LS',rechnungen:'RE',auftraege:'AB'};
-async function pdfAnzeigen(vw,blob){const lib=await loadPdfLib();const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+async function pdfAnzeigen(vw,blob){const lib=await loadPdfLib();const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await blob.arrayBuffer())}).promise;
  if(!vw.isConnected)return;vw.innerHTML='';const w=Math.max(280,vw.clientWidth||700),dpr=Math.min(2,window.devicePixelRatio||1);
  for(let n=1;n<=doc.numPages;n++){if(!vw.isConnected)return;const pg=await doc.getPage(n),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/v0.width*dpr});
   const cv=document.createElement('canvas');cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);cv.style.width='100%';vw.append(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise}}
