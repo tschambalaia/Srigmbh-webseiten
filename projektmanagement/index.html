@@ -446,6 +446,30 @@ html[data-stil=apple] .nurpc{background:color-mix(in srgb,var(--a-orange) 12%,va
 <style id="hn-style">
 .hnz{margin:14px 0 10px;padding:12px 14px;border-radius:14px;background:var(--a-fill,rgba(127,127,127,.08));border:.5px solid var(--a-sep,var(--line,rgba(127,127,127,.25)))}
 .hnkopf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* Auftragsansicht im Stil von iOS: gruppierte Listen */
+.ohd h3{font-size:26px;margin:0 0 4px}.ohsub{margin:0 0 14px;font-size:15px}
+.oacts{margin:0 0 8px!important;flex-wrap:wrap}
+.ogk{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:20px 4px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--mut)}
+.ogk>span:first-child{font-weight:600}
+.og{background:var(--a-bg2,var(--glass,#fff));border-radius:12px;border:.5px solid var(--a-sep,var(--line));overflow:hidden}
+.ogr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:11px 14px;min-height:44px;box-sizing:border-box}
+.ogr+.ogr{border-top:.5px solid var(--a-sep,var(--line))}
+.ogl{cursor:pointer}.ogl:hover{background:var(--a-fill2,rgba(127,127,127,.06))}
+.ogm{min-width:0;flex:1}.ogm strong{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.ogm small{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.ogn{text-align:right;flex:0 0 auto}.ogn b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.ogn small{display:block;color:var(--mut);font-size:12px}
+.ogn .red,.ogn b.red{color:var(--redink,#d33)}
+.ogsum{background:var(--a-fill2,rgba(127,127,127,.05))}
+.ogbar{height:4px;border-radius:2px;background:var(--a-fill,rgba(127,127,127,.18));margin-top:7px;overflow:hidden}.ogbar i{display:block;height:100%;background:var(--a-tint,#007aff);border-radius:2px}.ogbar i.over{background:var(--a-red,#ff3b30)}
+.ogchs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ogch{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--a-fill2,rgba(127,127,127,.08));white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ogd{margin:20px 0 0;background:var(--a-bg2,var(--glass,#fff));border-radius:12px;border:.5px solid var(--a-sep,var(--line));padding:0 14px}
+.ogd>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}.ogd>summary::-webkit-details-marker{display:none}
+.ogd>summary::after{content:'›';color:var(--mut);transform:rotate(90deg);transition:transform .2s}.ogd:not([open])>summary::after{transform:none}
+.ogd>summary .mut{font-weight:400;font-size:14px;margin-left:auto}
+.ogd[open]{padding-bottom:10px}
+.hnz.hnklein{margin:18px 0 6px;padding:8px 10px;font-size:13px}.hnz.hnklein .hnkopf b{font-size:13px;font-weight:600}.hnz.hnklein .hnkopf .sm{font-size:13px;padding:4px 10px;min-height:30px}
+.hnz.hnklein p{font-size:12px!important}.hnz.hnklein .hnth{transform:scale(.8);transform-origin:left top}
+@media(max-width:600px){.ohd h3{font-size:22px}.ogr{padding:10px 12px}}
+
 .hnliste{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 2px}
 .hnth{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;align-items:stretch;padding:6px;border-radius:12px;background:transparent;border:.5px solid var(--a-sep,var(--line,rgba(127,127,127,.3)));cursor:pointer}
 .hnth img,.hnth .hnld{width:150px;height:110px;object-fit:contain;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#888}
@@ -914,7 +938,7 @@ function edit(c,id,pre,after){
   const g=fm.querySelector('.fg');g.prepend(box);art.closest('label').hidden=true;
   const pc=box.querySelector('#f_pchk');pc.addEventListener('change',()=>{art.value=pc.checked?'pauschal':'stunden';art.dispatchEvent(new Event('change'))});
  }
- if(c==='bestellungen'){const pl=fm.querySelector('#f_pauschale')?.closest('label');if(pl){const d=document.createElement('div');d.innerHTML=posEditor(rec);const ed=d.firstElementChild;pl.after(ed);ed.hidden=art&&art.value!=='pauschal';posBind(fm)}}
+ if(c==='bestellungen'){const g0=fm.querySelector('.fg');if(g0){const d=document.createElement('div');d.innerHTML=posEditor(rec);const ed=d.firstElementChild;ed.removeAttribute('data-show');g0.prepend(ed);posBind(fm)}}
  if(c==='bestellungen'){
   const sz=fm.querySelector('#f_satz'),ku=fm.querySelector('#f_kunde'),lb=sz?.closest('label');
   if(lb&&ku){
@@ -936,7 +960,7 @@ function edit(c,id,pre,after){
   e.preventDefault();
   const {o,bad}=readForm(c,fm);
   if(bad){toast('Bitte „'+bad+'“ ausfüllen.');return}
-  if(c==='bestellungen'&&fm.querySelector('#posEd')){o.pos=posLesen(fm);o.menge='';o.einheit='';if(o.pos.some(p=>+p.preis>0))o.pauschale=r2(o.pos.reduce((a,p)=>a+(+p.menge||0)*(+p.preis||0),0))}
+  if(c==='bestellungen'&&fm.querySelector('#posEd')){o.pos=posLesen(fm);o.menge='';o.einheit='';if(o.art!=='stunden'&&o.pos.some(p=>+p.preis>0))o.pauschale=r2(o.pos.reduce((a,p)=>a+(+p.menge||0)*(+p.preis||0),0))}
   const nidv=id||nid();
   const body={...rec,...o,geaendert:Date.now()};delete body.id;
   if(!id)body.erstellt=Date.now();
@@ -1321,19 +1345,20 @@ function bPos(b){
 function erlPos(z,p,i){return z.posErl&&z.posErl[p.id]!=null?+z.posErl[p.id]||0:(i===0&&p.id==='p1'?+z.mengeErl||0:0)}
 function posStand(b,z){return bPos(b).map((p,i)=>{const e=z.reduce((s,x)=>s+erlPos(x,p,i),0),eo=z.filter(x=>!x.abgerechnet).reduce((s,x)=>s+erlPos(x,p,i),0);return {...p,erl:e,erlOffen:eo,offen:Math.max(0,(+p.menge||0)-e)}})}
 function posEditor(b){
- const l=bPos(b).length?bPos(b):[{id:'p1',text:'',menge:'',einheit:'Reinigungen',preis:''}];
- const row=p=>`<div class="prow" data-pid="${esc(p.id)}"><input class="p_t" placeholder="Bezeichnung, z. B. Unterhaltsreinigung Halle 3" value="${esc(p.text||'')}"><input class="p_m" type="number" min="0" step="1" inputmode="decimal" placeholder="Menge" value="${esc(p.menge??'')}"><input class="p_e" placeholder="Einheit" value="${esc(p.einheit||'')}"><input class="p_p" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Preis je Einheit €" value="${esc(p.preis??'')}"><button type="button" class="p_x" title="Position entfernen">✕</button></div>`;
- return `<div class="w posed" id="posEd" data-show="pauschal"><b>Positionen der Bestellung</b><div class="pkopf"><span>Bezeichnung</span><span>Menge</span><span>Einheit</span><span>Preis je Einheit</span><span></span></div><div id="posRows">${l.map(row).join('')}</div><button type="button" id="posAdd">+ Position</button><small class="mut" id="posSum"></small></div>`;
+ const ab=b.id&&!bPos(b).length?abZu(b):null;
+ const l=bPos(b).length?bPos(b):ab?ab.pos.map((p,i)=>({id:'p'+(i+1),text:p.text,menge:p.menge,einheit:p.einh||p.einheit||'',preis:p.preis})):[{id:'p1',text:'',menge:'',einheit:'Std',preis:''}];
+ const row=p=>`<div class="prow" data-pid="${esc(p.id)}"><input class="p_t" placeholder="Bezeichnung, z. B. Unterhaltsreinigung Halle 3" value="${esc(p.text||'')}"><input class="p_m" type="number" min="0" step="any" inputmode="decimal" placeholder="Menge" value="${esc(p.menge??'')}"><input class="p_e" placeholder="Einheit" value="${esc(p.einheit||'')}"><input class="p_p" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Preis je Einheit €" value="${esc(p.preis??'')}"><button type="button" class="p_x" title="Position entfernen">✕</button></div>`;
+ return `<div class="w posed" id="posEd" data-show="pauschal"><b style="font-size:17px">Positionen des Auftrags</b><div class="pkopf"><span>Bezeichnung</span><span>Menge</span><span>Einheit</span><span>Preis je Einheit</span><span></span></div><div id="posRows">${l.map(row).join('')}</div><button type="button" id="posAdd">+ Position</button><small class="mut" id="posSum"></small></div>`;
 }
 function posLesen(fm){
- return [...fm.querySelectorAll('#posRows .prow')].map(r=>({id:r.dataset.pid||nid(),text:r.querySelector('.p_t').value.trim(),menge:+r.querySelector('.p_m').value||0,einheit:r.querySelector('.p_e').value.trim(),preis:r.querySelector('.p_p').value===''?'':+r.querySelector('.p_p').value||0})).filter(p=>p.text||p.menge);
+ return [...fm.querySelectorAll('#posRows .prow')].map(r=>({id:r.dataset.pid||nid(),text:r.querySelector('.p_t').value.trim(),menge:+String(r.querySelector('.p_m').value).replace(',','.')||0,einheit:r.querySelector('.p_e').value.trim(),preis:r.querySelector('.p_p').value===''?'':+r.querySelector('.p_p').value||0})).filter(p=>p.text||p.menge);
 }
 function posBind(fm){
  const box=fm.querySelector('#posEd');if(!box)return;
  const pf=fm.querySelector('#f_pauschale');
  const upd=()=>{const l=posLesen(fm),mitPreis=l.some(p=>p.preis!==''&&p.preis>0),s=r2(l.reduce((a,p)=>a+(+p.menge||0)*(+p.preis||0),0));
-  if(pf){pf.readOnly=mitPreis;if(mitPreis)pf.value=s}
-  box.querySelector('#posSum').textContent=mitPreis?'Summe der Positionen: '+eur(s)+' (wird als Pauschalbetrag übernommen)':'Ohne Preise bleibt der Pauschalbetrag oben maßgeblich.';};
+  const pa=fm.querySelector('#f_art')?.value!=='stunden';if(pf){pf.readOnly=mitPreis&&pa;if(mitPreis&&pa)pf.value=s}
+  box.querySelector('#posSum').textContent=mitPreis?'Summe der Positionen: '+eur(s)+(pa?' (wird als Pauschalbetrag übernommen)':''):'';};
  box.addEventListener('input',upd);
  box.addEventListener('click',e=>{const x=e.target.closest('.p_x');if(x){const rs=box.querySelectorAll('.prow');if(rs.length>1)x.closest('.prow').remove();else x.closest('.prow').querySelectorAll('input').forEach(i=>i.value='');upd()}});
  box.querySelector('#posAdd').onclick=()=>{const d=document.createElement('div');d.innerHTML=posEditor({pos:[{id:nid(),text:'',menge:'',einheit:box.querySelector('.p_e')?.value||'',preis:''}]});box.querySelector('#posRows').append(d.querySelector('.prow'));upd();box.querySelector('#posRows .prow:last-child .p_t').focus()};
@@ -1437,13 +1462,14 @@ const istStd=e=>/^(std|stunde|h$)/i.test(String(e||'').trim());
 // Auftragsbestätigung zum Auftrag (die neueste mit Positionen)
 const abZu=b=>S.auftraege.filter(x=>x.bestellung===b.id&&(x.pos||[]).length&&!/storn/i.test(x.status||'')).sort((x,y)=>String(y.datum||'').localeCompare(x.datum||''))[0];
 function auftragPos(b){const c=calc(b),an=by('angebote',b.angebot),ab=abZu(b);let pos;const v=+b.budget||0,bp=bPos(b);
- if(ab)pos=ab.pos.map((p,i)=>({text:p.text,beschr:p.beschr||'',menge:+String(p.menge??'').replace(',','.')||0,einh:p.einh||p.einheit||'',preis:+p.preis||'',apos:'p'+(i+1)}));
+ if((b.pos||[]).length)pos=b.pos.map((p,i)=>({text:p.text,beschr:'',menge:+String(p.menge??'').replace(',','.')||0,einh:p.einheit||p.einh||'',preis:+p.preis||'',apos:p.id||('p'+(i+1))}));
+ else if(ab)pos=ab.pos.map((p,i)=>({text:p.text,beschr:p.beschr||'',menge:+String(p.menge??'').replace(',','.')||0,einh:p.einh||p.einheit||'',preis:+p.preis||'',apos:'p'+(i+1)}));
  else if(bp.length)pos=bp.map((p,i)=>({text:p.text,beschr:'',menge:+String(p.menge??'').replace(',','.')||0,einh:p.einheit||p.einh||'',preis:+p.preis||'',apos:p.id||('p'+(i+1))}));
  else if(an?.pos?.length)pos=an.pos.map((p,i)=>({...p,apos:'a'+(i+1)}));
  else if(b.art==='stunden')pos=stdPos(b,c,b.titel||'Leistung','').map((p,i)=>({...p,apos:'s'+(i+1)}));
  else pos=[{text:b.titel||'Leistung',beschr:'',menge:1,einh:'pauschal',preis:+b.pauschale||'',apos:'p1'}];
  // Stundenvorgabe schlägt vor, wenn genau eine Stunden-Position da ist
- const sp=pos.filter(p=>istStd(p.einh));if(v&&sp.length===1)sp[0].menge=v;
+ const sp=pos.filter(p=>istStd(p.einh));if(v&&sp.length===1&&!(b.pos||[]).length)sp[0].menge=v;
  return pos}
 // Was ist nach den bisherigen Lieferscheinen noch offen? Zuordnung je Zeile: Auftragsposition (apos), sonst gleiche Bezeichnung, sonst gleiche Reihenfolge
 function auftragRest(b,ohne){const ls=S.lieferscheine.filter(l=>l.bestellung===b.id&&l.id!==ohne);const pos=auftragPos(b);
@@ -1465,30 +1491,37 @@ function showOrder(id){
  const b=by('bestellungen',id);if(!b)return;
  const c=calc(b),k=by('kunden',b.kunde),a=by('angebote',b.angebot);
  const zs=[...c.z].sort((x,y)=>String(y.datum).localeCompare(x.datum));
- modal(`<h3>${esc(b.titel)}</h3>
- <p style="margin:-8px 0 12px">${pill('bestellungen',b.status)} <span class="mut">${b.nr?'Nr. '+esc(b.nr)+' · ':''}${esc(k?.name||'–')}${b.auftraggeber?' · Auftraggeber: '+esc(b.auftraggeber):''} · ${artL(b.art)}${b.art==='stunden'&&b.satz?' à '+eur(b.satz):''}${a?` · <button class="lnk" id="oa">Angebot ${esc(a.nr||a.titel)}${a.dateien?.length?' 📎':''}</button>`:''}${b.ende?' · Termin '+fdate(b.ende):''}</span></p>
- <div class="ds">
- <div><b>${eur(c.wert)}</b><span>Auftragswert</span></div>
- ${(()=>{const h=auftragStd(id);if(!h.vorgabe&&!h.verbraucht)return '';return `<div><b>${h.vorgabe?num(h.vorgabe)+' Std.':'–'}</b><span>Stundenvorgabe</span></div><div><b>${num(h.verbraucht)} Std.</b><span>auf ${h.anzahl} Lieferschein${h.anzahl===1?'':'en'}</span></div>${h.vorgabe?`<div${h.rest<0?' style="color:var(--redink,#d33)"':''}><b>${num(h.rest)} Std.</b><span>${h.rest<0?'über der Vorgabe':'noch frei'}</span></div>`:''}`})()}
- </div>
+ const PR=auftragRest(b),LSL=S.lieferscheine.filter(l=>l.bestellung===id).sort((x,y)=>String(y.ldatum).localeCompare(x.ldatum)),RL=S.rechnungen.filter(r=>r.bestellung===id);
+ const hS=auftragStd(id),sumPos=r2(PR.reduce((s2,p)=>s2+(+p.voll||0)*(+p.preis||0),0));
+ const posZeile=p=>{const v=+p.voll||0,g=+p.geliefert||0,o=r2(v-g),pr=v?Math.min(100,g/v*100):0;
+  return `<div class="ogr"><div class="ogm"><strong>${esc(p.text||'–')}</strong><small>${num(v)} ${esc(p.einh||'')}${+p.preis?' · '+eur(p.preis)+' je '+esc(p.einh||'Einheit'):''}${p.kst?' · Kostenstelle '+esc(p.kst):''}</small>${v?`<div class="ogbar"><i class="${g>v?'over':''}" style="width:${pr}%"></i></div>`:''}</div>
+  <div class="ogn">${v?`<b${o<0?' class="red"':''}>${num(o)} ${esc(p.einh||'')}</b><small>${o<0?'über Auftrag':'offen'}${g?' · '+num(g)+' geliefert':''}</small>`:'<small class="mut">ohne Menge</small>'}</div></div>`};
+ const lsMengen=l=>{const lp=(l.pos||[]).filter(p=>+p.menge);if(!lp.length)return '';return lp.map(p=>`<span class="ogch">${num(istStd(p.einh)&&(l.einsaetze||[]).length&&lp.filter(q=>istStd(q.einh)).length===1?ezSumme(l.einsaetze):p.menge)} ${esc(p.einh||'')} <span class="mut">${esc(p.text||'')}</span></span>`).join('')};
+ modal(`<div class="ohd"><h3>${esc(b.titel)}</h3>
+ <p class="ohsub">${pill('bestellungen',b.status)} <span class="mut">${b.nr?'Nr. '+esc(b.nr)+' · ':''}${esc(k?.name||'–')}${b.auftraggeber?' · '+esc(b.auftraggeber):''}${b.ende?' · Termin '+fdate(b.ende):''}${a?` · <button class="lnk" id="oa">Angebot ${esc(a.nr||a.titel)}${a.dateien?.length?' 📎':''}</button>`:''}</span></p></div>
+ <div class="acts oacts">${writable?'<button class="pri" id="ols">Lieferschein schreiben</button><button id="olsm">Lieferschein per Mail</button><button id="ore">Rechnung schreiben</button>'+(S.auftraege.some(x=>x.bestellung===b.id)?'<button id="oab">Auftragsbestätigung ansehen</button>':'<button id="oab">Auftragsbestätigung schreiben</button>'):''}<button id="oe">Bearbeiten</button></div>
+ <div class="ogk"><span>Positionen</span>${hS.vorgabe?`<span class="mut">${num(hS.verbraucht)} von ${num(hS.vorgabe)} Std. geliefert</span>`:''}</div>
+ <div class="og">${PR.length&&PR.some(p=>p.text||p.voll)?PR.map(posZeile).join('')+(sumPos?`<div class="ogr ogsum"><div class="ogm"><span class="mut">Auftragswert netto</span></div><div class="ogn"><b>${eur(sumPos)}</b></div></div>`:''):`<div class="ogr"><div class="ogm"><span class="mut">Noch keine Positionen gespeichert.</span></div></div>`}</div>
+ ${!(b.pos||[]).length&&!+b.menge&&!abZu(b)&&writable&&(b.dateien||[]).some(d=>/\.pdf$/i.test(d.name||'')||/pdf/i.test(d.mime||''))?`<div class="acts" style="margin:8px 0 0"><button id="opdf">Positionen aus der Bestell-PDF übernehmen</button></div>`:''}
+ <div class="ogk"><span>Lieferscheine</span><span class="mut">${LSL.length||'keine'}</span></div>
+ <div class="og">${LSL.length?LSL.map(l=>`<div class="ogr ogl" data-lsv="${esc(l.id)}"><div class="ogm"><strong>${fdate(l.ldatum)}${l.lvon&&l.lvon!==l.ldatum?' <span class="mut">ab '+fdate(l.lvon)+'</span>':''}</strong><small>Nr. ${esc(l.nr||'Entwurf')}</small><div class="ogchs">${lsMengen(l)}</div></div><div class="ogn">${lsSigPill(l)}</div></div>`).join(''):'<div class="ogr"><div class="ogm"><span class="mut">Noch kein Lieferschein erstellt.</span></div></div>'}</div>
+ ${RL.length?`<div class="ogk"><span>Rechnungen</span></div><div class="og">${RL.map(r=>`<div class="ogr ogl" data-inv="${esc(r.id)}"><div class="ogm"><strong>${esc(r.nr||'Entwurf')}</strong><small>${fdate(r.datum)}${r.titel?' · '+esc(r.titel):''}</small></div><div class="ogn">${pill('rechnungen',r.status,r)}<small>${eur(r.betrag)}</small></div></div>`).join('')}</div>`:''}
+ ${b.notiz?`<div class="ogk"><span>Notiz</span></div><div class="og"><div class="ogr"><div class="ogm" style="white-space:pre-wrap;font-size:15px">${esc(b.notiz)}</div></div></div>`:''}
+ <details class="ogd"><summary>${b.art==='pauschal'?'Einsätze':'Stunden &amp; Kosten'} <span class="mut">${c.z.length?c.z.length+' Einträge · '+num(c.std)+' Std. · '+eur(c.wert):'noch nichts erfasst'}</span></summary>
+ <div class="ds"><div><b>${eur(c.wert)}</b><span>Wert erfasst</span></div>${hS.vorgabe?`<div><b>${num(hS.vorgabe)} Std.</b><span>Stundenvorgabe</span></div><div${hS.rest<0?' style="color:var(--redink,#d33)"':''}><b>${num(hS.rest)} Std.</b><span>${hS.rest<0?'über der Vorgabe':'noch frei'}</span></div>`:''}</div>
  ${b.team?.length?`<p><span class="mut">Team:</span> ${b.team.map(i=>esc(mname(i))).join(', ')}</p>`:''}
- ${b.notiz?`<p style="white-space:pre-wrap">${esc(b.notiz)}</p>`:''}
- <h2>${b.art==='pauschal'?'Einsätze':'Stunden &amp; Kosten'}</h2>
  ${tagListe(b,c)}
- ${writable?`<div class="acts" style="margin:8px 0 20px"><button type="button" class="pri" id="sth">${b.art==='pauschal'?'Einsatz erfassen':'Stunden erfassen'}</button></div>`:''}
- ${b.mitWiederkehrend||S.wiederkehrend.some(w=>w.bestellung===id)?`<h2>Wiederkehrende Arbeiten</h2>
+ ${writable?`<div class="acts" style="margin:8px 0 6px"><button type="button" id="sth">${b.art==='pauschal'?'Einsatz erfassen':'Stunden erfassen'}</button></div>`:''}
+ </details>
+ ${b.mitWiederkehrend||S.wiederkehrend.some(w=>w.bestellung===id)?`<div class="ogk"><span>Wiederkehrende Arbeiten</span></div>
  ${wkList(id)}
- ${writable?`<div class="acts" style="margin:8px 0 20px"><button type="button" id="wkn">Wiederkehrende Arbeit anlegen</button></div>`:''}`:''}
- ${b.mitErinnerung||(b.erinnerungen||[]).length?`<h2>Erinnerungen</h2>
+ ${writable?`<div class="acts" style="margin:8px 0 10px"><button type="button" id="wkn">Wiederkehrende Arbeit anlegen</button></div>`:''}`:''}
+ ${b.mitErinnerung||(b.erinnerungen||[]).length?`<div class="ogk"><span>Erinnerungen</span></div>
  <div id="erin">${erinList(b)}</div>`:''}
- <div class="acts" style="margin:14px 0 20px"><button class="pri" id="oe">Bearbeiten</button>${writable?(S.auftraege.some(x=>x.bestellung===b.id)?'<button id="oab">Auftragsbestätigung ansehen</button>':'<button id="oab">Auftragsbestätigung schreiben</button>')+'<button class="pri" id="olsm">📦 Lieferschein per Mail senden</button><button id="ols">Lieferschein nur schreiben</button><button id="ore">Rechnung schreiben</button>':''}</div>
- ${!(b.pos||[]).length&&!+b.menge&&!abZu(b)&&writable&&(b.dateien||[]).some(d=>/\.pdf$/i.test(d.name||'')||/pdf/i.test(d.mime||''))?`<div class="acts" style="margin:6px 0 2px"><button id="opdf">Positionen aus der Bestell-PDF übernehmen</button><span class="mut" style="font-size:14px">In diesem Auftrag sind noch keine Positionen gespeichert. Dann kann ein Lieferschein auch nur die Stunden vorschlagen.</span></div>`:''}
- ${S.lieferscheine.some(l=>l.bestellung===id)?(()=>{const r=auftragRest(b).filter(p=>p.voll);return r.length?`<h2>Noch zu liefern</h2><table class="stack ptab"><thead><tr><th>Position</th><th class="n">Auftrag</th><th class="n">geliefert</th><th class="n">offen</th></tr></thead><tbody>${r.map(p=>`<tr><td>${esc(p.text)}</td><td class="n">${num(p.voll)} ${esc(p.einh)}</td><td class="n">${num(p.geliefert)} ${esc(p.einh)}</td><td class="n"${p.voll-p.geliefert<0?' style="color:var(--redink,#d33)"':''}><strong>${num(r2(p.voll-p.geliefert))} ${esc(p.einh)}</strong></td></tr>`).join('')}</tbody></table>`:''})():''}
- ${S.lieferscheine.some(l=>l.bestellung===id)?`<h2>Lieferscheine</h2>${S.lieferscheine.filter(l=>l.bestellung===id).sort((x,y)=>String(y.ldatum).localeCompare(x.ldatum)).map(l=>`<div class="row" data-lsv="${esc(l.id)}"><div><strong>${esc(l.nr||'Entwurf')}</strong><small>${fdate(l.ldatum)}${l.titel?' · '+esc(l.titel):''}</small></div><div class="n">${lsSigPill(l)}</div></div>`).join('')}`:''}
- ${S.rechnungen.some(r=>r.bestellung===id)?`<h2>Rechnungen</h2>${S.rechnungen.filter(r=>r.bestellung===id).map(r=>`<div class="row" data-inv="${esc(r.id)}"><div><strong>${esc(r.nr||'Entwurf')}</strong><small>${fdate(r.datum)}${r.titel?' · '+esc(r.titel):''}</small></div><div class="n">${pill('rechnungen',r.status,r)}<small>${eur(r.betrag)}</small></div></div>`).join('')}`:''}
- <h2>Dokumente</h2>
+ <div class="ogk"><span>Dokumente</span></div>
  <div id="docs">${docList(b)}</div>
- ${ast&&writable?`<div class="acts drop" id="dropz" style="margin:8px 0 20px"><label class="btn" style="cursor:pointer"><input type="file" id="up" multiple hidden>Datei hochladen</label><span class="mut dz">oder Dateien hierher ziehen</span><span class="mut" id="upst"></span></div>`:'<p class="mut" style="margin-bottom:20px">Hochladen ist in dieser Ansicht nicht verfügbar.</p>'}
+ ${ast&&writable?`<div class="acts drop" id="dropz" style="margin:8px 0 14px"><label class="btn" style="cursor:pointer"><input type="file" id="up" multiple hidden>Datei hochladen</label><span class="mut dz">oder Dateien hierher ziehen</span><span class="mut" id="upst"></span></div>`:''}
+ <div class="hn-hier"></div>
  <div class="mfoot"><div></div><button id="cx">Schließen</button></div>`);
  $('#cx').onclick=closeModal;
  $('#oe').onclick=()=>edit('bestellungen',id);if($('#ore'))$('#ore').onclick=()=>neueRechnungAus(b,'bestellung');if($('#ols'))$('#ols').onclick=()=>neuerLieferschein(b);if($('#opdf'))$('#opdf').onclick=()=>posAusPdf(b);if($('#olsm'))$('#olsm').onclick=()=>{LS_NACH_SENDEN=b.id;neuerLieferschein(b)};if($('#oab'))$('#oab').onclick=()=>{const x=S.auftraege.find(y=>y.bestellung===b.id);x?showAuftrag(x.id):abAusBestellung(b)};document.querySelectorAll('#modal [data-inv]').forEach(x=>x.onclick=()=>showInvoice(x.dataset.inv));document.querySelectorAll('#modal [data-lsv]').forEach(x=>x.onclick=()=>showDelivery(x.dataset.lsv));
@@ -2868,8 +2901,8 @@ function hnAbschnitt(c,id){
  const sec=document.createElement('div');sec.className='hnz';
  sec.innerHTML=`<div class="hnkopf"><b>✍️ Handschriftliche Notizen</b>${hnDarf(c)?'<button type="button" class="sm" id="hnNeu">+ Neue Notiz</button>':''}</div>
  ${l.length?`<div class="hnliste">${l.map((n,i)=>`<button type="button" class="hnth" data-hn="${i}" title="Öffnen"><span class="hnld">…</span><small>${esc(fdate(String(n.at||'').slice(0,10)))}${n.von?' · '+esc(n.von):''}</small></button>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0;font-size:14px">Mit dem Apple Pencil, dem Finger oder der Maus direkt auf eine Notizseite schreiben oder skizzieren.</p>'}`;
- const kids=[...md.children],ziel=kids.find(e=>e.matches('h2,.acts')&&!e.closest('.hnz'));
- ziel?md.insertBefore(sec,ziel):md.append(sec);
+ const hier=md.querySelector('.hn-hier');if(hier){sec.classList.add('hnklein');hier.replaceWith(sec)}else{const kids=[...md.children],ziel=kids.find(e=>e.matches('h2,.acts')&&!e.closest('.hnz'));
+ ziel?md.insertBefore(sec,ziel):md.append(sec)}
  const nb=sec.querySelector('#hnNeu');if(nb)nb.onclick=()=>hnZeichnen(c,id);
  sec.querySelectorAll('[data-hn]').forEach(bt=>{
   const n=l[+bt.dataset.hn];bt.onclick=()=>hnAnsehen(c,id,+bt.dataset.hn);
