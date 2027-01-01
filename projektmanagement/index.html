@@ -2353,6 +2353,40 @@ function abgleich(zeilen,avis){
  }
  return out;
 }
+/* ---------- Liste der offenen Rechnungen zum Drucken ---------- */
+function opHTML(nurUe,gruppe){
+ const heute=today(),tage=r=>r.faellig&&r.faellig<heute?Math.round((new Date(heute)-new Date(r.faellig))/864e5):0;
+ const l=S.rechnungen.filter(r=>r.status==='offen'&&(!nurUe||overdue(r))).map(r=>({r,k:kname(r.kunde)||'–',b:offenBetrag(r),t:tage(r)}))
+  .sort((x,y)=>gruppe?x.k.localeCompare(y.k,'de')||String(x.r.faellig||x.r.datum).localeCompare(String(y.r.faellig||y.r.datum)):String(x.r.faellig||x.r.datum).localeCompare(String(y.r.faellig||y.r.datum)));
+ const sum=r2(l.reduce((a,x)=>a+x.b,0)),ue=l.filter(x=>x.t>0),sumUe=r2(ue.reduce((a,x)=>a+x.b,0));
+ const zeile=x=>`<tr${x.t?' class="op-ue"':''}><td><b>${esc(x.r.nr||'–')}</b></td><td>${fdate(x.r.datum)}</td>${gruppe?'':`<td>${esc(x.k)}</td>`}<td>${esc(x.r.bestellung?bname(x.r.bestellung):(x.r.titel||''))}</td><td>${fdate(x.r.faellig)}</td><td class="n">${x.t?x.t+' Tage':'–'}</td><td class="n"><b>${eur(x.b)}</b></td></tr>`;
+ let body='';
+ if(gruppe){const ks=[...new Set(l.map(x=>x.k))];body=ks.map(k=>{const g=l.filter(x=>x.k===k),s2=r2(g.reduce((a,x)=>a+x.b,0));
+  return `<tr class="op-k"><td colspan="6">${esc(k)}</td></tr>${g.map(zeile).join('')}<tr class="op-zs"><td colspan="5">Summe ${esc(k)} (${g.length})</td><td class="n"><b>${eur(s2)}</b></td></tr>`}).join('')}
+ else body=l.map(zeile).join('');
+ const sp=gruppe?6:7,F0=FI();
+ return `<div class="op"><div class="op-kopf"><div><h1>${nurUe?'Überfällige':'Offene'} Rechnungen</h1><p>Stand ${fdate(heute)} · ${l.length} ${l.length===1?'Rechnung':'Rechnungen'}</p></div><div class="op-fa">${esc(F0.name||'')}</div></div>
+ ${l.length?`<table class="op-t"><thead><tr><th>Nr.</th><th>Datum</th>${gruppe?'':'<th>Kunde</th>'}<th>Auftrag / Betreff</th><th>Fällig</th><th class="n">Überfällig</th><th class="n">Offen (brutto)</th></tr></thead><tbody>${body}</tbody>
+ <tfoot><tr class="op-ges"><td colspan="${sp-1}">Gesamt offen</td><td class="n">${eur(sum)}</td></tr>${!nurUe&&ue.length?`<tr class="op-ges2"><td colspan="${sp-1}">davon überfällig (${ue.length})</td><td class="n">${eur(sumUe)}</td></tr>`:''}</tfoot></table>`:'<p>Keine offenen Rechnungen.</p>'}</div>`}
+const OP_CSS=`.op{font:10pt/1.35 Arial,Helvetica,sans-serif;color:#111}.op-kopf{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1b2a4a;padding-bottom:6px;margin-bottom:10px}
+.op h1{font-family:Arial,Helvetica,sans-serif;font-size:17pt;margin:0;color:#1b2a4a}.op-kopf p{margin:2px 0 0;color:#555}.op-fa{font-weight:bold;color:#1b2a4a}
+.op-t{width:100%;border-collapse:collapse}.op-t th{font-size:8.5pt;text-transform:uppercase;letter-spacing:.03em;color:#555;text-align:left;border-bottom:1px solid #999;padding:5px 6px}
+.op-t td{padding:5px 6px;border-bottom:.5px solid #ddd;vertical-align:top}.op-t .n{text-align:right;white-space:nowrap}
+.op-ue td{color:#b3261e!important}.op-ue td b{color:#b3261e}.op-k td{font-weight:bold;padding-top:12px;border-bottom:1px solid #999;color:#1b2a4a!important}
+.op-zs td{font-size:9pt;color:#555;border-bottom:0;padding-bottom:8px}.op-ges td{font-weight:bold;font-size:11pt;border-top:2px solid #1b2a4a;border-bottom:0;padding-top:8px}.op-ges2 td{color:#b3261e!important;border:0}
+.op-t thead{display:table-header-group}.op-t tr{break-inside:avoid}`;
+function opListe(){
+ modal(`<h3>Offene Rechnungen drucken</h3>
+ <div class="acts" style="margin:0 0 10px;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="opg" checked> nach Kunde sortiert</label><label class="chk"><input type="checkbox" id="opu"> nur überfällige</label></div>
+ <div id="opv" style="background:#fff;color:#111;border-radius:12px;padding:16px;overflow:auto"></div>
+ <div class="mfoot"><button id="cx">Schließen</button><button class="pri" id="opd">Drucken</button></div>`);
+ let st=$('#opcss');if(!st){st=document.createElement('style');st.id='opcss';st.textContent=OP_CSS.replace(/(^|\}|,)\s*\.op/g,'$1:is(#opv,#print) .op');document.head.append(st)}
+ const zeig=()=>{$('#opv').innerHTML=opHTML($('#opu').checked,$('#opg').checked)};zeig();
+ $('#opg').onchange=$('#opu').onchange=zeig;$('#cx').onclick=closeModal;
+ $('#opd').onclick=()=>{let el=$('#print');if(!el){el=document.createElement('div');el.id='print';document.body.append(el)}
+  el.classList.remove('entwurf');el.innerHTML=opHTML($('#opu').checked,$('#opg').checked);
+  const alt=document.title;document.title='Offene Rechnungen '+fdate(today());window.print();setTimeout(()=>{document.title=alt},1500)};
+}
 function zahlDialog(){
  modal(`<h3>Zahlungen einlesen</h3>
  <p class="mut" style="margin-top:-8px">Laden Sie ein Zahlungsavis (PDF), einen Kontoauszug (CSV oder CAMT/XML aus dem Online-Banking) hoch oder fügen Sie den Text ein. Die App sucht offene Rechnungen anhand der Rechnungsnummer und prüft den Betrag.</p>
@@ -2648,7 +2682,7 @@ function neueRechnungAus(src,typ){
  docEditor(null,{kunde:b.kunde,titel:b.titel,bestellung:b.id,ref:b.nr||'',lvon:b.start||today(),lbis:b.ende||'',ust:an?.ust||'19',pos},'RE');
 }
 V.rechnungen={
- shell:()=>`<div class="top"><div><h1>Rechnungen</h1><div class="sub">Schreiben, festschreiben und als E-Rechnung versenden. Ältere Rechnungen aus Orgamax bleiben als Liste.</div></div><div class="acts"><button data-firma>Firmendaten</button><button data-imp="rechnungen">CSV-Import aus Orgamax</button><button data-exp="rechnungen">Export</button><button data-new="rechnungen">Orgamax-Rechnung erfassen</button><button data-zahl>Zahlungen einlesen</button><button data-datev>DATEV-Export</button><button class="pri" data-schreibre>Rechnung schreiben</button></div></div>
+ shell:()=>`<div class="top"><div><h1>Rechnungen</h1><div class="sub">Schreiben, festschreiben und als E-Rechnung versenden. Ältere Rechnungen aus Orgamax bleiben als Liste.</div></div><div class="acts"><button data-firma>Firmendaten</button><button data-imp="rechnungen">CSV-Import aus Orgamax</button><button data-exp="rechnungen">Export</button><button data-new="rechnungen">Orgamax-Rechnung erfassen</button><button data-zahl>Zahlungen einlesen</button><button data-opl>Offene Rechnungen drucken</button><button data-datev>DATEV-Export</button><button class="pri" data-schreibre>Rechnung schreiben</button></div></div>
  <div class="filters"><input id="qs" type="search" placeholder="Suchen …" aria-label="Suchen"><select id="qk" aria-label="Kunde"></select><select id="qst" aria-label="Status"><option value="">Alle Status</option><option value="entwurf">Entwürfe</option><option value="offen">Offen</option><option value="ue">Überfällig</option><option value="bezahlt">Bezahlt</option><option value="storniert">Storniert</option></select></div>`,
  body(){
   fillK('qk');const s=q('qs'),k=$('#qk').value,st=$('#qst').value;
@@ -3576,7 +3610,7 @@ function refresh(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(V
 // Seltene Aktionen (Import, Export, Firmendaten …) in ein Menü, damit die Hauptaktion sofort zu sehen ist
 function aktMenue(sh){
  const ac=sh.querySelector('.top .acts');if(!ac)return;
- const l=[...ac.querySelectorAll('button:not(.pri):is([data-imp],[data-exp],[data-firma],[data-datev],[data-links],[data-zahl],[data-new])')];if(l.length<2)return;
+ const l=[...ac.querySelectorAll('button:not(.pri):is([data-imp],[data-exp],[data-firma],[data-datev],[data-links],[data-zahl],[data-opl],[data-new])')];if(l.length<2)return;
  const w=document.createElement('div');w.className='amenu';w.innerHTML='<button type="button" class="amb" aria-expanded="false" aria-haspopup="true" title="Weitere Aktionen">Weitere Aktionen</button><div class="aml" hidden></div>';
  const m=w.lastChild,b=w.firstChild;l.forEach(x=>m.append(x));ac.prepend(w);
  b.onclick=()=>{m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))};
@@ -3654,10 +3688,11 @@ document.addEventListener('dragover',e=>{if((view==='bestellungen'||view==='auft
 document.addEventListener('drop',e=>{if(!(view==='bestellungen'||view==='auftraege'&&AUFTAB==='auf')||document.querySelector('#modal .md'))return;const f=[...(e.dataTransfer?.files||[])].find(x=>/pdf/i.test(x.type)||/\.pdf$/i.test(x.name));if(!f)return;e.preventDefault();bestellungAusPdf(f)});
 document.addEventListener('click',async e=>{
  const em=e.target.closest('[data-emp]');if(em&&!e.target.closest('a')){showEmp(em.dataset.emp);return}
- const t=e.target.closest('[data-new],[data-zahl],[data-datev],[data-schreib],[data-schreibre],[data-schreibls],[data-schreibab],[data-firma],[data-imp],[data-exp],[data-toorder],[data-paid],[data-mt],[data-links],[data-open]');
+ const t=e.target.closest('[data-new],[data-zahl],[data-opl],[data-datev],[data-schreib],[data-schreibre],[data-schreibls],[data-schreibab],[data-firma],[data-imp],[data-exp],[data-toorder],[data-paid],[data-mt],[data-links],[data-open]');
  if(!t||t.closest('#modal .md')&&t.matches('tr[data-open]'))return;
  if(t.dataset.schreib!==undefined){docEditor(null,null,'AN');return}
  if(t.dataset.zahl!==undefined){zahlDialog();return}
+ if(t.dataset.opl!==undefined){opListe();return}
  if(t.dataset.datev!==undefined){datevDialog();return}
  if(t.dataset.schreibre!==undefined){docEditor(null,null,'RE');return}
  if(t.dataset.schreibls!==undefined){docEditor(null,null,'LS');return}
