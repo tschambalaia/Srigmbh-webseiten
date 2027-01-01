@@ -2358,8 +2358,8 @@ function zahlDialog(){
  <p class="mut" style="margin-top:-8px">Laden Sie ein Zahlungsavis (PDF), einen Kontoauszug (CSV oder CAMT/XML aus dem Online-Banking) hoch oder fügen Sie den Text ein. Die App sucht offene Rechnungen anhand der Rechnungsnummer und prüft den Betrag.</p>
  <div class="fg"><label>Datei<input type="file" id="zf" accept=".pdf,.csv,.txt,.xml"></label>
  <label>Zahlungsdatum (falls nicht in der Datei)<input type="date" id="zd" value="${today()}"></label>
- <div class="w acts" style="align-items:center;margin:2px 0"><button type="button" id="zcb">📋 Aus Zwischenablage einfügen</button><span class="mut" id="zcbs" style="font-size:14px">PDF oder Text aus der E-Mail kopieren, dann hier tippen oder Strg+V drücken</span></div>
- <label class="w">Oder Text einfügen<textarea id="zt" rows="4" placeholder="z. B. Avis aus der E-Mail hineinkopieren"></textarea></label></div>
+ <div class="w acts" style="align-items:center;margin:2px 0"><button type="button" id="zcb">📋 Aus Zwischenablage einfügen</button><span class="mut" id="zcbs" style="font-size:14px">PDF oder Text aus der E-Mail kopieren, dann hier tippen. Am iPad: lange ins Feld darunter tippen und „Einsetzen“ wählen.</span></div>
+ <label class="w">Einfügefeld (PDF oder Text)<textarea id="zt" rows="4" placeholder="Hier lange tippen und „Einsetzen“ wählen"></textarea></label></div>
  <div id="zr"></div>
  <div class="mfoot"><button id="cx">Abbrechen</button><div class="acts"><button id="zgo">Abgleichen</button><button class="pri" id="zbu" disabled>Als bezahlt buchen</button></div></div>`);
  $('#cx').onclick=closeModal;
@@ -2382,17 +2382,20 @@ function zahlDialog(){
  const zPaste=async e=>{if(!$('#zcb'))return document.removeEventListener('paste',zPaste);const cd=e.clipboardData;if(!cd)return;
   const f=[...(cd.files||[])][0]||[...(cd.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).find(Boolean);
   if(f){e.preventDefault();await zNimm(f);return}
-  if(e.target&&e.target.id==='zt')return; // normales Einfügen ins Textfeld
-  const t=cd.getData('text/plain');if(t){e.preventDefault();await zNimm(null,t)}};
+  if(e.target&&e.target.id==='zt'&&cd.getData('text/plain'))return; // normales Einfügen ins Textfeld
+  let t=cd.getData('text/plain');if(!t){const h=cd.getData('text/html');if(h){const d=document.createElement('div');d.innerHTML=h.replace(/<(script|style)[\s\S]*?<\/\1>/gi,'');t=d.innerText||d.textContent}}
+  if(t){e.preventDefault();await zNimm(null,t)}else if(e.target&&e.target.id==='zt'){e.preventDefault();$('#zcbs').textContent='Eingefügt wurde nichts Lesbares'+(cd.types?.length?' ('+[...cd.types].join(', ')+')':'')+'.'}};
  document.addEventListener('paste',zPaste);
  $('#zcb').onclick=async()=>{
   try{
-   if(navigator.clipboard?.read){const its=await navigator.clipboard.read();
+   let typen=[];
+   if(navigator.clipboard?.read){const its=await navigator.clipboard.read();typen=its.flatMap(i=>i.types);
     for(const it of its){const ty=it.types.find(x=>/pdf/i.test(x));if(ty){const bl=await it.getType(ty);if(await zNimm(new File([bl],'Avis.pdf',{type:'application/pdf'})))return}}
     for(const it of its){const ty=it.types.find(x=>/^image\//.test(x));if(ty&&!it.types.includes('text/plain')){await zNimm(new File([await it.getType(ty)],'bild',{type:ty}));return}}
     for(const it of its){if(it.types.includes('text/plain')){const t=await (await it.getType('text/plain')).text();if(await zNimm(null,t))return}}}
    else if(navigator.clipboard?.readText){if(await zNimm(null,await navigator.clipboard.readText()))return}
-   toast('In der Zwischenablage ist nichts Lesbares. Bitte PDF oder Text kopieren.');
+   $('#zcbs').textContent='Die Zwischenablage gibt die Datei hier nicht frei'+(typen.length?' ('+typen.join(', ')+')':'')+'. Bitte lange ins Einfügefeld tippen und „Einsetzen“ wählen.';
+   $('#zt').focus();toast('Bitte lange ins Einfügefeld tippen und „Einsetzen“ wählen.');
   }catch(e){toast('Kein Zugriff auf die Zwischenablage. Bitte lange ins Textfeld tippen und „Einsetzen“ wählen, oder Strg+V drücken.');$('#zt').focus()}
  };
  $('#zf').onchange=()=>{zClip=null;$('#zcbs').textContent=''};
