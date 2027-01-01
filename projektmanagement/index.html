@@ -2358,6 +2358,7 @@ function zahlDialog(){
  <p class="mut" style="margin-top:-8px">Laden Sie ein Zahlungsavis (PDF), einen Kontoauszug (CSV oder CAMT/XML aus dem Online-Banking) hoch oder fügen Sie den Text ein. Die App sucht offene Rechnungen anhand der Rechnungsnummer und prüft den Betrag.</p>
  <div class="fg"><label>Datei<input type="file" id="zf" accept=".pdf,.csv,.txt,.xml"></label>
  <label>Zahlungsdatum (falls nicht in der Datei)<input type="date" id="zd" value="${today()}"></label>
+ <div class="w acts" style="align-items:center;margin:2px 0"><button type="button" id="zcb">📋 Aus Zwischenablage einfügen</button><span class="mut" id="zcbs" style="font-size:14px">PDF oder Text aus der E-Mail kopieren, dann hier tippen oder Strg+V drücken</span></div>
  <label class="w">Oder Text einfügen<textarea id="zt" rows="4" placeholder="z. B. Avis aus der E-Mail hineinkopieren"></textarea></label></div>
  <div id="zr"></div>
  <div class="mfoot"><button id="cx">Abbrechen</button><div class="acts"><button id="zgo">Abgleichen</button><button class="pri" id="zbu" disabled>Als bezahlt buchen</button></div></div>`);
@@ -2371,8 +2372,32 @@ function zahlDialog(){
   const upd=()=>{const n=document.querySelectorAll('#zr [data-zi]:checked').length;const b=$('#zbu');b.disabled=!n;b.textContent=n?n+' als bezahlt buchen':'Als bezahlt buchen'};
   document.querySelectorAll('#zr [data-zi]').forEach(c=>c.onchange=upd);upd();
  };
+ let zClip=null;
+ const zNimm=async(datei,text)=>{
+  if(datei&&(/pdf/i.test(datei.type)||/\.pdf$/i.test(datei.name||''))){zClip=new File([datei],datei.name&&/\.pdf$/i.test(datei.name)?datei.name:'Avis.pdf',{type:'application/pdf'});$('#zcbs').textContent='✓ PDF eingefügt: '+zClip.name;$('#zgo').click();return true}
+  if(datei&&/^image\//.test(datei.type)){toast('Ein Bild kann die App nicht lesen. Bitte die PDF oder den Text kopieren.');return true}
+  if(datei&&/text|csv|xml/i.test(datei.type+datei.name)){zClip=datei;$('#zcbs').textContent='✓ Datei eingefügt: '+(datei.name||'Text');$('#zgo').click();return true}
+  if(text&&text.trim()){$('#zt').value=text.trim();$('#zcbs').textContent='✓ Text eingefügt';$('#zgo').click();return true}
+  return false};
+ const zPaste=async e=>{if(!$('#zcb'))return document.removeEventListener('paste',zPaste);const cd=e.clipboardData;if(!cd)return;
+  const f=[...(cd.files||[])][0]||[...(cd.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).find(Boolean);
+  if(f){e.preventDefault();await zNimm(f);return}
+  if(e.target&&e.target.id==='zt')return; // normales Einfügen ins Textfeld
+  const t=cd.getData('text/plain');if(t){e.preventDefault();await zNimm(null,t)}};
+ document.addEventListener('paste',zPaste);
+ $('#zcb').onclick=async()=>{
+  try{
+   if(navigator.clipboard?.read){const its=await navigator.clipboard.read();
+    for(const it of its){const ty=it.types.find(x=>/pdf/i.test(x));if(ty){const bl=await it.getType(ty);if(await zNimm(new File([bl],'Avis.pdf',{type:'application/pdf'})))return}}
+    for(const it of its){const ty=it.types.find(x=>/^image\//.test(x));if(ty&&!it.types.includes('text/plain')){await zNimm(new File([await it.getType(ty)],'bild',{type:ty}));return}}
+    for(const it of its){if(it.types.includes('text/plain')){const t=await (await it.getType('text/plain')).text();if(await zNimm(null,t))return}}}
+   else if(navigator.clipboard?.readText){if(await zNimm(null,await navigator.clipboard.readText()))return}
+   toast('In der Zwischenablage ist nichts Lesbares. Bitte PDF oder Text kopieren.');
+  }catch(e){toast('Kein Zugriff auf die Zwischenablage. Bitte lange ins Textfeld tippen und „Einsetzen“ wählen, oder Strg+V drücken.');$('#zt').focus()}
+ };
+ $('#zf').onchange=()=>{zClip=null;$('#zcbs').textContent=''};
  $('#zgo').onclick=async()=>{
-  const f=$('#zf').files[0],t=$('#zt').value.trim(),zd=$('#zd').value||today();
+  const f=$('#zf').files[0]||zClip,t=$('#zt').value.trim(),zd=$('#zd').value||today();
   const bt=$('#zgo');bt.disabled=true;bt.textContent='Liest …';
   try{
    let zeilen=[],avis=true;
