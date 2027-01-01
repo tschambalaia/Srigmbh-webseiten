@@ -2379,9 +2379,22 @@ function opListe(){
  modal(`<h3>Offene Rechnungen drucken</h3>
  <div class="acts" style="margin:0 0 10px;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="opg" checked> nach Kunde sortiert</label><label class="chk"><input type="checkbox" id="opu"> nur überfällige</label></div>
  <div id="opv" style="background:#fff;color:#111;border-radius:12px;padding:16px;overflow:auto"></div>
+ <div id="opalt"></div>
  <div class="mfoot"><button id="cx">Schließen</button><button class="pri" id="opd">Drucken</button></div>`);
+ const grenze=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
+ const altZeig=()=>{const alt=S.rechnungen.filter(r=>r.status==='offen'&&r.datum&&r.datum<grenze),su=r2(alt.reduce((a,r)=>a+offenBetrag(r),0));
+  $('#opalt').innerHTML=!alt.length?'':`<div class="note" style="margin-top:12px"><b>${alt.length} ${alt.length===1?'Rechnung ist':'Rechnungen sind'} älter als 365 Tage</b> (Rechnungsdatum vor ${fdate(grenze)}, zusammen ${eur(su)}).
+   <div class="acts" style="margin-top:8px" id="opab"><button id="opa1">Als bezahlt markieren</button></div></div>`;
+  if(!alt.length)return;
+  $('#opa1').onclick=()=>{$('#opab').innerHTML=`<span>Wirklich ${alt.length} ${alt.length===1?'Rechnung':'Rechnungen'} über ${eur(su)} als bezahlt markieren?</span><button class="pri" id="opja">Ja, markieren</button><button id="opnein">Nein</button>`;
+   $('#opnein').onclick=altZeig;
+   $('#opja').onclick=async()=>{const bt=$('#opja');bt.disabled=true;let n=0;
+    for(const r0 of alt){const r=by('rechnungen',r0.id);if(!r||r.status!=='offen')continue;
+     const bd={...r,status:'bezahlt',bezahlt:today(),notiz:[r.notiz,'Als bezahlt markiert am '+fdate(today())+' (älter als 365 Tage)'].filter(Boolean).join('\n'),geaendert:Date.now()};delete bd.id;
+     if(await save('rechnungen',r.id,bd))n++;bt.textContent=n+' von '+alt.length+' …'}
+    toast(n+' Rechnungen als bezahlt markiert');zeig();altZeig()}}};
  let st=$('#opcss');if(!st){st=document.createElement('style');st.id='opcss';st.textContent=OP_CSS.replace(/(^|\}|,)\s*\.op/g,'$1:is(#opv,#print) .op');document.head.append(st)}
- const zeig=()=>{$('#opv').innerHTML=opHTML($('#opu').checked,$('#opg').checked)};zeig();
+ const zeig=()=>{$('#opv').innerHTML=opHTML($('#opu').checked,$('#opg').checked)};zeig();altZeig();
  $('#opg').onchange=$('#opu').onchange=zeig;$('#cx').onclick=closeModal;
  $('#opd').onclick=()=>{let el=$('#print');if(!el){el=document.createElement('div');el.id='print';document.body.append(el)}
   el.classList.remove('entwurf');el.innerHTML=opHTML($('#opu').checked,$('#opg').checked);
